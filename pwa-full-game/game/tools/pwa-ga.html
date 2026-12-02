@@ -1,0 +1,18 @@
+<script>
+/* GA4 untuk PWA sahaja (zip tak ada ini). Tiada data peribadi: tiada kunci, nama, nickname atau simpanan dihantar. Hanya nama acara, versi game, platform kasar dan mod paparan. */
+(function(){
+  var ID='G-ZQTG6J6DLL',V='__GAME_V__',loaded=false;
+  function off(){try{return localStorage.getItem('pk-noga')==='1'}catch(e){return false}}
+  function plat(){var u=navigator.userAgent;return /Android/i.test(u)?'android':/iPhone|iPad|iPod/i.test(u)?'ios':/Windows/i.test(u)?'windows':/Macintosh/i.test(u)?'mac':/Linux/i.test(u)?'linux':'other'}
+  function mode(){try{return (matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app':'browser'}catch(e){return 'browser'}}
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+  function load(){if(loaded)return;loaded=true;gtag('js',new Date());
+    gtag('config',ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+'/',page_referrer:''});
+    var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;s.onerror=function(){};document.head.appendChild(s)}
+  window.pkga=function(n,p){try{
+    var o={game_version:V,platform:plat(),display_mode:mode()};for(var k in p||{})o[k]=p[k];
+    if(window.__pkgaTest){window.__pkgaTest.push([n,o]);return}
+    if(off()||!/^https?:$/.test(location.protocol)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
+    load();gtag('event',n,o)}catch(e){}};
+})();
+</script>

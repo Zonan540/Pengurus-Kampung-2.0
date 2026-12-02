@@ -1,0 +1,46 @@
+<style>
+#pkpwa{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;display:none;gap:8px;align-items:center;justify-content:space-between;background:#12244a;color:#fff;border:1px solid #2f4a8a;border-radius:10px;padding:10px 12px;font:14px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45);max-width:520px;margin:0 auto}
+#pkpwa.on{display:flex}#pkpwa button{font:inherit;border-radius:8px;border:1px solid #5d7fd0;background:#2b4a96;color:#fff;padding:7px 12px}#pkpwa button.x{background:transparent;border-color:#2f4a8a}
+</style>
+<div id="pkpwa" role="status"><span id="pkpwa-msg"></span><span><button id="pkpwa-go"></button> <button class="x" id="pkpwa-x" aria-label="Tutup">Tutup</button></span></div>
+<script>
+/* GA4: kait ke fungsi game tanpa ubah kod game. Semua dalam try supaya game tak terjejas. */
+(function(){
+  try{var a=ACT.startgame;ACT.startgame=function(){var had=S&&S.user;var r=a.apply(this,arguments);try{if(!had&&S&&S.user&&window.pkga)pkga('career_new')}catch(e){}return r}}catch(e){}
+  try{var se=seasonEnd,last=-1;seasonEnd=function(){var r=se.apply(this,arguments);try{if(S&&S.user&&S.season!==last&&window.pkga){last=S.season;pkga('season_complete',{season_no:Math.min(S.seasonNo||0,99)})}}catch(e){}return r}}catch(e){}
+})();
+</script>
+<script>
+(function(){
+  var BUILD="__PWA_BUILD__",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
+  var act=null,deferred=null,dismissedInstall=false;
+  function show(m,label,fn){msg.textContent=m;go.textContent=label;act=fn;bar.className='on'}
+  function hide(){bar.className=''}
+  x.onclick=function(){hide();if(act===doInstall)dismissedInstall=true};
+  go.onclick=function(){if(act)act()};
+  function inMatch(){try{return typeof LIVE!=='undefined'&&!!LIVE}catch(e){return false}}
+  function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+  // persistent storage: kurangkan risiko pelayar padam simpanan; tak berbahaya kalau ditolak
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  function doInstall(){if(!deferred)return;deferred.prompt();deferred.userChoice.finally(function(){deferred=null;hide()})}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(!dismissedInstall&&!standalone()&&bar.className!=='on')show('Pasang Pengurus Kampung sebagai ikon di skrin.','Pasang',doInstall)});
+  addEventListener('appinstalled',function(){deferred=null;hide();if(window.pkga)pkga('pwa_installed')});
+  if(!('serviceWorker' in navigator)||location.protocol==='file:'||location.protocol==='content:')return;
+  function offerUpdate(w){
+    show('Kemas kini sedia. Simpanan tak terjejas.','Muat semula',function(){
+      if(inMatch()){msg.textContent='Habiskan perlawanan dulu, kemudian tekan semula.';return}
+      try{if(typeof saveFlush==='function')saveFlush()}catch(e){}
+      var reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloaded)return;reloaded=true;location.reload()});
+      try{localStorage.setItem('pk-upd','1')}catch(e){}
+      w.postMessage('SKIP_WAITING')});
+  }
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    if(reg.waiting&&navigator.serviceWorker.controller)offerUpdate(reg.waiting);
+    reg.addEventListener('updatefound',function(){var n=reg.installing;if(!n)return;
+      n.addEventListener('statechange',function(){if(n.state==='installed'&&navigator.serviceWorker.controller)offerUpdate(n)})});
+    var chk=function(){try{reg.update()}catch(e){}};
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});
+    setInterval(chk,30*60*1000);
+  }).catch(function(){/* gagal daftar: game tetap jalan tanpa PWA */});
+})();
+</script>

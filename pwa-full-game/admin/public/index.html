@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a1630"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PK Admin"><title>PK Admin</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0a1630;color:#fff;font:16px/1.45 system-ui,sans-serif;padding:12px;max-width:760px;margin:0 auto}
+h1{font-size:1.2rem;margin:0 0 10px}input,textarea,button{font:inherit;border-radius:8px;border:1px solid #3a5aa8;background:#12244a;color:#fff;padding:10px}input,textarea{width:100%}
+button{background:#2b4a96;border-color:#5d7fd0;cursor:pointer}button.sm{padding:6px 10px;font-size:.85rem}button.warn{background:#6a2430;border-color:#b0505f}button.ghost{background:transparent}button[disabled]{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1 1 auto}.tabs{display:flex;gap:6px;margin:10px 0}.tabs button{flex:1}.tabs button.on{background:#4a6cc0}
+.card{background:#12244a;border:1px solid #2f4a8a;border-radius:10px;padding:12px;margin:10px 0}.key{font:600 1.2rem ui-monospace,Consolas,monospace;word-break:break-all;user-select:all}
+.mut{color:#93a5d4;font-size:.85rem}.err{color:#ffb4b4;min-height:1.3em}.ok{color:#9be3a8}.low{background:#5a4a12;border-color:#a98a2a}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:6px 4px;border-bottom:1px solid #243a73;text-align:left;vertical-align:top}.hid{display:none}
+</style></head><body>
+<h1>Admin Pengurus Kampung</h1>
+<div id="login" class="card"><label for="tok">Token admin</label><input id="tok" type="password" autocomplete="off">
+<label class="mut"><input id="rem" type="checkbox" style="width:auto"> Ingat peranti ini (jangan tanda di komputer awam atau office)</label>
+<div class="row"><button id="go">Masuk</button></div><div class="err" id="lerr" role="alert"></div></div>
+<div id="app" class="hid">
+<div id="stock" class="card"></div>
+<div class="tabs"><button data-t="claim" class="on">Ambil kunci</button><button data-t="sent">Dihantar</button><button data-t="all">Semua</button><button data-t="stat">Statistik</button><button id="out" class="ghost">Keluar</button></div>
+<div id="v-claim"><div class="card"><label for="nick">WhatsApp Nickname (wajib)</label><input id="nick" maxlength="60" autocomplete="off">
+<label for="ph" style="display:block;margin-top:8px">Telefon (pilihan, tak disimpan, untuk pautan WhatsApp)</label><input id="ph" inputmode="tel" autocomplete="off">
+<div class="row"><button id="claim">Ambil kunci</button></div><div class="err" id="cerr" role="alert"></div></div><div id="res"></div></div>
+<div id="v-sent" class="hid"></div><div id="v-all" class="hid"></div><div id="v-stat" class="hid"></div>
+</div>
+<script>
+(function(){
+var GAME_URL='https://pengurus-kampung-full-game.netlify.app/',$=function(i){return document.getElementById(i)},tok=localStorage.getItem('pk-admin')||sessionStorage.getItem('pk-admin')||'',data={stock:null,all:null};
+function el(t,a,c){var e=document.createElement(t);for(var k in a||{})e[k]=a[k];(c||[]).forEach(function(x){e.appendChild(typeof x==='string'?document.createTextNode(x):x)});return e}
+function api(b){return fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})})}
+function msg(nama,key){return 'Salam '+nama+', terima kasih beli Pengurus Kampung! Ini kunci kau: '+key+'\n\n1) Buka '+GAME_URL+'\n2) Baca README dulu (penting): '+GAME_URL+'readme/\n3) Pasang sebagai ikon dan masukkan kunci\n\nSimpan kunci ini di tempat selamat untuk rujukan masa depan. Kunci boleh guna pada 3 peranti.'}
+function copy(t,btn){var done=function(){var o=btn.textContent;btn.textContent='Disalin';setTimeout(function(){btn.textContent=o},1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fb()});else fb();
+  function fb(){var a=el('textarea',{value:t});document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}}
+function fmt(t){var d=new Date(t);return d.toLocaleDateString('ms-MY')+' '+d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}
+function waLink(ph,text){var d=String(ph||'').replace(/\D/g,'');if(!d)return null;if(d[0]==='0')d='60'+d.slice(1);return 'https://wa.me/'+d+'?text='+encodeURIComponent(text)}
+function show(t){['claim','sent','all','stat'].forEach(function(x){$('v-'+x).className=x===t?'':'hid'});document.querySelectorAll('.tabs [data-t]').forEach(function(b){b.className=b.dataset.t===t?'on':''});if(t==='sent')loadSent();if(t==='all')loadAll();if(t==='stat')loadStat()}
+function refreshStock(){return api({action:'stock'}).then(function(r){if(r.s===401){logout();return}if(r.s!==200)return;data.stock=r.j;var s=$('stock');s.className='card'+(r.j.free<5?' low':'');s.textContent='';
+  s.appendChild(el('b',{},['Stok: '+r.j.free+' kunci belum dihantar'+(r.j.free<5?' (hampir habis)':'')]));
+  var b=el('button',{className:'sm',textContent:'Jana 20 kunci lagi'});b.style.marginLeft='10px';b.onclick=function(){if(!confirm('Jana 20 kunci baru ke stok?'))return;b.disabled=true;api({action:'stock_add',count:20}).then(function(){refreshStock()})};s.appendChild(b)})}
+function enter(){$('login').className='hid';$('app').className='';refreshStock()}
+function logout(){tok='';localStorage.removeItem('pk-admin');sessionStorage.removeItem('pk-admin');$('app').className='hid';$('login').className='card';$('tok').value=''}
+$('go').onclick=function(){var t=$('tok').value.trim();if(!t)return;tok=t;$('lerr').textContent='';api({action:'stock'}).then(function(r){if(r.s===200){(($('rem').checked?localStorage:sessionStorage)).setItem('pk-admin',t);enter()}else{tok='';$('lerr').textContent=r.s===401?'Token salah.':r.s===503?'ADMIN_TOKEN belum diset di Netlify.':'Ralat '+r.s}}).catch(function(){tok='';$('lerr').textContent='Tak dapat hubungi server.'})};
+$('out').onclick=logout;document.querySelectorAll('.tabs [data-t]').forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
+$('claim').onclick=function(){var n=$('nick').value.trim(),p=$('ph').value;$('cerr').textContent='';if(!n){$('cerr').textContent='Isi WhatsApp Nickname.';return}
+  $('claim').disabled=true;api({action:'claim',label:n}).then(function(r){$('claim').disabled=false;
+    if(r.s!==200){$('cerr').textContent=r.s===409?'Stok habis. Jana kunci baru dulu.':(r.j.error||'Ralat '+r.s);return}
+    var text=msg(n,r.j.key),res=$('res');res.textContent='';var c=el('div',{className:'card'});
+    c.appendChild(el('div',{className:'mut'},['Kunci untuk '+n+' (sudah ditanda dihantar)']));c.appendChild(el('div',{className:'key',textContent:r.j.key}));
+    var ta=el('textarea',{value:text,rows:8});ta.style.marginTop='8px';c.appendChild(ta);var row=el('div',{className:'row'});
+    var b1=el('button',{textContent:'Salin kunci'});b1.onclick=function(){copy(r.j.key,b1)};var b2=el('button',{textContent:'Salin mesej'});b2.onclick=function(){copy(ta.value,b2)};row.appendChild(b1);row.appendChild(b2);
+    var wl=waLink(p,text);if(wl){var a=el('a',{href:wl,target:'_blank',rel:'noopener'});var b3=el('button',{textContent:'Buka WhatsApp'});b3.style.width='100%';a.appendChild(b3);a.style.flex='1 1 100%';row.appendChild(a);ta.oninput=function(){a.href=waLink(p,ta.value)}}
+    c.appendChild(row);res.appendChild(c);$('nick').value='';$('ph').value='';refreshStock()}).catch(function(){$('claim').disabled=false;$('cerr').textContent='Tak dapat hubungi server.'})};
+function act(action,id,label,sure,after){if(!confirm(sure))return;api({action:action,id:id}).then(function(r){if(r.s!==200)alert(r.j.error||'Ralat '+r.s);after()})}
+function loadSent(){var v=$('v-sent');v.textContent='Memuatkan…';Promise.all([api({action:'stock'}),api({action:'list'})]).then(function(rs){if(rs[0].s!==200||rs[1].s!==200){v.textContent='Ralat memuatkan.';return}
+  var info={};rs[1].j.records.forEach(function(x){info[x.id]=x});v.textContent='';if(!rs[0].j.sent.length){v.appendChild(el('p',{className:'mut'},['Belum ada kunci dihantar.']));return}
+  rs[0].j.sent.forEach(function(s){var i=info[s.id]||{devices:[],status:'?'},c=el('div',{className:'card'});
+    c.appendChild(el('div',{},[el('b',{textContent:s.label}),' · '+fmt(s.sentAt)]));c.appendChild(el('div',{className:'key',textContent:s.key,style:'font-size:1rem'}));
+    c.appendChild(el('div',{className:'mut'},['Status: '+i.status+' · peranti: '+i.devices.length+'/3']));var row=el('div',{className:'row'});
+    var m=el('button',{className:'sm',textContent:'Salin mesej'});m.onclick=function(){copy(msg(s.label,s.key),m)};row.appendChild(m);
+    if(!i.devices.length){var u=el('button',{className:'sm ghost',textContent:'Pulangkan ke stok'});u.onclick=function(){act('unclaim',s.id,'',s.label+': pulangkan kunci ke stok? (belum diaktifkan)',function(){loadSent();refreshStock()})};row.appendChild(u)}
+    else{var r=el('button',{className:'sm ghost',textContent:'Reset peranti'});r.onclick=function(){act('reset',s.id,'','Reset senarai peranti untuk '+s.label+'?',loadSent)};row.appendChild(r)}
+    var rv=i.status==='revoked'?el('button',{className:'sm',textContent:'Pulihkan'}):el('button',{className:'sm warn',textContent:'Matikan'});
+    rv.onclick=function(){act(i.status==='revoked'?'unrevoke':'revoke',s.id,'',(i.status==='revoked'?'Pulihkan':'Matikan')+' kunci '+s.label+'?',loadSent)};row.appendChild(rv);c.appendChild(row);v.appendChild(c)})})}
+function loadAll(){var v=$('v-all');v.textContent='Memuatkan…';api({action:'list'}).then(function(r){if(r.s!==200){v.textContent='Ralat memuatkan.';return}v.textContent='';
+  v.appendChild(el('p',{className:'mut'},[r.j.count+' rekod (kunci itch dan kunci stok). Id ialah cap hash, bukan kunci.']));var t=el('table');
+  t.appendChild(el('tr',{},['Id','Sumber','Status','Peranti','Label',''].map(function(h){return el('th',{textContent:h})})));
+  r.j.records.forEach(function(x){var tr=el('tr'),a=el('td'),b=x.status==='revoked'?el('button',{className:'sm',textContent:'Pulihkan'}):el('button',{className:'sm warn',textContent:'Matikan'});
+    b.onclick=function(){act(x.status==='revoked'?'unrevoke':'revoke',x.id,'',(x.status==='revoked'?'Pulihkan':'Matikan')+' '+x.id+'?',loadAll)};a.appendChild(b);
+    if(x.devices.length){var rs=el('button',{className:'sm ghost',textContent:'Reset'});rs.onclick=function(){act('reset',x.id,'','Reset peranti '+x.id+'?',loadAll)};a.appendChild(rs)}
+    [x.id.slice(0,8),x.src,x.status,x.devices.length+'/3',x.label||''].forEach(function(c){tr.appendChild(el('td',{textContent:c}))});tr.appendChild(a);t.appendChild(tr)});v.appendChild(t)})}
+function nf(n){return Number(n||0).toLocaleString('ms-MY')}
+function loadStat(){var v=$('v-stat');v.textContent='Memuatkan…';api({action:'stats'}).then(function(r){if(r.s!==200){v.textContent='Ralat memuatkan.';return}var a=r.j;v.textContent='';
+  var days=Object.keys(a.days||{}).sort(),td=a.days[a.today]||{open:0,seasons:0};
+  var sum=['Pengurus Kampung, statistik (sejak '+(a.first||'-')+')','Musim selesai: '+nf(a.seasons),'Perlawanan: '+nf(a.m)+' (menang '+nf(a.w)+', seri '+nf(a.d)+', kalah '+nf(a.l)+')','Gol: '+nf(a.gf)+' jaring, '+nf(a.ga)+' lawan','Minit bermain: '+nf(a.min),
+    'Naik divisyen: '+nf(a.up)+', turun: '+nf(a.dn)+', juara liga: '+nf(a.ch)+', piala: '+nf(a.cup),'Pemain aktif hari ini: '+nf(td.open)+', paling ramai sehari: '+nf(a.maxOpen&&a.maxOpen.n)+(a.maxOpen&&a.maxOpen.day?' ('+a.maxOpen.day+')':''),'Kunci diaktifkan: '+nf(a.licenses)].join('\n');
+  var c=el('div',{className:'card'});c.appendChild(el('pre',{textContent:sum,style:'white-space:pre-wrap;margin:0;font:inherit'}));var row=el('div',{className:'row'});var b=el('button',{textContent:'Salin ringkasan'});b.onclick=function(){copy(sum,b)};row.appendChild(b);c.appendChild(row);v.appendChild(c);
+  v.appendChild(el('p',{className:'mut'},['Anonim: tiada nama, kunci, ID peranti atau IP. Pemain aktif ialah token harian yang berubah setiap hari, jadi tak boleh dikaitkan antara hari. Paparan: pelayar '+nf(a.via&&a.via.pwa)+', zip '+nf(a.via&&a.via.zip)+'.']));
+  var sk=Object.keys(a.byState||{}).sort(function(x,y){return a.byState[y].seasons-a.byState[x].seasons});
+  var t=el('table');t.appendChild(el('tr',{},['Negeri','Musim','Main','M-S-K','Gol','Naik','Turun','Juara','Piala'].map(function(h){return el('th',{textContent:h})})));
+  sk.forEach(function(k){var s=a.byState[k];t.appendChild(el('tr',{},[k,s.seasons,s.m,s.w+'-'+s.d+'-'+s.l,s.gf+':'+s.ga,s.up,s.dn,s.ch,s.cup].map(function(x){return el('td',{textContent:String(x)})})))});
+  v.appendChild(el('h3',{textContent:'Ikut negeri kelab'}));v.appendChild(sk.length?t:el('p',{className:'mut'},['Belum ada musim dilaporkan.']));
+  var t2=el('table');t2.appendChild(el('tr',{},['Hari','Pemain aktif','Musim selesai'].map(function(h){return el('th',{textContent:h})})));
+  days.slice(-14).reverse().forEach(function(d){t2.appendChild(el('tr',{},[d,a.days[d].open,a.days[d].seasons].map(function(x){return el('td',{textContent:String(x)})})))});
+  v.appendChild(el('h3',{textContent:'14 hari terakhir'}));v.appendChild(days.length?t2:el('p',{className:'mut'},['Belum ada data.']))})}
+if(tok){api({action:'stock'}).then(function(r){if(r.s===200)enter();else logout()}).catch(function(){logout()})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script></body></html>

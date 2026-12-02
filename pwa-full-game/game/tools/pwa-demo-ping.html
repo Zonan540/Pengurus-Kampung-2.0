@@ -1,0 +1,18 @@
+<script>
+/* Isyarat demo tanpa nama: dihantar sekali apabila panel "Demo tamat" muncul. Isi: {t:'demo'} sahaja.
+   Tiada nama, kelab, simpanan, ID atau penanda. Satu bendera setempat (pk3-dping) supaya tak dihantar dua kali oleh pelayar yang sama. */
+(function(){
+  var API='__DAPI__';
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  var busy=0;
+  window.__pkDemoPing=function(){
+    if(busy||ls('pk3-dping')==='1')return;
+    if(window.__pkdemoTest){window.__pkdemoTest.push({t:'demo'});ls('pk3-dping','1');return}
+    var base=window.__pkDemoApi||API;
+    if(!window.__pkDemoApi&&(!/^(https?|file):$/.test(location.protocol)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))return;
+    busy=1;
+    try{fetch(base+'/api/stat',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({t:'demo'}),keepalive:true,credentials:'omit',mode:'cors'})
+      .then(function(r){busy=0;if(r.ok)ls('pk3-dping','1')},function(){busy=0})}catch(e){busy=0}
+  };
+})();
+</script>

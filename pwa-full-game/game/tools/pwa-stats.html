@@ -1,0 +1,44 @@
+<script>
+/* Statistik anonim 2.12 (PWA dan zip). Hantar: (1) ringkasan musim sekali setiap musim tamat: negeri kelab, menang/seri/kalah, gol, minit, naik/turun, juara, piala; (2) satu penanda aktif sehari yang berubah setiap hari.
+   Tiada nama, nama pengurus, nama kelab, kunci, ID peranti tetap, simpanan atau IP. Tiada suis, ikut nota privasi. */
+(function(){
+  var SAPI='__SAPI__',PRIV='__PRIV__',VIA='__SVIA__';
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  function live(){return !!ls('pk-lic')}
+  function allowed(){return window.__pkstatTest||(/^(https?|file):$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))}
+  function post(p){
+    if(window.__pkstatTest){window.__pkstatTest.push(p);return Promise.resolve(true)}
+    if(!allowed())return Promise.resolve(false);
+    try{return fetch(SAPI+'/api/stat',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(p),keepalive:true,credentials:'omit',mode:'cors'}).then(function(r){return r.ok},function(){return false})}catch(e){return Promise.resolve(false)}}
+  function fnv(s){var h=2166136261,o='';for(var r=0;r<4;r++){for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0}o+=('00000000'+h.toString(16)).slice(-8)}return o}
+  function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  function token(day){var id=ls('pk-did');if(!id){id='s'+Math.random().toString(36).slice(2)+Date.now().toString(36);ls('pk-sid',id)}id=ls('pk-did')||ls('pk-sid')||id;var s=id+'|'+day;
+    try{if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,32)})}catch(e){}
+    return Promise.resolve(fnv(s).slice(0,32))}
+  var busy=0,retry=0;function open(){if(!live()||busy||Date.now()<retry)return;var day=dayKey();if(ls('pk-sd')===day)return;busy=1;token(day).then(function(tok){post({t:'open',tok:tok,via:VIA}).then(function(ok){busy=0;if(ok)ls('pk-sd',day);else retry=Date.now()+300000})})}
+  function queue(p){var q=[];try{q=JSON.parse(ls('pk-sq')||'[]')}catch(e){}q.push(p);ls('pk-sq',JSON.stringify(q.slice(-6)))}
+  function flush(){var q=[];try{q=JSON.parse(ls('pk-sq')||'[]')}catch(e){}if(!q.length)return;ls('pk-sq','[]');q.forEach(function(p){post(p).then(function(ok){if(!ok)queue(p)})})}
+  window.__pkStatPayload=function(){try{
+    var me=S.user,c=S.clubs[me],h=S.honours&&S.honours[0];if(!me||!c||!h||!h.user)return null;
+    var m=0,w=0,d=0,l=0,gf=0,ga=0,mi=0;
+    Object.keys(S.fixtures).forEach(function(k){var f=S.fixtures[k];if(!f.played||f.comp==='FR'||(f.h!==me&&f.a!==me))return;var a=f.h===me?f.hg:f.ag,b=f.h===me?f.ag:f.hg;m++;gf+=a;ga+=b;if(a>b)w++;else if(a===b)d++;else l++;mi+=(f.et||f.pens)?120:90});
+    if(!m)return null;
+    var up=h.up.some(function(x){return x[0]===me})?1:0,dn=h.down.some(function(x){return x[0]===me})?1:0,ch=h.ch[h.user.l]===me?1:0;
+    var sn=h.user.snap||{},cup=(h.FA===me?1:0)+(h.TB===me?1:0)+(sn.as==='Juara'?1:0);
+    return{t:'season',st:c.state||'',m:m,w:w,d:d,l:l,gf:Math.min(gf,400),ga:Math.min(ga,400),min:mi,up:up,dn:dn,ch:ch,cup:cup,via:VIA}}catch(e){return null}};
+  function sentKeys(){try{return JSON.parse(ls('pk-ssk')||'[]')}catch(e){return[]}}
+  function season(){if(!live())return;var p=window.__pkStatPayload();if(!p)return;var key=[S.user,S.season,p.m,p.w,p.d,p.l,p.gf,p.ga].join('|'),k=sentKeys();if(k.indexOf(key)>=0)return;k.push(key);ls('pk-ssk',JSON.stringify(k.slice(-40)));
+    post(p).then(function(ok){if(!ok)queue(p)})}
+  function notice(){if(!live()||ls('pk-sn')==='1'||document.getElementById('pkstatn'))return;
+    var b=document.createElement('div');b.id='pkstatn';b.setAttribute('role','status');b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99998;background:#10224a;color:#e8eefc;border:1px solid #2c4a96;border-radius:12px;padding:10px 12px;font:14px/1.4 system-ui,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0008';
+    var t=document.createElement('span');t.style.flex='1 1 220px';t.appendChild(document.createTextNode('Game ini hantar statistik tanpa nama: ringkasan musim (negeri kelab, keputusan, gol, minit) dan satu penanda aktif sehari. Tiada nama, kunci atau ID peranti, dan IP tak disimpan. '));
+    var a=document.createElement('a');a.href=PRIV;a.target='_blank';a.rel='noopener';a.textContent='Butiran';a.style.color='#8fb4ff';t.appendChild(a);
+    var x=document.createElement('button');x.textContent='Faham';x.style.cssText='padding:8px 16px;border-radius:8px;border:0;background:#4a6cc0;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer';x.onclick=function(){ls('pk-sn','1');b.remove()};
+    b.appendChild(t);b.appendChild(x);document.body.appendChild(b)}
+  try{var se=seasonEnd;seasonEnd=function(){var r=se.apply(this,arguments);try{season()}catch(e){}return r}}catch(e){}
+  // Kunci mungkin dimasukkan lambat (kali pertama), jadi semak berkala: murah, dan hantaran hanya bila perlu.
+  function tick(){try{if(!live())return;notice();open();flush()}catch(e){}}
+  setTimeout(tick,2500);setInterval(tick,5000);
+  window.__pkStat={open:open,season:season,flush:flush,notice:notice};
+})();
+</script>

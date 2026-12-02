@@ -1,0 +1,67 @@
+<script>
+/* Pintu kunci, untuk PWA dan zip itch (2.11.2). Gagal selamat: hanya jawapan "revoked" atau "unknown" daripada server yang menyekat. Save tak pernah disentuh.
+   MODE dan API diganti oleh build.py: PWA = 'pwa' dan '' (alamat sama), zip = 'zip' dan alamat penuh game (CORS di server). */
+(function(){
+  var MODE='__MODE__',API='__API__',LS='pk-lic',DID='pk-did',DAY=864e5,GRACE=14*DAY;
+  var PROTO=window.__pkProtoTest||location.protocol;
+  function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function did(){var d=g(DID);if(!d||d.length<16){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));s(DID,d)}return d}
+  function lic(){try{var l=JSON.parse(g(LS));return l&&l.key&&l.token?l:null}catch(e){return null}}
+  function clean(v){v=String(v||'').trim();var m=v.match(/\/download\/([A-Za-z0-9]+)/);return (m?m[1]:v).replace(/\s+/g,'')}
+  function post(u,b){b.via=MODE;return fetch(API+u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})})}
+  var MSG={invalid:'Kunci tak dikenali. Semak semula atau salin terus daripada halaman download itch.',format:'Format kunci tak betul. Tampal kunci penuh atau pautan download.',
+    revoked:'Kunci ini sudah dimatikan. Hubungi penjual.',device_limit:'Kunci ini sudah digunakan pada 3 peranti. Hubungi penjual untuk reset peranti.',
+    net:'Tak dapat hubungi server. Semak internet dan cuba lagi.',rate:'Terlalu banyak cubaan. Tunggu seminit.'};
+  var CSS='#pkgate{position:fixed;inset:0;z-index:2147483000;background:#0a1630;color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;font:16px/1.45 system-ui,sans-serif;overflow:auto}'+
+   '#pkgate .c{max-width:440px;width:100%}#pkgate h1{font-size:1.35rem;margin:0 0 8px}#pkgate p{margin:0 0 12px;color:#cbd6f2}#pkgate input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #3a5aa8;background:#12244a;color:#fff;font:inherit}'+
+   '#pkgate button{margin-top:10px;padding:12px 16px;border-radius:8px;border:1px solid #5d7fd0;background:#2b4a96;color:#fff;font:inherit;width:100%}#pkgate button[disabled]{opacity:.6}#pkgate .e{color:#ffb4b4;min-height:1.4em;margin-top:8px}#pkgate small{color:#93a5d4;display:block;margin-top:14px}'+
+   '#pknote{position:fixed;left:8px;right:8px;top:8px;z-index:99998;background:#4a3a12;color:#fff;border:1px solid #a98a2a;border-radius:8px;padding:8px 12px;font:14px system-ui,sans-serif}';
+  function css(){if(document.getElementById('pkgate-css'))return;var e=document.createElement('style');e.id='pkgate-css';e.textContent=CSS;document.head.appendChild(e)}
+  function overlay(html){css();var o=document.getElementById('pkgate');if(!o){o=document.createElement('div');o.id='pkgate';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');(document.body||document.documentElement).appendChild(o)}o.innerHTML='<div class="c">'+html+'</div>';return o}
+  function wait(on){window.__pkGateWait=on}
+  function rearm(){wait(0);setTimeout(function(){if(!window.__pkBootDone&&window.__pkBootShow)window.__pkBootShow()},15000)}
+  function flush(){try{if(typeof saveFlush==='function')saveFlush()}catch(e){}}
+  function prompt(done,why){
+    wait(1);
+    var o=overlay('<h1>Masukkan kunci untuk bermula</h1>'+(why?'<p>'+why+'</p>':'')+
+      '<p>Pembeli itch.io: tampal <b>Download Key</b> atau pautan download kau (yang ada <code>/download/…</code>). Pembeli WhatsApp: masukkan kunci <code>PK-XXXX-XXXX-XXXX-XXXX</code>.</p>'+
+      '<form id="pkgf"><label for="pkgk" style="display:block;margin-bottom:6px">Kunci</label><input id="pkgk" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tampal kunci di sini"><button type="submit" id="pkgb">Sahkan</button></form>'+
+      '<div class="e" id="pkge" role="alert" aria-live="assertive"></div><small>'+(MODE==='zip'?'Perlu internet sekali untuk sahkan kunci. Lepas itu game boleh dimain tanpa internet. ':'')+'Kunci ditanya sekali sahaja pada peranti ini. Simpan kunci di tempat selamat untuk rujukan masa depan. Simpanan game kau tak terjejas.</small>');
+    var f=o.querySelector('#pkgf'),i=o.querySelector('#pkgk'),b=o.querySelector('#pkgb'),e=o.querySelector('#pkge');setTimeout(function(){try{i.focus()}catch(x){}},50);
+    f.onsubmit=function(ev){ev.preventDefault();var k=clean(i.value);if(!k){e.textContent=MSG.format;return}
+      b.disabled=true;e.textContent='';b.textContent='Menyemak…';
+      post('/api/activate',{key:k,deviceId:did()}).then(function(r){
+        if(r.j&&r.j.ok&&r.j.token){s(LS,JSON.stringify({key:k,token:r.j.token,ok:Date.now()}));if(window.pkga)pkga('license_activated',{key_src:k.indexOf('PK-')===0?'wa':'itch'});o.remove();rearm();done()}
+        else{e.textContent=r.s===429?MSG.rate:(MSG[r.j&&r.j.error]||MSG.net);b.disabled=false;b.textContent='Sahkan'}
+      }).catch(function(){e.textContent=MSG.net;b.disabled=false;b.textContent='Sahkan'});};
+  }
+  function noRar(){
+    wait(1);
+    overlay('<h1>Extract zip dulu, jangan main terus dari app RAR</h1>'+
+      '<p>Kau buka game terus dari app RAR atau app pengurus fail. Cara ni tak selamat: kunci dan simpanan kau tak dapat disimpan dengan betul, dan boleh hilang.</p>'+
+      '<p><b>Buat macam ni:</b></p><ol style="margin:0 0 12px;padding-left:22px;color:#cbd6f2"><li style="margin-bottom:6px">Dalam app RAR atau pengurus fail, tekan <b>Extract</b> (Ekstrak) dan pilih satu folder, contohnya Download.</li>'+
+      '<li style="margin-bottom:6px">Tutup skrin ni.</li><li>Buka folder yang baru diekstrak, dan tekan <b>index.html</b> dengan Chrome.</li></ol>'+
+      '<p>Atau main terus dalam pelayar tanpa ekstrak: <a style="color:#8fb0ff" href="https://pengurus-kampung-full-game.netlify.app/">pengurus-kampung-full-game.netlify.app</a> (guna kunci yang sama).</p>'+
+      '<small>Simpanan lama kau tak disentuh.</small>')}
+  function lock(){flush();overlay('<h1>Kunci dimatikan</h1><p>Kunci ini sudah dimatikan oleh penjual. Simpanan game kau masih ada dalam peranti ini dan tak dipadam.</p><p>Hubungi penjual kalau ini satu kesilapan.</p>')}
+  function note(t){if(document.getElementById('pknote'))return;css();var d=document.createElement('div');d.id='pknote';d.textContent=t;d.onclick=function(){d.remove()};document.body.appendChild(d)}
+  function recheck(){
+    var L=lic();if(!L||Date.now()-(L.ok||0)<DAY)return;
+    post('/api/check',{key:L.key,deviceId:did(),token:L.token}).then(function(r){
+      var st=r.j&&r.j.status;
+      if(st==='ok'){L.ok=Date.now();s(LS,JSON.stringify(L))}
+      else if(st==='revoked')lock();
+      else if(st==='unknown'){flush();try{localStorage.removeItem(LS)}catch(e){}prompt(function(){},'Peranti ini perlu disahkan semula.')}
+      else if(Date.now()-(L.ok||0)>GRACE)note('Sambung internet untuk semak lesen (sudah lebih 14 hari). Game tetap boleh dimain.');
+    }).catch(function(){var l=lic();if(l&&Date.now()-(l.ok||0)>GRACE)note('Sambung internet untuk semak lesen (sudah lebih 14 hari). Game tetap boleh dimain.')});
+  }
+  window.PK_GATE_PWA=function(go0){
+    if(PROTO==='content:'){noRar();return}
+    var go=function(){go0();if(!window.pkga)return;pkga('game_launch');try{if(g('pk-upd')){localStorage.removeItem('pk-upd');pkga('update_installed')}}catch(e){}};
+    var L=lic();
+    if(L){go();recheck();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')recheck()});return}
+    prompt(function(){go();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')recheck()})});
+  };
+})();
+</script>

@@ -1,0 +1,125 @@
+PENGURUS KAMPUNG: BACA DULU (Versi 2.13.1)
+
+(Kalau baris melimpah ke tepi di Notepad Windows: menu Format, kemudian Word Wrap.)
+
+PENTING: ZIP INI VERSI TERAKHIR DI ITCH.IO
+
+Selepas Versi 2.13.1 ini, tiada lagi kemas kini di itch.io. Semua kemas kini dan versi baharu hanya di Netlify:
+https://pengurus-kampung-full-game.netlify.app/
+Zip ini masih boleh dimain, tapi ia tak akan dapat pembaikan atau ciri baharu. Disyorkan beralih ke Cara 1 di bawah. Simpanan dari zip boleh dibawa ke Netlify (lihat bahagian SIMPANAN).
+
+Kunci kau tak berubah. Pembeli itch.io: tampal Download Key atau pautan download itch kau di Netlify, tak perlu bayar lagi. Kalau Download Key kau gagal atau hilang, lihat bahagian BANTUAN di bawah.
+
+
+Ada dua cara main. Dua-dua guna kunci yang sama dan versi game yang sama. Baca bahagian SIMPANAN sekali. Itu yang paling mahal kalau tersilap.
+
+
+CARA 1: MAIN DALAM PELAYAR (PALING SENANG, DISYORKAN)
+
+https://pengurus-kampung-full-game.netlify.app/
+
+Buka pautan, pasang sebagai ikon, masukkan kunci kau. Tak perlu ekstrak apa-apa. Bila ada kemas kini, game ambil sendiri.
+Versi bergambar nota ini: https://pengurus-kampung-full-game.netlify.app/readme/
+
+
+CARA 2: GUNA ZIP INI
+
+!! JANGAN BUKA GAME TERUS DARI APP RAR ATAU APP PENGURUS FAIL !!
+Ekstrak dulu:
+1. Dalam app RAR atau pengurus fail, tekan Extract (Ekstrak) dan pilih satu folder, contohnya Download.
+2. Buka folder yang baru diekstrak.
+3. Tekan index.html dengan Chrome atau Edge.
+
+Kalau game dibuka terus dari app RAR, kunci dan simpanan kau tak dapat disimpan dengan betul dan boleh hilang. Game akan suruh kau ekstrak dulu.
+
+Kali pertama buka, game minta kunci. Perlu internet SEKALI untuk sahkan kunci. Lepas tu game boleh dimain tanpa internet.
+Zip ni tak kemas kini sendiri, dan ini zip terakhir di itch.io. Untuk dapat kemas kini, guna Cara 1 di Netlify dan pindahkan simpanan guna fail .pksave (lihat bahagian SIMPANAN).
+iPhone dan iPad: zip tak disokong. Guna Cara 1 di Safari.
+
+
+KUNCI KAU
+
+Tampal Download Key kau, atau pautan download penuh yang ada /download/ di dalamnya. Dua-dua diterima. Kau boleh jumpa kedua-duanya di halaman download itch.io untuk game ni, atau dalam e-mel resit itch. Pembeli WhatsApp atau TikTok: guna kunci PK-XXXX-XXXX-XXXX-XXXX yang penjual hantar.
+
+Satu kunci boleh dipakai pada 3 peranti. Versi pelayar dan versi zip dikira peranti berasingan. Kunci ditanya sekali sahaja pada setiap peranti.
+
+Tukar telefon atau komputer dan tiga slot dah penuh? Hubungi penjual. Penjual boleh kosongkan senarai peranti.
+
+Pembeli lama (sebelum 22 November): guna Download Key itch kau. Kau tak perlu bayar lagi.
+
+SIMPAN KUNCI DI TEMPAT SELAMAT. Salin ke nota telefon atau e-mel sendiri. Kau akan perlukannya bila tukar peranti, padam data pelayar, atau pasang di peranti kedua.
+
+
+PASANG SEBAGAI IKON (CARA 1)
+
+ANDROID (Chrome)
+Sepanduk "Pasang Pengurus Kampung" akan keluar di bawah skrin. Tekan Pasang. Kalau tak keluar, buka menu tiga titik dan pilih "Install app". Kalau menu cuma tawarkan "Create shortcut", kau tak pakai Chrome, atau halaman belum habis dimuat. Cuba Chrome, tunggu sesaat, dan buka menu semula.
+
+WINDOWS (Chrome atau Edge)
+Cari ikon pasang di hujung bar alamat, atau buka menu dan pilih "Pasang Pengurus Kampung".
+
+IPHONE DAN IPAD (Safari sahaja)
+Tekan butang Kongsi, kemudian "Add to Home Screen". Sokongan iOS terhad. Lihat nota iPhone di bawah.
+
+
+SIMPANAN: BAHAGIAN PALING PENTING
+
+Simpanan game disimpan DALAM PERANTI INI SAHAJA, di dalam pelayar. Ia tak ada di server dan penjual tak boleh pulihkan kalau hilang. Simpanan akan hilang kalau kau padam data tapak atau cache pelayar, nyahpasang pelayar, atau tukar peranti, melainkan kau ada fail sandaran.
+
+Simpanan versi pelayar dan versi zip BERASINGAN. Simpanan zip juga terikat pada folder tempat kau ekstrak. Kalau kau pindah folder atau ekstrak ke tempat lain, simpanan lama tak muncul.
+
+BUAT SANDARAN BERKALA
+Dalam game, buka menu "Bantuan & tetapan", cari bahagian "Eksport simpanan", dan tekan "Muat turun fail .pksave". Buat selepas habis satu musim, dan sebelum kau tukar cara main, tukar folder atau tukar peranti. Simpan fail tu di Google Drive atau hantar kepada diri sendiri di WhatsApp.
+
+PINDAH ANTARA ZIP DAN PELAYAR (ATAU ZIP LAMA KE ZIP BARU)
+Di tempat lama, buka "Bantuan & tetapan", "Eksport simpanan", dan muat turun fail .pksave. Di tempat baru, pergi ke skrin yang sama dan guna bahagian "Import simpanan" untuk pilih fail tu (atau tampal kodnya). Sebelum import, game simpan satu sandaran automatik simpanan semasa. Kalau tersalah import, tekan "Pulihkan simpanan sebelum import".
+
+
+KEMAS KINI (CARA 1)
+
+Bila ada versi baru, sepanduk "Kemas kini sedia. Simpanan tak terjejas." akan muncul. Tekan "Muat semula" bila kau sedia. Tak dipaksa, dan game tak akan kemas kini semasa perlawanan sedang berjalan. Simpanan kau tak disentuh.
+
+
+TANPA INTERNET
+
+Selepas kunci disahkan sekali dengan internet, game boleh dimain offline, sama ada dalam pelayar atau zip. Bila ada internet, game semak status kunci di belakang tabir, paling kerap sekali sehari. Kalau tak ada sambungan lebih 14 hari, satu nota kecil muncul menyuruh kau sambung internet, tapi game TETAP BOLEH DIMAIN. Kalau server lesen tak dapat dicapai, game tak dikunci.
+
+Game hanya dikunci kalau penjual sendiri mematikan kunci (contohnya selepas bayaran dikembalikan). Skrin "Kunci dimatikan" akan keluar, dan simpanan kau tetap tak dipadam.
+
+
+NOTA IPHONE DAN IPAD
+
+Game ni belum diuji penuh di iOS. Pasang melalui Safari ke Home Screen. iOS lebih agresif memadam data laman web yang lama tak dibuka, jadi eksport fail .pksave dengan kerap. Kalau data dipadam, kau kena masukkan kunci semula dan import sandaran.
+
+
+PRIVASI
+
+Versi pelayar guna Google Analytics 4 untuk tahu berapa orang main dan pada versi dan platform apa. Yang dihantar hanyalah nama acara (buka game, mula kerjaya, habis musim, aktifkan kunci, pasang ikon, pasang kemas kini), versi game, jenis peranti secara kasar (Android, Windows dan sebagainya), dan sama ada dibuka sebagai ikon atau dalam pelayar. Nama, e-mel, kunci dan isi simpanan kau TAK dihantar. Google Analytics meletakkan pengecam rawak dalam pelayar untuk membezakan pengguna.
+
+Versi zip TAK guna Google Analytics. Tapi bila kau sahkan kunci (sekali, dan semakan ringkas bila ada internet), zip hubungi server lesen kami.
+
+STATISTIK TANPA NAMA (mulai 2.12, pelayar dan zip): bila musim tamat, game hantar satu ringkasan: negeri kelab kau, jumlah perlawanan, menang, seri, kalah, gol jaring dan gol lawan, jumlah minit perlawanan, naik atau turun divisyen, juara liga dan bilangan piala. Sekali sehari game hantar satu penanda aktif yang berubah setiap hari, jadi tak boleh dikaitkan dari satu hari ke hari lain. Tak dihantar: nama kau, nama pengurus, nama kelab, kunci, ID peranti tetap atau isi simpanan, dan alamat IP tak disimpan dalam rekod statistik kami. Tiada suis untuk matikannya. Ia hanya kiraan gabungan semua pemain.
+
+Server lesen menyimpan cap hash kunci dan token peranti, bilangan peranti, jenis aktivasi (zip atau pelayar) dan tarikh aktivasi. Kunci penuh tak boleh dibaca semula daripada rekod lesen.
+
+
+BANTUAN: DOWNLOAD KEY GAGAL ATAU HILANG
+
+WhatsApp penjual: 0197101007 (wa.me/60197101007). Biasanya dibalas dalam 1 hingga 2 hari.
+1. Hantar Download Key itch kau, atau pautan download penuh (yang ada /download/ di dalamnya). Ini cara paling cepat untuk disahkan.
+2. Kalau kau dah tak boleh buka halaman download itch, hantar tangkapan skrin e-mel resit pembelian itch sebagai ganti.
+3. Selepas disahkan, penjual hantar kunci PK-XXXX-XXXX-XXXX-XXXX melalui WhatsApp. Satu kunci boleh dipakai pada 3 peranti.
+Kalau Download Key kau berfungsi, kau tak perlu WhatsApp. Terus guna di Netlify.
+
+
+MASALAH BIASA
+
+Kunci tak diterima: salin semula kunci penuh daripada sumber asal, tanpa ruang di hujung. Kalau masih gagal, hantar kepada penjual.
+
+"Sudah digunakan pada 3 peranti": minta penjual reset peranti, kemudian masukkan kunci semula.
+
+Zip minta ekstrak, atau kunci diminta setiap kali: kau mungkin buka terus dari app RAR. Ekstrak zip ke satu folder dan buka index.html dari situ. Kalau masih sama, guna Cara 1.
+
+Tak boleh pasang di Android: guna Chrome, bukan pelayar lain, dan pastikan halaman dibuka sampai habis dimuat.
+
+Game kosong atau tak buka: tutup dan buka semula. Kalau masih sama, hantar kepada penjual jenis telefon atau komputer, pelayar yang kau guna, dan tangkapan skrin.
