@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto"
 import { newLicenseKey, parseKey, type Store } from "./lic.mts"
 import { readStats, readVisits, dayOf } from "./stats.mts"
+import { inboxList, inboxMark, inboxImport } from "./inbox.mts"
 
 export interface AdminStore extends Store { list(o: { prefix: string }): Promise<{ blobs: { key: string }[] }> }
 const sha = (s: string) => createHash("sha256").update(s).digest("hex")
@@ -11,9 +12,14 @@ export const MAX_GEN = 100
 // dan label bukan ujian. Tambah label ujian lain (huruf kecil, padanan penuh) dalam EXCLUDE_LABELS.
 export const ACTIVE_SINCE = Date.UTC(2026, 10, 21, 16, 0, 0)
 export const EXCLUDE_LABELS: string[] = []
+// DIKONGSI (keputusan Zonan 29 Nov 2026): hanya kunci yang sudah sampai kepada pembeli muncul dalam dashboard admin.
+// Kunci itch (pembeli itch), atau kunci yang ada label pembeli (stok yang diambil, atau dijana dengan label).
+// Stok belum diambil dan kunci tanpa label bukan kunci dikongsi: tak dikira dan tak dipaparkan, walaupun ada yang mengaktifkannya.
+export const isShared = (r: any): boolean => r.src === "itch" || String(r.label ?? "").trim() !== ""
 // Sebab sesuatu rekod TIDAK dikira (null = dikira). Rekod tanpa peranti tak pernah dikira.
 export function whyNot(r: any, since = ACTIVE_SINCE, exclude = EXCLUDE_LABELS, ids: string[] = []): string | null {
   const ds: any[] = r.devices ?? []; if (!ds.length) return "belum diaktifkan"
+  if (!isShared(r)) return "belum dikongsi"
   if (r.status !== "active") return "dimatikan (revoked)"
   const label = String(r.label ?? "").trim().toLowerCase()
   if (ids.includes(r.id)) return "ditanda ujian"
@@ -161,20 +167,20 @@ export async function adminAction(st: AdminStore, b: any): Promise<{ status: num
       return r.modified ? { status: 200, body: { ok: true } } : bad("cuba lagi", 409)
     }
     case "list": {
-      const out = await allRecords(st)
+      const out = (await allRecords(st)).filter(isShared)
       return { status: 200, body: { count: out.length, records: out } }
     }
     case "stats": {
       const a = await readStats(st), recs = await allRecords(st), ids = await testIds(st)
-      // licenses = kunci diaktifkan sebenar; licensesAll = kunci dijana (semua rekod: stok belum dihantar, ujian, revoked); sold = kunci terjual
-      return { status: 200, body: { ...a, licenses: countActivated(recs, ACTIVE_SINCE, EXCLUDE_LABELS, ids), licensesAll: a.licenses,
+      // licenses = kunci diaktifkan sebenar; licensesAll = kunci dikongsi (stok belum diambil tak dikira); sold = kunci terjual
+      return { status: 200, body: { ...a, licenses: countActivated(recs, ACTIVE_SINCE, EXCLUDE_LABELS, ids), licensesAll: recs.filter(isShared).length,
         sold: soldSummary(recs, ACTIVE_SINCE, ids), visits: await readVisits(st) } }
     }
     case "activated": {
       const ids = await testIds(st), recs = await allRecords(st)
-      const rows = recs.filter((r) => r.devices.length).map((r) => ({ id: r.id, src: r.src, status: r.status, label: r.label, devices: r.devices.length,
+      const rows = recs.filter((r) => r.devices.length && isShared(r)).map((r) => ({ id: r.id, src: r.src, status: r.status, label: r.label, devices: r.devices.length,
         first: Math.min(...r.devices.map((d: any) => Number(d.at))), why: whyNot(r, ACTIVE_SINCE, EXCLUDE_LABELS, ids) })).sort((x, y) => x.first - y.first)
-      return { status: 200, body: { since: ACTIVE_SINCE, counted: rows.filter((r) => !r.why).length, rows } }
+      return { status: 200, body: { since: ACTIVE_SINCE, hidden: recs.filter((r) => r.devices.length && !isShared(r)).length, counted: rows.filter((r) => !r.why).length, rows } }
     }
     case "mark_test": {
       if (typeof b.id !== "string" || !/^[0-9a-f]{12}$/.test(b.id) || typeof b.on !== "boolean") return bad("id atau on tak sah")
@@ -186,6 +192,12 @@ export async function adminAction(st: AdminStore, b: any): Promise<{ status: num
       }
       return bad("cuba lagi", 409)
     }
+    case "inbox": {
+      await inboxImport(st as any, ACTIVE_SINCE).catch(() => null)   // sekali sahaja (penanda x/inbox-import)
+      return { status: 200, body: await inboxList(st as any, await testIds(st)) }
+    }
+    case "inbox_read": return { status: 200, body: { n: await inboxMark(st as any, { id: b.id, all: b.all === true }) } }
+    case "inbox_done": return { status: 200, body: { n: await inboxMark(st as any, { id: b.id, done: true }) } }
     default: return bad("action tak dikenali")
   }
 }

@@ -108,7 +108,8 @@ test("admin: revoke mengunci check, unrevoke memulihkan, reset kosongkan peranti
   assert.ok((await activate(s, okV, key, D(4))).ok)
 })
 test("admin: list tak dedah kunci; id/kunci tak wujud = 404; id pendek ditolak", async () => {
-  const s = adminStore(); await adminAction(s, { action: "gen", count: 2 })
+  const s = adminStore(); await adminAction(s, { action: "gen", count: 2, labels: ["A", "B"] })
+  await adminAction(s, { action: "gen", count: 1 })   // tanpa label = belum dikongsi, tak dipapar
   const l: any = await adminAction(s, { action: "list" }); assert.equal(l.body.count, 2); assert.ok(!JSON.stringify(l.body).match(/PK-/))
   assert.equal(((await adminAction(s, { action: "revoke", id: "ffffffffffff" })) as any).status, 404)
   assert.equal(((await adminAction(s, { action: "revoke", id: "ab" })) as any).status, 404)
