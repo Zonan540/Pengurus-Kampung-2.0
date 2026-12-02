@@ -1,51 +1,33 @@
 # Pengurus Kampung
 
-Game pengurusan bola sepak berasaskan teks dengan kelab daerah Malaysia rekaan, oleh The Blue Podcast Malaysia.
-Game ini berjalan sepenuhnya dalam pelayar tanpa backend, dan dihoskan di Netlify (https://pengurus-kampung.netlify.app).
+Game pengurusan bola sepak berasaskan teks, kelab daerah Malaysia rekaan, oleh The Blue Podcast Malaysia. Dijual di https://pengurus-kampung.com. Repo ini ialah satu-satunya tempat kod, dokumen dan sejarah kerja.
 
-## Struktur
+**Baca `LIVE.md` dahulu.** Ia sumber rasmi untuk apa yang sedang live (deploy, cap PWA, cara deploy).
+
+## Peta folder
 
 | Folder / fail | Isi |
 | --- | --- |
-| `site/` | Semua fail yang di-deploy ke Netlify. Folder ini yang diseret ke tab Deploys. |
-| `site/index.html` | Seluruh game: CSS, pintu beta dan telemetri, serta skrip utama. |
-| `site/sw.js` | Service worker untuk main luar talian. Tukar `CACHE` setiap keluaran. |
-| `site/nota.html` | Nota versi awam dan isu diketahui. |
-| `site/beta.json` | Suis `closed` untuk pendaftaran beta, serta senarai kod disekat. |
-| `site/netlify.toml` | Header cache. |
-| `tests/` | Ujian Playwright (lihat bawah). |
+| `LIVE.md` | Apa yang live, id tapak Netlify, cara deploy, amaran. Kemas kini setiap deploy. |
+| `pwa-full-game/game/` | Game PWA berlesen. `src/` sumber, `tools/` bina dan ujian, `netlify/` fungsi (lesen, bayaran Stripe, admin, statistik), `public/` hasil bina yang di-deploy. |
+| `pwa-full-game/game/arkib/` | Patch lama 2.11.2 hingga 2.13.1, sejarah sahaja (lihat `BACA.md`). |
+| `pwa-full-game/admin/` | PWA admin (tapak Netlify berasingan). |
+| `pwa-full-game/landing/` | Salinan folder deploy landing. **Lapuk (snapshot 26 Nov)**, lihat `LIVE.md` sebelum sentuh. |
+| `landing/sumber/` | Sumber landing terkini daripada Project (teks BM/EN, CSS, JS, skrip bina). |
+| `pwa-full-game/itch/` | `BACA-DULU.txt` untuk zip itch.io (dibuang bersama 3.0). |
+| `docs/` | Handover dan pelan semasa. |
+| `arkib/v1/` | Versi 1.x lama (beta), tidak dibangunkan lagi. |
 
-## Nombor versi
+## Peraturan kerja
+- Tiada deploy tanpa kebenaran jelas Zonan.
+- `main` = apa yang terbukti dan live. Kerja belum terbukti (contoh 3.0) dalam cawangan `work-*`, digabung ke `main` hanya selepas deploy disahkan.
+- Sebelum deploy game: bina, bandingkan cap PWA dengan `LIVE.md`. Kalau beza, berhenti.
+- Komit dan push selepas setiap peringkat. Tiada rahsia dalam repo (token dan kunci API di Netlify sahaja).
 
-Ada tiga nombor yang mesti ditukar serentak setiap keluaran:
-
-1. `VERSION` dalam `site/index.html`, iaitu label awam, contohnya `Versi 1.4.3.3`.
-2. `BUILD` dalam `site/index.html`, iaitu nombor dalaman, contohnya `b1463`.
-3. `CACHE` dalam `site/sw.js`, contohnya `pk-1-4-6-3`.
-
-Tambah juga entri dalam `site/nota.html`.
-
-| Dalaman | Awam |
-| --- | --- |
-| 1.4.6.2 | Versi 1.4.3.2 |
-| 1.4.6.3 | Versi 1.4.3.3 |
-| 1.4.6.4 | Versi 1.4.3.4 |
-| 1.4.6.5 | Versi 1.4.3.5 |
-
-## Deploy
-
-1. Semak status `site/beta.json`: `closed: false` (beta dibuka) atau `closed: true` (beta ditutup).
-2. Seret folder `site/` ke tab **Deploys** di Netlify. Setiap deploy menggunakan 15 kredit.
-3. Jangan sambungkan Netlify kepada GitHub untuk deploy automatik buat masa ini, kerana setiap commit akan menggunakan kredit.
-
-## Ujian
-
-Ujian perlukan Python dan Playwright dengan Chromium.
-
+## Bina dan ujian game
 ```
-python3 tests/test_musim.py 4        # main 4 musim automatik, semak invarian data, saiz dan masa simpanan
-python3 tests/test_simpanan.py 1     # masa simpanan, XSS, storan penuh (hujah = darab perlahan CPU, contohnya 4)
-python3 tests/test_inbox_mobile.py   # inbox di telefon dan desktop
+cd pwa-full-game/game
+python3 tools/build.py          # mesti cetak: Versi 2.13.1 b2B05 pwa 6b4c34b16b36
+node --experimental-strip-types --test test/lic.test.mts test/pay.test.mts test/stats.test.mts
 ```
-
-Laporan audit penuh (28 Okt 2026) ada dalam Claude Docs "Audit Kod Pengurus Kampung".
+Ujian pelayar (Playwright) ada dalam `tools/test_*.py`. Butiran lanjut: `pwa-full-game/README.md`.
