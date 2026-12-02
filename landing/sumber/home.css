@@ -1,0 +1,200 @@
+@font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(fonts/saira-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800;font-display:swap;src:url(fonts/saira-condensed-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:700;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}
+:root{--bg:#081329;--board:#050d1f;--fg:#eef3ff;--mute:#a9b9dc;--line:#1f3566;--card:#0e1d3b;--accent:#4f8cff;--hot:#ffc947;--hot-ink:#1f1600}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 'Source Sans 3',system-ui,sans-serif}
+html[lang=ms] [lang=en],html[lang=en] [lang=ms]{display:none!important}
+a{color:var(--accent)}img{max-width:100%;height:auto}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:'Saira Condensed',sans-serif;line-height:1.05;margin:0 0 .45em;text-transform:uppercase}
+h2{font-size:clamp(32px,6vw,46px);font-weight:800;color:var(--fg);position:relative;padding-bottom:14px}
+h2:after{content:"";position:absolute;left:0;bottom:0;width:56px;height:4px;background:var(--hot);border-radius:2px}
+h3{font-size:clamp(26px,5vw,34px);font-weight:700}
+.kick,.mono{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.04em}
+.kick{color:var(--hot);margin:0 0 10px}.mono{color:var(--mute)}.c{text-align:center}
+header.top{position:sticky;top:0;z-index:9;background:rgba(5,13,31,.94);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px 'Saira Condensed';letter-spacing:.5px;color:var(--fg);text-decoration:none}
+.logo img{width:40px;height:auto}.logo b{color:var(--hot)}
+.nav{display:none;gap:26px}.nav a{color:var(--mute);text-decoration:none;font:700 17px 'Saira Condensed';letter-spacing:.8px;text-transform:uppercase}.nav a:hover{color:var(--hot)}
+@media(min-width:760px){.nav{display:flex}}
+.hr{display:flex;align-items:center;gap:12px}
+.lang button{background:none;border:1px solid var(--line);color:var(--mute);font:500 13px 'IBM Plex Mono';padding:5px 10px;cursor:pointer}
+.lang button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lang button:first-child{border-radius:6px 0 0 6px}.lang button:last-child{border-radius:0 6px 6px 0}
+.btn{display:inline-block;padding:14px 26px;border-radius:8px;font:800 20px 'Saira Condensed';letter-spacing:.6px;text-transform:uppercase;text-decoration:none;border:2px solid var(--accent);color:var(--fg);cursor:pointer;background:transparent}
+.btn.buy{background:var(--hot);border-color:var(--hot);color:var(--hot-ink)}
+.btn.buy.dark{background:var(--board);border-color:var(--board);color:var(--hot)}
+.btn.sm{padding:7px 16px;font-size:18px}.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.6}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 10px}.btns.c{justify-content:center}
+.err{color:#ff8a7d;min-height:1.2em}
+.hero{position:relative;overflow:hidden;padding:46px 0 64px;background:radial-gradient(900px 480px at 78% 30%,rgba(79,140,255,.20),transparent 70%),var(--board)}
+.hero:before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Cg fill='none' stroke='%23ffc947' stroke-width='2' opacity='.5'%3E%3Ccircle cx='400' cy='250' r='90'/%3E%3Cpath d='M400 0v500M0 130h110v240H0M800 130H690v240h800'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;opacity:.22}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg))}
+.hg{position:relative;z-index:1;display:grid;gap:34px;align-items:center}
+@media(min-width:860px){.hg{grid-template-columns:1.1fr .9fr}}
+h1{font-size:clamp(54px,13vw,104px);font-weight:800;line-height:.92;margin:0 0 .2em}h1 b{color:var(--hot);display:block}
+.hook{font:700 clamp(25px,5.4vw,34px)/1.15 'Saira Condensed';color:var(--fg);margin:.1em 0 .5em}
+.tag{font-size:clamp(18px,3.8vw,21px);color:var(--mute);max-width:32em;margin:0 0 16px}
+.price{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.price b{font:800 56px 'Saira Condensed';color:var(--hot);line-height:1}.price span{color:var(--mute)}
+.hv{position:relative;height:430px;margin:0 auto;width:min(100%,430px)}
+.hv img{position:absolute;width:56%;border-radius:20px;border:3px solid #16294f;box-shadow:0 22px 50px rgba(0,0,0,.55);background:var(--card)}
+.hv .s1{right:4%;top:0;z-index:2;transform:rotate(3deg)}.hv .s2{left:2%;top:46px;transform:rotate(-5deg);opacity:.96}
+@media(min-width:860px){.hv{height:560px;width:100%}.hv img{width:50%}}
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+.stats .wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:0}
+.stats .wrap div{padding:20px 8px;text-align:center;border-right:1px solid var(--line);color:var(--mute);font-size:15px}
+.stats b{display:block;font:800 clamp(38px,8vw,54px) 'Saira Condensed';color:var(--hot);line-height:1}
+@media(min-width:760px){.stats .wrap{grid-template-columns:repeat(5,1fr)}.stats .wrap div:last-child{border-right:0}}
+.sec{padding:60px 0;border-bottom:1px solid var(--line)}
+.intro p{font-size:clamp(19px,3.6vw,23px);max-width:34em;color:var(--fg)}
+.intro p+p{color:var(--mute);font-size:19px}
+.lg{display:grid;gap:30px;align-items:center}@media(min-width:760px){.lg{grid-template-columns:1fr 1fr}}
+.lt p{color:var(--mute);font-size:19px;max-width:28em}
+.lad{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lad li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;background:var(--card)}
+.lad b{font:800 24px 'Saira Condensed';text-transform:uppercase}.lad i{font:500 12px 'IBM Plex Mono';color:var(--hot-ink);background:var(--hot);padding:3px 10px;border-radius:99px;font-style:normal}
+.lad .l1{width:100%;border-left-color:var(--hot)}.lad .l2{width:88%;margin-left:auto}.lad .l3{width:76%;margin-left:auto}.lad .l4{width:64%;margin-left:auto;border-style:dashed;background:transparent}
+.feats .wrap{display:flex;flex-direction:column;gap:56px}
+.row{display:grid;gap:22px;align-items:center}
+.row .ph{margin:0;justify-self:center}.row .ph img{width:min(250px,64vw);border-radius:22px;border:3px solid #16294f;box-shadow:0 18px 44px rgba(0,0,0,.5);display:block}
+.row .rt p:not(.kick){color:var(--mute);font-size:19px;max-width:26em;margin:0}
+.row .kick{font-size:15px}
+@media(min-width:760px){.row{grid-template-columns:300px 1fr;gap:56px}.row.rev{grid-template-columns:1fr 300px}.row.rev .ph{order:2}}
+.shots .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 14px}
+.shots figure{margin:0;flex:0 0 min(210px,56vw);scroll-snap-align:start}
+.shots img{width:100%;border:2px solid #16294f;border-radius:14px;display:block;aspect-ratio:412/820;background:var(--card)}
+.shots figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.flow{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:26px}
+@media(min-width:860px){.flow{grid-template-columns:repeat(4,1fr);position:relative}.flow:before{content:"";position:absolute;top:30px;left:12%;right:12%;border-top:2px dashed var(--line)}}
+.flow li{text-align:center;position:relative}.flow .ic{display:flex;width:60px;height:60px;border-radius:50%;background:var(--hot);margin:0 auto 12px;align-items:center;justify-content:center;position:relative}
+.flow svg{width:28px;height:28px;fill:none;stroke:var(--hot-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.flow b{display:block;font:800 22px 'Saira Condensed';text-transform:uppercase;margin-bottom:4px}.flow p{margin:0;color:var(--mute)}
+.wa{max-width:640px;margin:34px auto 0;padding:14px 18px;border:1px dashed var(--line);border-radius:10px;text-align:center}.wa p{margin:0;color:var(--mute)}
+.two{display:grid;gap:16px;margin-top:20px}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}.card p{margin:0;color:var(--mute)}
+.yes{border-left:4px solid #4cc27a}.no{border-left:4px solid #e3675b}ul.t{padding-left:20px;margin:8px 0 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}details p{margin:10px 0 0;color:var(--mute)}
+.news article{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin-bottom:22px}.news .d{font:500 13px 'IBM Plex Mono';color:var(--mute)}
+.band{background:var(--hot);color:var(--hot-ink);text-align:center;padding:56px 0}.band h2{color:var(--hot-ink);padding-bottom:0}.band h2:after{display:none}.band .bp{font:700 20px 'Saira Condensed';letter-spacing:.5px;margin:6px 0 0;text-transform:uppercase}.band .err{color:#7a1408}
+footer{padding:36px 0 54px;color:var(--mute);font-size:15px;background:var(--board)}
+.fl{display:flex;align-items:center;gap:18px;margin-bottom:14px}.fl img{height:60px;width:auto}
+footer a{color:var(--mute);margin-right:16px}
+.logo span{white-space:nowrap}
+@media(max-width:520px){.logo{font-size:18px;gap:7px}.logo img{width:32px}header.top .wrap{gap:8px}.hr{gap:8px}.btn.sm{padding:6px 12px}.hv{height:360px}}
+@media(max-width:759px){.stats .wrap div:last-child{grid-column:1/-1;border-right:0}.stats .wrap div:nth-child(2n){border-right:0}}
+
+/* video cara main */
+.vids .vlead{max-width:60ch;color:var(--mute,#9fb3d8);margin:6px 0 22px}
+.vg{display:grid;gap:26px;align-items:start;justify-items:center}
+.vc{margin:0;width:100%}
+.vph{max-width:300px}
+.vpc{max-width:760px}
+.vf{position:relative;display:block;width:100%;background:#050b1c;border:1px solid rgba(255,201,71,.35);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.vph .vf{aspect-ratio:9/16}.vpc .vf{aspect-ratio:16/9}
+.vf img,.vf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.vf .pl{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(255,201,71,.95);box-shadow:0 6px 24px rgba(0,0,0,.5);transition:transform .15s}
+.vf .pl:after{content:"";position:absolute;left:27px;top:20px;border-left:22px solid #06102a;border-top:14px solid transparent;border-bottom:14px solid transparent}
+.vf:hover .pl,.vf:focus-visible .pl{transform:scale(1.08)}.vf:focus-visible{outline:3px solid #ffc947;outline-offset:3px}
+.vc figcaption{display:flex;justify-content:space-between;gap:10px;padding:10px 4px 0;font-size:.95rem}
+.vc figcaption span{color:#9fb3d8;font-variant-numeric:tabular-nums}
+.vnote{margin-top:18px}
+@media(min-width:860px){.vg{grid-template-columns:300px minmax(0,1fr);gap:34px;justify-items:stretch}.vph{justify-self:end}}
+.vids{scroll-margin-top:70px}#cara-main{scroll-margin-top:70px}
+
+/* v3.2: maskot, slogan, sosial */
+.slogan{font-family:var(--disp,'Saira Condensed',sans-serif);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(1.15rem,3.4vw,1.6rem);color:#ffc947;margin:-2px 0 10px}
+.hv{height:460px}
+.hv .mc{position:absolute;left:50%;bottom:0;width:92%;transform:translateX(-46%);border:0;border-radius:0;box-shadow:none;background:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));z-index:1}
+.hv .s1,.hv .s2{width:30%;top:auto;bottom:-6px;z-index:2}
+.hv .s1{right:0;transform:rotate(4deg)}.hv .s2{left:0;opacity:1;transform:rotate(-4deg)}
+@media(min-width:860px){.hv{height:600px}.hv .mc{width:96%}.hv .s1,.hv .s2{width:28%}}
+@media(max-width:520px){.hv{height:380px}.hv .s1,.hv .s2{width:32%}}
+.soc{list-style:none;margin:14px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+footer .soc{margin:16px 0}
+.soc a{display:flex;flex-direction:column;gap:2px;padding:9px 14px;min-width:132px;border:1px solid rgba(255,201,71,.35);border-radius:10px;background:rgba(255,255,255,.03);text-decoration:none;color:#eaf0ff;transition:border-color .15s,background .15s}
+.soc a:hover,.soc a:focus-visible{border-color:#ffc947;background:rgba(255,201,71,.08)}
+.soc b{font-family:var(--disp,'Saira Condensed',sans-serif);font-size:1.05rem;letter-spacing:.04em;color:#ffc947}
+.soc span{font-size:.82rem;color:#9fb3d8;overflow-wrap:anywhere}
+.follow{padding-top:6px}.follow h3{margin:18px 0 0}
+
+/* ===== v3.3: bingkai bersudut (idea susun atur daripada rujukan, warna navy dan emas kita) ===== */
+:root{--gold1:#ffd978;--gold2:#9a7220;--panel1:#0d1d3f;--panel2:#071327;--cut:14px;--link:#8fb8ff}
+.frm{position:relative;isolation:isolate;background:linear-gradient(135deg,var(--gold1),var(--gold2) 55%,#ffc947);padding:1.5px;border:0;border-radius:0;
+ clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+.frm:before{content:"";position:absolute;inset:1.5px;z-index:-1;background:radial-gradient(120% 90% at 50% 0%,rgba(79,140,255,.13),transparent 60%),linear-gradient(180deg,var(--panel1),var(--panel2));
+ clip-path:polygon(calc(var(--cut) - 1.2px) 0,calc(100% - var(--cut) + 1.2px) 0,100% calc(var(--cut) - 1.2px),100% calc(100% - var(--cut) + 1.2px),calc(100% - var(--cut) + 1.2px) 100%,calc(var(--cut) - 1.2px) 100%,0 calc(100% - var(--cut) + 1.2px),0 calc(var(--cut) - 1.2px))}
+/* tajuk bahagian: tengah, garis emas di kiri dan kanan */
+.sec h2,.vids h2{display:flex;align-items:center;justify-content:center;gap:18px;text-align:center;padding-bottom:0;margin-bottom:.7em}
+.sec h2:before,.sec h2:after,.vids h2:before,.vids h2:after{content:"";position:static;display:block;flex:1;height:1px;width:auto;border-radius:0;background:linear-gradient(90deg,transparent,var(--hot));transform:none}
+.sec h2:after,.vids h2:after{background:linear-gradient(90deg,var(--hot),transparent)}
+.vids .vlead{margin-left:auto;margin-right:auto;text-align:center}
+.vids .vnote,.intro .wrap>p{text-align:left}
+/* jalur statistik */
+.stats{position:relative;background:none;border:0;padding:26px 0 40px}
+.stats .wrap{display:block}
+.sf{display:grid;grid-template-columns:repeat(2,1fr);padding:2px}
+.sf>div{padding:20px 8px 18px;text-align:center;border-right:1px solid rgba(255,201,71,.22);color:var(--mute);font-size:15px;position:relative}
+.sf .si{display:block;width:26px;height:26px;margin:0 auto 6px;fill:none;stroke:var(--hot);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sf b{display:block;font:800 clamp(34px,7vw,48px) 'Saira Condensed';color:var(--fg);line-height:1}
+@media(min-width:760px){.sf{grid-template-columns:repeat(5,1fr)}.sf>div:last-child{border-right:0}}
+@media(max-width:759px){.sf>div:last-child{grid-column:1/-1;border-right:0}.sf>div:nth-child(2n){border-right:0}}
+.notch{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:44px;height:auto;z-index:3;background:var(--bg);padding:5px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,201,71,.4)}
+/* kad ciri */
+.feats .wrap{display:block}
+.fgrid{display:grid;gap:22px;grid-template-columns:1fr}
+@media(min-width:700px){.fgrid{grid-template-columns:1fr 1fr}}@media(min-width:980px){.fgrid{grid-template-columns:repeat(3,1fr)}}
+.fc{display:flex;flex-direction:column}
+.fc figure{margin:0;aspect-ratio:16/10;overflow:hidden;position:relative;border-bottom:1px solid rgba(255,201,71,.35)}
+.fc figure:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(7,19,39,.85))}
+.fc img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.fc .fb{padding:16px 20px 22px}.fc h3{color:var(--link);font-size:clamp(24px,4vw,28px);margin-bottom:.35em}
+.fc .fb p:not(.kick){color:var(--mute);font-size:17px;margin:0}.fc .kick{font-size:13px;margin-bottom:6px}
+/* langkah beli */
+.flow:before{display:none}
+.flow li.frm{padding:22px 16px 24px}
+/* butang */
+.btn.buy:not(.sm):not(.dark){border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.hr .btn.fr-btn{position:relative;isolation:isolate;background:linear-gradient(135deg,var(--gold1),var(--gold2));color:var(--hot);border:0;border-radius:0;padding:8px 20px;
+ clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.hr .btn.fr-btn:before{content:"";position:absolute;inset:1.5px;z-index:-1;background:#050d1f;
+ clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+.hr .btn.fr-btn:hover{filter:none;color:#fff}
+/* pengepala dan kaki */
+header.top{border-bottom:1px solid rgba(255,201,71,.35)}
+.sec{border-bottom:0}
+.sec+.sec:before{content:"";display:block;height:1px;max-width:1040px;margin:-60px auto 60px;background:linear-gradient(90deg,transparent,rgba(255,201,71,.35),transparent)}
+footer{border-top:1px solid rgba(255,201,71,.45);position:relative;padding-top:40px}
+@media(min-width:860px){footer .wrap{display:grid;grid-template-columns:1fr auto;gap:6px 30px;align-items:start}footer .fl{grid-column:1}footer .soc{grid-column:2;grid-row:1/3;margin:0;justify-content:flex-end;max-width:420px}footer .wrap>p{grid-column:1;margin:0 0 6px}}
+
+/* v3.3b: poster telefon lebih padat; gambar kad ciri lebih besar */
+.vph .vf{aspect-ratio:3/4}.vph .vf.on{aspect-ratio:9/16}
+@media(min-width:860px){.vg{grid-template-columns:340px minmax(0,1fr)}}
+.fc figure{aspect-ratio:auto;height:clamp(380px,46vw,470px);display:flex;justify-content:center;align-items:flex-start;padding-top:22px;border-bottom:1px solid rgba(255,201,71,.35);background:radial-gradient(70% 60% at 50% 40%,rgba(79,140,255,.22),transparent 70%)}
+.fc figure:after{background:linear-gradient(transparent 62%,rgba(7,19,39,.96))}
+.fc img{width:auto;height:auto;max-width:78%;max-height:none;object-fit:initial;aspect-ratio:824/1640;border-radius:16px;border:1px solid rgba(143,184,255,.45);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+@media(min-width:700px){.fc img{max-width:72%}}
+/* v3.3c: maskot lebih besar */
+@media(min-width:860px){.hg{grid-template-columns:1fr 1fr}.hv{height:700px;overflow:visible}.hv .mc{width:128%;left:50%;transform:translateX(-50%)}.hv .s1,.hv .s2{width:25%;bottom:10px}.hv .s1{right:-6%}.hv .s2{left:-6%}}
+@media(max-width:859px){.hv{height:min(118vw,520px);width:100%}.hv .mc{width:112%;transform:translateX(-50%)}.hv .s1,.hv .s2{width:30%;bottom:4px}}
+.hero{overflow:hidden}
+@media(min-width:860px){.hv{height:640px}.hv .mc{width:142%}.hv .s1,.hv .s2{width:23%}}
+@media(max-width:859px){.hv{height:min(104vw,450px)}.hv .mc{width:116%}}
+
+@media(min-width:860px){.hv{height:660px}.hv .mc{bottom:90px}.hv .s1,.hv .s2{bottom:60px}}
+@media(max-width:859px){.hv{height:min(112vw,480px)}.hv .mc{bottom:36px}.hv .s1,.hv .s2{bottom:30px}}
+.hv .mc{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+@media(min-width:860px){.hv .s1,.hv .s2{bottom:100px}}
+
+/* v3.4: harga pelancaran (RM9 dicoret RM15) bertukar kepada RM15 selepas 1 Jan 2027 (waktu Malaysia) */
+.xr{display:none}html.reg .xr{display:inline}html.reg .xl{display:none!important}
+.price .was{font:700 30px 'Saira Condensed';color:var(--mute);text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--hot);align-self:center}
+.promo{margin:6px 0 14px;font:500 13px 'IBM Plex Mono',monospace;letter-spacing:.04em;color:var(--hot);text-transform:uppercase}
+.pbeli{margin:0 0 14px;text-align:center;color:var(--mute);font-size:17px}.pbeli s{text-decoration-color:var(--hot);text-decoration-thickness:2px}.pbeli b{color:var(--hot)}
+html.reg p.xr{display:block}
+.price b span{color:inherit}
+.pbeli{margin:22px 0 14px}
+
+
+.mkb{display:inline-block;line-height:0;flex:none}.mkb img{display:block;height:64px;width:auto}
+.fl .mkb{margin-left:6px}.kr{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin:0 0 12px}.kr .kick{margin:0}.kr .mkb img{height:54px}
