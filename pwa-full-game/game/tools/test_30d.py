@@ -8,7 +8,7 @@ def ok(c, m):
     print(("LULUS " if c else "GAGAL ") + m)
     if not c: fails.append(m)
 
-START = """()=>{ACT.newfromtitle();document.getElementById('mgr').value='Zonan';UI.selClub=S.lg[3][0];ACT.startgame()}"""
+START = """()=>{ACT.newfromtitle();document.getElementById('mgr').value='Zonan';UI.selClub=S.lg[S.w6?5:3][0];ACT.startgame()}"""
 TO_BOS = """()=>{let n=0;while(!bosWin()&&n<400){if(S.job){S.job.conf=90;S.job.warn=0}if(LIVE){try{endLive()}catch(e){}}doAdvance();n++}
   if(S.job&&S.job.pk&&S.job.pk.st==='pend')S.job.pk.st='done';return bosWin()}"""
 # tawaran kelab AI kepada pemain terbaik kau, bentuk sama seperti aiPre()

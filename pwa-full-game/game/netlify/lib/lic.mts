@@ -1,5 +1,6 @@
 // Logik lesen. Tiada akses rangkaian atau env di sini supaya boleh diuji dengan stor palsu.
 import { createHash, randomBytes, randomInt } from "node:crypto"
+import { inboxItch } from "./inbox.mts"
 
 export interface Store {
   getWithMetadata(key: string, o: { type: "json" }): Promise<{ data: any; etag?: string } | null>
@@ -59,7 +60,10 @@ export async function activate(store: Store, verify: Verify, input: unknown, dev
     if (devices.length >= MAX_DEVICES) return { ok: false, error: "device_limit" }
     devices.push({ id: deviceId, h: sha(token), at: Date.now(), via: cleanVia(via) })
     const r = await store.setJSON(k, { ...rec, devices }, { onlyIfMatch: cur!.etag })
-    if (r.modified) return { ok: true, token }
+    if (r.modified) {
+      if (rec.src === "itch" && !rec.devices.length) await inboxItch(store as any, k.slice(2, 14))   // Inbox admin, best-effort
+      return { ok: true, token }
+    }
     cur = await store.getWithMetadata(k, { type: "json" })
     if (!cur) return { ok: false, error: "server" }
   }

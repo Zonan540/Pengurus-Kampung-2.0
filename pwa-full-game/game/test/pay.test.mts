@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { createHmac } from "node:crypto"
-import { checkoutParams, createCheckout, verifySignature, fulfil, emailContent, PRICE_SEN } from "../netlify/lib/pay.mts"
+import { checkoutParams, createCheckout, amountOk, priceSen, PRICE_SWITCH_MS, verifySignature, fulfil, emailContent, PRICE_SEN } from "../netlify/lib/pay.mts"
 import { adminAction } from "../netlify/lib/admin.mts"
 
 function fakeStore() {
@@ -19,7 +19,7 @@ function fakeStore() {
 }
 const env = { stripeKey: "rk_test_x", resendKey: "re_x", siteUrl: "https://pengurus-kampung.com" }
 const ev = (id = "cs_test_AAA111", over: any = {}, type = "checkout.session.completed") => ({ id: "evt_1", type,
-  data: { object: { id, payment_status: "paid", customer_details: { email: "a@b.my" }, metadata: { lang: "ms" }, ...over } } })
+  data: { object: { id, payment_status: "paid", amount_total: 900, currency: "myr", customer_details: { email: "a@b.my" }, metadata: { lang: "ms" }, ...over } } })
 function mailer(fail = 0) {
   const calls: any[] = []; let f = fail
   const fn = async (url: string, init?: any) => { calls.push({ url, init }); if (f-- > 0) return new Response("x", { status: 500 }); return new Response("{}", { status: 200 }) }
@@ -35,6 +35,23 @@ test("checkout: FPX+kad, MYR 900, URL kejayaan, lang dan sumber", () => {
   assert.equal(p.get("metadata[lang]"), "en"); assert.equal(p.get("metadata[src]"), "tiktok")
   const q = checkoutParams(env.siteUrl, "zz", "<script>")
   assert.equal(q.get("metadata[lang]"), "ms"); assert.equal(q.get("metadata[src]"), null)
+})
+test("harga: RM9 sehingga 31 Dis 2026 23:59:59.999 MYT, RM15 mulai 1 Jan 2027 00:00 MYT", () => {
+  assert.equal(PRICE_SWITCH_MS, Date.UTC(2026, 11, 31, 16, 0, 0))
+  assert.equal(priceSen(PRICE_SWITCH_MS - 1), 900)
+  assert.equal(priceSen(PRICE_SWITCH_MS), 1500)
+  assert.equal(priceSen(Date.UTC(2026, 10, 30)), 900)
+  assert.equal(priceSen(Date.UTC(2028, 0, 1)), 1500)
+  assert.equal(checkoutParams(env.siteUrl, "ms", null, PRICE_SWITCH_MS - 1).get("line_items[0][price_data][unit_amount]"), "900")
+  assert.equal(checkoutParams(env.siteUrl, "ms", null, PRICE_SWITCH_MS).get("line_items[0][price_data][unit_amount]"), "1500")
+})
+test("createCheckout: harga ditetapkan pada saat sesi dicipta (now disuntik)", async () => {
+  let body = ""
+  const cap = (async (_u: string, init: any) => { body = String(init.body); return Response.json({ url: "https://checkout.stripe.com/c/pay/x" }) }) as any
+  await createCheckout(cap, env, "ms", null, PRICE_SWITCH_MS - 1000)
+  assert.equal(new URLSearchParams(body).get("line_items[0][price_data][unit_amount]"), "900")
+  await createCheckout(cap, env, "ms", null, PRICE_SWITCH_MS + 1000)
+  assert.equal(new URLSearchParams(body).get("line_items[0][price_data][unit_amount]"), "1500")
 })
 test("createCheckout: pulangkan url, ralat Stripe dilempar", async () => {
   const ok = async () => Response.json({ url: "https://checkout.stripe.com/c/pay/x" })
@@ -132,4 +149,16 @@ test("refund: pembelian lama tanpa indeks, cari sesi melalui Stripe", async () =
 test("refund: ralat Stripe dilempar supaya Stripe cuba semula", async () => {
   const st = fakeStore(); await paid(st, "pi_OLD"); st.m.delete("pi/pi_OLD")
   await assert.rejects(fulfil(st, (async () => new Response("x", { status: 500 })) as any, env, refundEv("pi_OLD")))
+})
+
+test("webhook: jumlah kurang, bukan MYR atau tiada jumlah tak keluarkan kunci; RM9 dan RM15 sah", async () => {
+  assert.equal(amountOk({ amount_total: 900, currency: "myr" }), true)
+  assert.equal(amountOk({ amount_total: 1500, currency: "MYR" }), true)
+  for (const bad of [{ amount_total: 100, currency: "myr" }, { amount_total: 0, currency: "myr" }, { amount_total: 900, currency: "usd" }, { amount_total: "900", currency: "myr" }, { currency: "myr" }, null])
+    assert.equal(amountOk(bad), false)
+  const st = fakeStore(), mail = mailer()
+  assert.equal(await fulfil(st, mail.fn, env, ev("cs_test_LOW", { amount_total: 100 })), "ignored")
+  assert.equal(mail.calls.length, 0)
+  assert.equal(await fulfil(st, mail.fn, env, ev("cs_test_USD", { currency: "usd" })), "ignored")
+  assert.equal(mail.calls.length, 0)
 })

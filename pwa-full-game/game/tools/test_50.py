@@ -5,7 +5,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width':1100,'height':900})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file:///home/claude/pkfg/public/index.html?seed=7'); await pg.wait_for_timeout(1500)
+        await pg.goto('file:///home/claude/pengurus-kampung/pwa-full-game/game/public/index.html?seed=7'+(__import__("sys").argv[1] if len(__import__("sys").argv)>1 else "")+''); await pg.wait_for_timeout(1500)
         await pg.evaluate("""()=>{ACT.newfromtitle();const id=Object.keys(S.clubs).find(k=>S.clubs[k].tier==3);ACT.selclub(id);document.getElementById('mgr').value='Zonan';ACT.startgame()}""")
         await pg.evaluate("()=>{window.sackUser=function(){}}")
         t0 = time.time(); rows = []

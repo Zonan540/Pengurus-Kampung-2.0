@@ -1,6 +1,6 @@
 # Pengurus Kampung Full Game (PWA + kunci lesen)
 
-Sistem PWA berlesen Pengurus Kampung (game, fungsi lesen dan bayaran, admin, landing). Beta lama (Versi 1.x) ada dalam `../arkib/v1/`.
+Sandaran penuh sistem PWA berlesen, 22 November 2026. Cawangan ini berasingan daripada `main` (beta lama) dan tak menyentuhnya.
 
 ## Isi
 | Folder | Isi |

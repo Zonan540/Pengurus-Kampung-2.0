@@ -14,7 +14,7 @@ ZIP = next((R / "dist").glob("pengurus-kampung-*-itch.zip"))
 with zipfile.ZipFile(ZIP) as z:
     names = sorted(z.namelist()); html = z.read("index.html").decode(); baca = z.read("BACA-DULU.txt").decode()
 ok(names == ["BACA-DULU.txt", "index.html"], f"zip hanya ada index.html dan BACA-DULU.txt: {names}")
-ok("Versi 2.12" in html and "b2B03" in html, "versi 2.12 dalam zip")
+ok("Versi 2.13.1" in html and "b2B05" in html, "versi 2.13.1 dalam zip")
 ok(html.count(f",API='{GAME_URL}'") == 1 and "MODE='zip'" in html, "zip: API alamat penuh dan MODE zip")
 ok("googletagmanager" not in html and "serviceWorker.register" not in html and "manifest.webmanifest" not in html, "zip: tiada GA, service worker atau manifest")
 ok("JANGAN BUKA GAME TERUS DARI APP RAR" in baca and "3 peranti" in baca and "2 peranti" not in baca, "BACA-DULU: amaran RAR dan 3 peranti")

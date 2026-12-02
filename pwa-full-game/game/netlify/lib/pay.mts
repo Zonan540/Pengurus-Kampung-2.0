@@ -1,23 +1,30 @@
 // Bayaran Stripe dan penghantaran kunci. Tiada akses env atau rangkaian terus di sini: semuanya disuntik supaya boleh diuji.
 // E-mel pembeli TIDAK disimpan. Stor hanya pegang id sesi Stripe + kunci.
 import { createHmac, timingSafeEqual } from "node:crypto"
+import { inboxPay, inboxRefund, inboxFail, inboxResolve } from "./inbox.mts"
 import { adminAction, type AdminStore } from "./admin.mts"
 
-export const PRICE_SEN = 900
+// Harga pelancaran RM9 sehingga 31 Dis 2026. Harga biasa RM15 bermula 00:00 waktu Malaysia (UTC+8) 1 Jan 2027.
+// Harga ditentukan pada saat sesi Stripe dicipta: sesi 23:58 yang dibayar 00:03 kekal RM9.
+export const PRICE_LAUNCH_SEN = 900
+export const PRICE_REGULAR_SEN = 1500
+export const PRICE_SWITCH_MS = Date.parse("2027-01-01T00:00:00+08:00")
+export function priceSen(now: number = Date.now()): number { return now >= PRICE_SWITCH_MS ? PRICE_REGULAR_SEN : PRICE_LAUNCH_SEN }
+export const PRICE_SEN = PRICE_LAUNCH_SEN // nama lama: harga pelancaran sahaja; guna priceSen(now) untuk caj sebenar
 export const GAME_URL = "https://pengurus-kampung-full-game.netlify.app/"
 export const README_URL = GAME_URL + "readme/"
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 export interface Env { stripeKey: string; resendKey: string; siteUrl: string }
 
 // ---- Checkout ----
-export function checkoutParams(siteUrl: string, lang: unknown, src: unknown): URLSearchParams {
+export function checkoutParams(siteUrl: string, lang: unknown, src: unknown, now: number = Date.now()): URLSearchParams {
   const l = lang === "en" ? "en" : "ms"
   const p = new URLSearchParams()
   p.set("mode", "payment")
   // Kaedah bayaran (FPX, kad) ikut tetapan Payment methods di dashboard Stripe; parameter payment_method_types sudah tidak disokong.
   p.set("line_items[0][quantity]", "1")
   p.set("line_items[0][price_data][currency]", "myr")
-  p.set("line_items[0][price_data][unit_amount]", String(PRICE_SEN))
+  p.set("line_items[0][price_data][unit_amount]", String(priceSen(now)))
   p.set("line_items[0][price_data][product_data][name]", "Pengurus Kampung")
   p.set("success_url", siteUrl + "/terima-kasih/")
   p.set("cancel_url", siteUrl + "/#beli")
@@ -26,11 +33,11 @@ export function checkoutParams(siteUrl: string, lang: unknown, src: unknown): UR
   if (typeof src === "string" && /^[a-z0-9_-]{1,30}$/i.test(src)) p.set("metadata[src]", src)
   return p
 }
-export async function createCheckout(f: Fetch, env: Env, lang: unknown, src: unknown): Promise<string> {
+export async function createCheckout(f: Fetch, env: Env, lang: unknown, src: unknown, now: number = Date.now()): Promise<string> {
   const r = await f("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.stripeKey, "Content-Type": "application/x-www-form-urlencoded" },
-    body: checkoutParams(env.siteUrl, lang, src).toString(),
+    body: checkoutParams(env.siteUrl, lang, src, now).toString(),
   })
   if (!r.ok) {
     let m = ""
@@ -109,7 +116,32 @@ export async function sendKeyEmail(f: Fetch, env: Env, to: string, lang: "ms" | 
 
 // ---- Penunaian ----
 // Idempotent mengikut id sesi Stripe. Lempar ralat bila gagal supaya Stripe cuba semula.
+export function amountOk(s: any): boolean {
+  return Number.isInteger(s?.amount_total) && s.amount_total >= PRICE_LAUNCH_SEN && String(s?.currency ?? "").toLowerCase() === "myr"
+}
 export async function fulfil(st: AdminStore, f: Fetch, env: Env, event: any): Promise<"done" | "ignored" | "revoked"> {
+  const s = event?.data?.object
+  const paid = ["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event?.type) && typeof s?.id === "string" && /^cs_[A-Za-z0-9_]+$/.test(s.id) && s.payment_status === "paid"
+  const pi = event?.type === "charge.refunded" && typeof s?.payment_intent === "string" && PI_RE.test(s.payment_intent) ? s.payment_intent : null
+  if (paid) await inboxPay(st as any, s, event.livemode !== false)
+  // Jangan keluarkan kunci kalau jumlah yang dibayar kurang daripada harga pelancaran atau bukan MYR (contohnya sesi lain atau pautan bayaran salah di dashboard Stripe).
+  // Hanya semak lantai, bukan jumlah tepat: sesi RM9 yang dibayar selepas 1 Jan 2027 tetap sah. Lantai ini mesti diturunkan kalau harga pelancaran diturunkan.
+  if (paid && !amountOk(s)) {
+    await inboxFail(st as any, s.id, event.livemode === false, "jumlah " + s.id.slice(-8), new Error("jumlah bayaran tak sepadan: " + String(s.amount_total) + " " + String(s.currency)))
+    return "ignored"
+  }
+  try {
+    const r = await fulfilCore(st, f, env, event)
+    if (paid && r === "done") await inboxResolve(st as any, s.id)
+    if (pi && r === "revoked") await inboxResolve(st as any, pi)
+    return r
+  } catch (e) {
+    if (paid) await inboxFail(st as any, s.id, event.livemode === false, "stripe " + s.id.slice(-8), e)
+    else if (pi) await inboxFail(st as any, pi, s?.livemode === false, "refund", e)
+    throw e
+  }
+}
+async function fulfilCore(st: AdminStore, f: Fetch, env: Env, event: any): Promise<"done" | "ignored" | "revoked"> {
   if (event?.type === "charge.refunded") return refunded(st, f, env, event)
   if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event?.type)) return "ignored"
   const s = event.data?.object
@@ -171,5 +203,6 @@ async function refunded(st: AdminStore, f: Fetch, env: Env, event: any): Promise
   const r = await adminAction(st, { action: "revoke", key })
   if (r.status !== 200) throw new Error("gagal matikan kunci " + r.status)
   if (!cur.data.refunded) await st.setJSON("o/" + sid, { ...cur.data, refunded: true, refundedAt: Date.now() }, { onlyIfMatch: cur.etag })
+  await inboxRefund(st as any, sid, c)
   return "revoked"
 }

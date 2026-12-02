@@ -55,7 +55,7 @@ test("tiada data peribadi dalam stor: hanya s/agg dan s/t/ (token hash)", async 
 })
 test("admin stats: pulang agregat dan bilangan lesen", async () => {
   const s = store(); await recordStat(s, parseStat(S())! as any); s.m.set("r/abc", { v: { src: "wa", status: "active", created: 1, devices: [] }, e: 99 })
-  const r: any = await adminAction(s, { action: "stats" }); assert.equal(r.status, 200); assert.equal(r.body.seasons, 1); assert.equal(r.body.licensesAll, 1); assert.equal(r.body.licenses, 0, "rekod tanpa peranti tak dikira")
+  const r: any = await adminAction(s, { action: "stats" }); assert.equal(r.status, 200); assert.equal(r.body.seasons, 1); assert.equal(r.body.licensesAll, 0, "rekod tanpa label belum dikongsi"); assert.equal(r.body.licenses, 0, "rekod tanpa peranti tak dikira")
   const e: any = await adminAction(store(), { action: "stats" }); assert.equal(e.body.seasons, 0)
 })
 test("serentak: 6 token berbeza serentak semuanya dikira", async () => {
@@ -85,6 +85,7 @@ test("countActivated: hanya aktif, sejak 22 Nov MYT, bukan revoked, bukan ujian;
     { src: "itch", status: "active", label: null, devices: at(ACTIVE_SINCE - 1) },
     { src: "wa", status: "active", label: "Lama", devices: [{ at: ACTIVE_SINCE - 5 }, { at: ACTIVE_SINCE + 5 }] },
     { src: "wa", status: "active", label: "Zonan", devices: at(ACTIVE_SINCE + 1) },
+    { src: "wa", status: "active", label: null, devices: at(ACTIVE_SINCE + 1) },   // stok belum dikongsi tapi diaktifkan
   ]
   assert.equal(countActivated(R), 3, "itch + Ali + Zonan; Lama dibuang sebab aktif pertama sebelum tarikh mula")
   assert.equal(countActivated(R, ACTIVE_SINCE, ["zonan"]), 2)
@@ -96,7 +97,7 @@ test("admin stats: licenses = diaktifkan sebenar, label stok dibaca (ujian dibua
   const fut = Date.now() < ACTIVE_SINCE ? ACTIVE_SINCE + 1 : Date.now()
   for (const k of [a, b]) { const rk = [...s.m.keys()].find((x: string) => x.startsWith("r/" + k.id)); const v = s.m.get(rk).v; v.devices = [{ id: "d" + k.id, at: fut }]; s.m.set(rk, { v, e: 500 }) }
   const r: any = await adminAction(s, { action: "stats" })
-  assert.equal(r.body.licensesAll, 3); assert.equal(r.body.licenses, 1)
+  assert.equal(r.body.licensesAll, 2, "stok belum diambil tak dikira"); assert.equal(r.body.licenses, 1)
 })
 
 test("activated + mark_test: tanda ujian keluarkan dari kiraan, boleh dibatal, id tak sah ditolak", async () => {
@@ -167,6 +168,21 @@ test("tindakan stats: dijana lwn terjual lwn diaktifkan berbeza", async () => {
   const c = (await adminAction(s, { action: "claim", label: "stripe cs_test1" })).body as any
   await adminAction(s, { action: "claim", label: "Ali WA" })                   // 2 terjual, stok 1 bebas
   const st: any = (await adminAction(s, { action: "stats" })).body
-  assert.equal(st.licensesAll, 3); assert.equal(st.sold.total, 2); assert.equal(st.sold.stripe, 1); assert.equal(st.sold.wa, 1); assert.equal(st.licenses, 0)
+  assert.equal(st.licensesAll, 2, "stok belum diambil bukan kunci dikongsi"); assert.equal(st.sold.total, 2); assert.equal(st.sold.stripe, 1); assert.equal(st.sold.wa, 1); assert.equal(st.licenses, 0)
   assert.ok(c.key)
+})
+
+test("kunci belum dikongsi tak keluar dalam senarai, kiraan atau statistik, walaupun diaktifkan", async () => {
+  const s = store(); await adminAction(s, { action: "stock_add", count: 3 })
+  const sh: any = (await adminAction(s, { action: "claim", label: "Ali" })).body
+  const fut = Date.now() < ACTIVE_SINCE ? ACTIVE_SINCE + 1 : Date.now()
+  // satu kunci dikongsi dan satu kunci stok bebas, kedua-duanya diaktifkan
+  const free = [...s.m.keys()].filter((x: string) => x.startsWith("p/") && s.m.get(x).v.status === "free")[0].slice(2)
+  for (const id of [sh.id, free]) { const rk = [...s.m.keys()].find((x: string) => x.startsWith("r/" + id)); const v = s.m.get(rk).v; v.devices = [{ id: "d" + id, at: fut }]; s.m.set(rk, { v, e: 600 }) }
+  const st: any = (await adminAction(s, { action: "stats" })).body
+  assert.equal(st.licensesAll, 1); assert.equal(st.licenses, 1); assert.equal(st.sold.total, 1)
+  const l: any = (await adminAction(s, { action: "list" })).body; assert.equal(l.count, 1); assert.equal(l.records[0].label, "Ali")
+  const a: any = (await adminAction(s, { action: "activated" })).body; assert.equal(a.rows.length, 1); assert.equal(a.counted, 1); assert.equal(a.hidden, 1)
+  // dipulangkan ke stok = bukan kunci dikongsi lagi
+  assert.equal(((await adminAction(s, { action: "unclaim", id: sh.id })) as any).status, 409, "sudah diaktifkan, tak boleh dipulangkan")
 })

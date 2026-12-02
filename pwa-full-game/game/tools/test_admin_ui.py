@@ -57,7 +57,7 @@ async def main():
         t = await pg.inner_text("#v-sent"); ok(mk(0) in t and "peranti: 0/3" in t, "tab Dihantar tunjuk kunci dan peranti")
         await pg.click("[data-t=stat]"); await pg.wait_for_timeout(700)
         ts = await pg.inner_text("#v-stat")
-        ok("Musim selesai: 12" in ts and "menang 200, seri 90, kalah 178" in ts and "Minit bermain: 42" in ts and "paling ramai sehari: 11" in ts and "Kunci diaktifkan: 40" in ts, "tab Statistik: jumlah, gol, minit, pemain aktif, lesen")
+        ok("Musim selesai: 12" in ts and "menang 200, seri 90, kalah 178" in ts and "Minit bermain: 42" in ts and "paling ramai sehari: 11" in ts and "diaktifkan 40" in ts, "tab Statistik: jumlah, gol, minit, pemain aktif, lesen")
         ok("Perlis" in ts and "Ikut negeri kelab" in ts and "2026-11-23" in ts, "tab Statistik: jadual negeri dan 14 hari")
         ok(await pg.evaluate("document.querySelectorAll('#v-stat b').length") == 0, "tab Statistik: nama negeri jahat tak dilaksanakan (XSS)")
         ok(any(c["action"] == "stats" for c in S["calls"]), "tab Statistik memanggil action stats")

@@ -1016,11 +1016,42 @@ const PALETTE=['#1f4fa3','#c8102e','#0a7a3e','#f2c200','#6b1f7a','#e46a12','#111
 function hexRgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
 function colDist(a,b){const x=hexRgb(a),y=hexRgb(b);return Math.sqrt((x[0]-y[0])**2+(x[1]-y[1])**2+(x[2]-y[2])**2)}
 function makeKit(){const a=pick(PALETTE);let b;do{b=pick(PALETTE)}while(b===a||colDist(a,b)<140);return[a,b]}
-const LG_NAME={1:'Liga Kebangsaan',2:'Liga Negeri',3:'Liga Kampung'};
-const LG_SHORT={1:'KEB',2:'NEG',3:'KPG'};
-const TIER={1:{tv:180000,sp:[70000,35000],op:[110000,30000],tick:[10,1.5],cap:[12,30],prize:[3000000,500000],lvl:[12.5,15.5]},
+const LG_NAME3={1:'Liga Kebangsaan',2:'Liga Negeri',3:'Liga Kampung'};let LG_NAME=LG_NAME3;
+const LG_SHORT3={1:'KEB',2:'NEG',3:'KPG'};let LG_SHORT=LG_SHORT3;
+const TIER3={1:{tv:180000,sp:[70000,35000],op:[110000,30000],tick:[10,1.5],cap:[12,30],prize:[3000000,500000],lvl:[12.5,15.5]},
             2:{tv:115000,sp:[28000,14000],op:[45000,12000],tick:[8,1.2],cap:[6,18],prize:[1200000,200000],lvl:[10,12.6]},
-            3:{tv:85000,sp:[14000,6000],op:[12000,4000],tick:[4,.8],cap:[2,8],prize:[400000,60000],lvl:[7.5,10.1]}};
+            3:{tv:85000,sp:[14000,6000],op:[12000,4000],tick:[4,.8],cap:[2,8],prize:[400000,60000],lvl:[7.5,10.1]}};let TIER=TIER3;
+// ===== 3.0 dunia 120: enam tahap (1=Super, 2=Kebangsaan, 3=Negeri, 4=Daerah, 5=Kampung, 6=Amatur) =====
+let WORLD=3,NT=3,TIERS=[1,2,3],UPN={1:3,2:3},W6CACHE=null;
+const POS6=[0,1,1,2,2.5,3,3];
+function tmv(m,t,w){if(w===3)return m[t];const p=POS6[t];if(p===undefined)return undefined;const f=Math.floor(p),c=Math.ceil(p),a=m[f],b=m[c];if(typeof a==='number'&&typeof b==='number')return a+(b-a)*(p-f);return m[Math.round(p)]}
+function TM(m,t){return tmv(m,t,WORLD)}
+function ex6(m){const o={};for(let t=1;t<=6;t++)o[t]=tmv(m,t,6);return o}
+function gm(a,b,t){return +(a*Math.pow(b/a,t)).toPrecision(3)}
+function mixT(A,B,t){const o={};for(const k in A){const x=A[k],y=B[k];o[k]=Array.isArray(x)?x.map((v,i)=>gm(v,y[i],t)):gm(x,y,t)}return o}
+function mkTier6(){const T=TIER3;
+  return{1:Object.assign(mixT(T[2],T[1],2),{lvl:[15.2,18],cap:[16,30]}),
+    2:Object.assign({},T[1],{cap:[10,24]}),
+    3:Object.assign({},T[2],{cap:[6,18]}),
+    4:Object.assign(mixT(T[2],T[3],.5),{lvl:[8.5,10.2],cap:[3,10]}),
+    5:Object.assign({},T[3],{lvl:[6.9,8.7],cap:[2,8]}),
+    6:Object.assign(mixT(T[2],T[3],1.5),{lvl:[5.4,7.1],cap:[1,4]})}}
+function w6c(){if(!W6CACHE)W6CACHE={
+  LG_NAME:{1:'Liga Super',2:'Liga Kebangsaan',3:'Liga Negeri',4:'Liga Daerah',5:'Liga Kampung',6:'Liga Amatur'},
+  LG_SHORT:{1:'SUP',2:'KEB',3:'NEG',4:'DAE',5:'KPG',6:'AMT'},TIER:mkTier6(),
+  RP_BAND:{1:[45,100],2:[30,92],3:[10,75],4:[4,62],5:[0,50],6:[0,38]},
+  SQUADT:{1:SQUAD1,2:SQUAD1,3:SQUAD1,4:SQUAD1,5:SQUADT3[3],6:SQUADT3[3]},
+  AI_CAP:{1:9e6,2:4e6,3:1.2e6,4:7e5,5:4e5,6:2e5},CAP_MAX:{1:30000,2:24000,3:18000,4:10000,5:8000,6:4000},
+  STAD_STEPS:ex6(STAD3),SEAT_COST:ex6(SEAT3),RESERVE:{1:12e6,2:6e6,3:2.5e6,4:1.6e6,5:1e6,6:5e5},
+  PARACHUTE:{1:2e6,2:1200000,3:300000,4:150000,5:60000},PROMO:{1:2e6,2:1200000,3:400000,4:200000,5:100000},
+  FAC_MAX:ex6(FAC_MAX3),TW_ABK:ex6(TW_ABK3),FR_FEE:ex6(FR_FEE3)};return W6CACHE}
+function setWorld(){const w=(S&&S.w6)?6:3;if(w===WORLD)return;WORLD=w;const C=w===6?w6c():null;
+  NT=w===6?6:3;TIERS=w===6?[1,2,3,4,5,6]:[1,2,3];UPN=w===6?{1:2,2:3,3:3,4:3,5:3}:{1:3,2:3};
+  LG_NAME=C?C.LG_NAME:LG_NAME3;LG_SHORT=C?C.LG_SHORT:LG_SHORT3;TIER=C?C.TIER:TIER3;RP_BAND=C?C.RP_BAND:RP_BAND3;
+  SQUADT=C?C.SQUADT:SQUADT3;AI_CAP=C?C.AI_CAP:AI_CAP3;CAP_MAX=C?C.CAP_MAX:CAP_MAX3;STAD_STEPS=C?C.STAD_STEPS:STAD3;
+  SEAT_COST=C?C.SEAT_COST:SEAT3;RESERVE=C?C.RESERVE:RESERVE3;PARACHUTE=C?C.PARACHUTE:PARACHUTE3;PROMO=C?C.PROMO:PROMO3;
+  FAC_MAX=C?C.FAC_MAX:FAC_MAX3;TW_ABK=C?C.TW_ABK:TW_ABK3;FR_FEE=C?C.FR_FEE:FR_FEE3}
+
 const FORMS10={'4-4-1':[['GK',50,7],['RB',86,27],['CB',62,20],['CB',38,20],['LB',14,27],['RM',86,57],['CM',62,51],['CM',38,51],['LM',14,57],['CF',50,84]],
  '4-3-2':[['GK',50,7],['RB',86,27],['CB',62,20],['CB',38,20],['LB',14,27],['CM',70,52],['DM',50,42],['CM',30,52],['CF',62,84],['CF',38,84]],
  '3-4-2':[['GK',50,7],['CB',72,22],['CB',50,19],['CB',28,22],['RWB',88,46],['CM',62,50],['CM',38,50],['LWB',12,46],['CF',62,84],['CF',38,84]],
@@ -1110,12 +1141,12 @@ function assignNo(cid,p){const c=S.clubs[cid];if(!c)return;const used=new Set([.
   const pref=p.res?[...Array(30)].map((_,i)=>i+31):p.pos==='GK'?[1,13,25,30,40]:[...Array(40)].map((_,i)=>i+2);for(const n of pref)if(!used.has(n)&&!(p.pos!=='GK'&&n===1)){p.no=n;return}p.no=99}
 function makeYouth(c){const pos=pick(['GK','CB','CB','RB','LB','DM','CM','CM','AM','RM','LM','RWF','LWF','CF','CF']);
   const yl=(c.fac&&c.fac.youth||1)-1;const lvl=clamp(c.lvl-2.6+yl*.45+gauss()*2.2,3,c.lvl+3+yl*.3);const p=makePlayer(pos,lvl,originFor(c.state),ri(18,21),false,c.state);
-  p.pot=Math.min(20,ability(p)+ri(0,4)+(R()<.06+yl*.02?ri(4,7):0)+(R()<yl*.12?1:0));p.res=true;p.club=c.id;p.wage=Math.max(800,r100(wageFor(p)*.5));p.ctr=S.season+1;assignNo(c.id,p);c.res.push(p.id);return p}
+  p.pot=Math.min(20,ability(p)+ri(0,4)+(R()<.06+yl*.02?ri(4,7):0)+(R()<yl*.12?1:0));if(locOn()&&c.id===S.user){p.nat='MAS';p.imp=false;p.bp=c.state}p.res=true;p.club=c.id;p.wage=Math.max(800,r100(wageFor(p)*.5));p.ctr=S.season+1;assignNo(c.id,p);c.res.push(p.id);return p}
 function makeReserves(c){c.res=[];for(let i=0;i<10;i++)makeYouth(c);if(!c.res.some(id=>S.players[id].pos==='GK')){const p=S.players[c.res[0]];p.pos='GK';p.alt=[];}}
 
 // ---------- economy
 // 2.2: reputasi c.rp (0..100) bergerak setiap musim ikut kedudukan liga; rep(c) 1..5 diperoleh daripadanya. rpFromLvl ialah migrasi daripada 2.1.
-const RP_BAND={1:[30,100],2:[10,75],3:[0,50]};
+const RP_BAND3={1:[30,100],2:[10,75],3:[0,50]};let RP_BAND=RP_BAND3;
 function rpFromLvl(c){return clamp(Math.round((c.lvl-7.5)*12.5),0,100)}
 function rpOf(c){return c.rp!=null?c.rp:rpFromLvl(c)}
 function rep(c){return c.tier===0?1:clamp(Math.round(rpOf(c)/20),1,5)}
@@ -1123,7 +1154,7 @@ function repF(c){return c.tier===0?1:clamp(rpOf(c)/20,1,5)}
 function rpClamp(c){const b=RP_BAND[c.tier];if(b)c.rp=clamp(rpOf(c),b[0],b[1])}
 function rpSeason(c,pos,champ,cup){const perf=(9.5-pos)/9.5;const d=clamp(perf*4+(pos===0?2:0)+(cup?1.5:0),-10,10);c.rp=rpOf(c)+d;c.pf=perf;rpClamp(c)}
 function repOf(cid){return cid&&S.clubs[cid]?rep(S.clubs[cid]):2}
-function tierOf(cid){return cid&&S.clubs[cid]?(S.clubs[cid].tier||4):3}
+function tierOf(cid){return cid&&S.clubs[cid]?(S.clubs[cid].tier||NT+1):NT}
 function valueOf(p){const ab=ability(p);let v=12000*Math.pow(1.42,ab-6);const a=p.age;
   v*=a<=21?1.4:a<=27?1.2:a<=30?1:a<=32?.65:.35;if(p.imp)v*=1.3;if(a<=23)v*=1+Math.max(0,p.pot-ab)*.07;
   const t=p.club&&S.clubs[p.club]?S.clubs[p.club].tier:2;v*=t===1?1.15:t===3?.85:t===0?.6:1;return Math.max(5000,r1k(v))}
@@ -1135,7 +1166,7 @@ function wageBill(cid){let w=0;const c=S.clubs[cid];if(!c)return 0;
   w+=staffBill(cid);return Math.round(w)}
 function squadValue(cid){return S.clubs[cid].players.reduce((s,id)=>s+(S.players[id].loan?0:valueOf(S.players[id])),0)}
 function importCount(cid){const c={A:0,O:0};S.clubs[cid].players.forEach(id=>{const g=natGroup(S.players[id].nat);if(g!=='L')c[g]++});return c}
-function quotaOK(cid,p){const g=natGroup(p.nat);if(g==='L')return true;const c=importCount(cid);if(S.pre){const s=preSum(cid);c.A+=s.A;c.O+=s.O}if(c.A+c.O>=5)return false;return g==='A'?c.A<3:c.O<2}
+function quotaOK(cid,p){const g=natGroup(p.nat);if(g==='L')return true;const c=importCount(cid);if(S.pre){const s=preSum(cid);c.A+=s.A;c.O+=s.O}const sp=WORLD===6&&S.clubs[cid].tier===1;if(c.A+c.O>=(sp?6:5))return false;return g==='A'?c.A<3:c.O<(sp?3:2)}
 function emptyFin(){return{gate:0,spons:0,tv:0,prize:0,sale:0,wage:0,ops:0,buy:0}}
 // 2.2: tiga paras harga tiket untuk kelab pengguna (Murah/Biasa/Premium). AI sentiasa Biasa.
 const TP_NAME=['Murah','Biasa','Premium'],TP_M=[.8,1,1.25],TP_D=[1.22,1,.8],TP_F=[.35,0,-.35];
@@ -1161,41 +1192,71 @@ function addMoney(cid,amt,cat){const c=S.clubs[cid];if(!c||!c.tier)return;c.bal+
 function prizeFor(tier,pos){const T=TIER[tier].prize;return r1k(T[0]-(T[0]-T[1])*(pos/19))}
 
 // ---------- clubs & world
-const SQUADT={1:SQUAD1,2:SQUAD1,3:{GK:3,CB:4,RB:2,LB:2,DM:2,CM:3,AM:1,RM:1,LM:1,RWF:1,LWF:1,CF:2}};
-function makeClub(d,lvl,tier,nick){
+const SQUADT3={1:SQUAD1,2:SQUAD1,3:{GK:3,CB:4,RB:2,LB:2,DM:2,CM:3,AM:1,RM:1,LM:1,RWF:1,LWF:1,CF:2}};let SQUADT=SQUADT3;
+function makeClub(d,lvl,tier,nick,x){
   const id='c'+(S.nextC++);let name=d[0]+' '+pick(tier?SUFFIX:SUFFIX_AM);if(BLOCK.includes(name))name=d[0]+' FC';
   const T=TIER[tier]||{cap:[1,3]};
   const c={id,name,dist:d[0],state:d[1],nick,lvl,tier,rp:tier?clamp(Math.round((lvl-7.5)*12.5),0,100):0,pf:0,kit:makeKit(),mgr:mgrName(),
     stadium:pick(['Stadium '+d[0],'Stadium Perbandaran '+d[0],'Stadium Majlis Daerah '+d[0],'Arena '+d[0]]),
     cap:Math.round(T.cap[0]+(T.cap[1]-T.cap[0])*R())*1000,form:pick(AI_FORMS),players:[],res:[]};
+  if(x){if(x.n)c.name=x.n;if(x.st)c.stadium=x.st;if(x.k)c.kit=x.k;if(x.mgr)c.mgr=x.mgr}
   S.clubs[id]=c;
   const list=[];Object.entries(tier?SQUADT[tier]:SQUAD2).forEach(([pos,n])=>{for(let i=0;i<n;i++)list.push(pos)});
-  const nImp=tier===1?5:tier===2?ri(4,5):tier===3?ri(1,4):0;
+  const nImp=WORLD===6?(tier===1?6:tier===2?5:tier===3?ri(4,5):tier===4?ri(2,4):tier===5?ri(1,4):ri(0,2)):(tier===1?5:tier===2?ri(4,5):tier===3?ri(1,4):0);
   const idx=shuffle(list.map((p,i)=>i).filter(i=>list[i]!=='GK'||R()<.15)).slice(0,nImp);
   list.forEach((pos,i)=>{const k=idx.indexOf(i);const origin=k<0?originFor(d[1]):k<3?pick(ASIA):pick(OTHER);
     const p=makePlayer(pos,lvl,origin,null,k>=0,d[1]);p.club=id;p.wage=r100(wageFor(p)*(tier?.85+R()*.3:.25));assignNo(id,p);c.players.push(p.id)});
-  if(tier){setTierMoney(c);const r=rep(c);c.bal=(tier===1?2.5e6:tier===2?1e6:3e5)+r*(tier===1?9e5:tier===2?3e5:1e5)+ri(0,4)*(tier===1?2e5:5e4);c.fin=emptyFin();c.hist=[c.bal];makeReserves(c);setBudgets(c)}
+  if(tier){setTierMoney(c);const r=rep(c);c.bal=TM({1:2.5e6,2:1e6,3:3e5},tier)*(WORLD===6&&tier===1?1.6:1)+r*TM({1:9e5,2:3e5,3:1e5},tier)+ri(0,4)*TM({1:2e5,2:5e4,3:5e4},tier);c.fin=emptyFin();c.hist=[c.bal];makeReserves(c);setBudgets(c)}
   return c}
 function makeFreeAgent(level,origin,pos,age){const p=makePlayer(pos||pick(POSL.slice(1).concat(['GK','CB','CM','CF'])),level,origin,age,!!IMP[origin]);p.club=null;p.faT=S.t||0;p.faS=S.season;p.wage=wageFor(p);p.ctr=0;S.fa.push(p.id);return p}
 function fillFreeAgents(){while(S.fa.length<55){const r=R();const o=r<.15?pick(ASIA):r<.27?pick(OTHER):pick(['MLY','MLY','MLY','CHN','IND','SBH','SWK']);makeFreeAgent(7+R()*6,o,null,ri(19,33))}}
-function newWorld(){
+function newWorld3(){
   S={v:3,season:2027,seasonNo:1,t:0,tl:[],nextP:1,nextC:1,nextF:1,nextO:1,nextM:1,clubs:{},players:{},fixtures:{},inbox:[],user:null,manager:'',lu:null,honours:[],names:{},
     lg:{1:[],2:[],3:[]},amateur:[],tb:null,over:false,ended:false,usedDist:[],fa:[],offers:[],listed:{},loanList:{},loans:[],tlog:[],negs:{},
-    aw:{totw:{1:[],2:[],3:[]},month:[],season:[]},trophies:[],legends:{},hub:{},rc:{},lh:[],chem:{},own:null,bp:[],wi:null,sv:SCHEMA};
+    aw:{totw:{1:[],2:[],3:[]},month:[],season:[]},trophies:[],legends:{},hub:{},rc:{},lh:[],chem:{},own:null,bp:[],wi:null,sv:SCHEMA};setWorld();
   const pool=shuffle(DISTRICTS);const sb=pool.filter(d=>d[1]==='Sabah'),sw=pool.filter(d=>d[1]==='Sarawak');
   const pls=pool.filter(d=>d[1]==='Perlis');const others=pool.filter(d=>d[1]!=='Sabah'&&d[1]!=='Sarawak'&&d[1]!=='Perlis');
   const groups={1:[sb[0],sw[0]],2:[sb[1],sw[1]],3:[sb[2],sw[2]]};
   // 2.4: Perlis sentiasa ada. Kangar dalam Liga Negeri, Arau dan Padang Besar dalam Liga Kampung.
   pls.forEach(d=>{(d[0]==='Kangar'?groups[2]:groups[3]).push(d)});
   const rest=shuffle([...sb.slice(3,6),...sw.slice(3,6),...others]);let k=0;
-  [1,2,3].forEach(l=>{while(groups[l].length<20)groups[l].push(rest[k++])});
+  TIERS.forEach(l=>{while(groups[l].length<20)groups[l].push(rest[k++])});
   const am=rest.slice(k,k+4);
   const nicks=shuffle(NICK_A.flatMap(a=>NICK_B.map(b=>a+' '+b)));let ni=0;
-  [1,2,3].forEach(l=>{const L=TIER[l].lvl;const levels=shuffle([...Array(20)].map((_,i)=>L[0]+(L[1]-L[0])*i/19));
+  TIERS.forEach(l=>{const L=TIER[l].lvl;const levels=shuffle([...Array(20)].map((_,i)=>L[0]+(L[1]-L[0])*i/19));
     groups[l].forEach((d,i)=>{const c=makeClub(d,levels[i],l,nicks[ni++]);S.lg[l].push(c.id)})});
   am.forEach(d=>{const c=makeClub(d,5.5+R()*2,0,null);S.amateur.push(c.id)});
   S.usedDist=[...groups[1],...groups[2],...groups[3],...am].map(d=>d[0]);
   fillFreeAgents();S.tl=buildTimeline(S.season);makeSchedule()}
+
+
+// ===== 3.0 dunia 120 kelab =====
+// Peta kelab lama ke tahap baharu: Kebangsaan 1->2, Negeri 2->3, Kampung 3->5. Tahap 1 (Super), 4 (Daerah), 6 (Amatur) kelab baharu.
+const OLD2NEW={1:2,2:3,3:5};
+function newClubDefs6(spare){
+  if(typeof NEWCLUBS6!=='undefined'&&NEWCLUBS6)return NEWCLUBS6;
+  const st=[...new Set(DISTRICTS.map(d=>d[1]))],zn=['Utara','Selatan','Tengah','Timur','Barat','Pesisir'];let j=0;
+  const nxt=()=>{const d=spare[j++];if(d)return{d:d[0],s:d[1],ph:1};const s=st[j%st.length];return{d:s+' '+zn[(j/st.length|0)%6],s,ph:1}};
+  const o={1:[],4:[],6:[]};[1,4,6].forEach(l=>{for(let i=0;i<20;i++)o[l].push(nxt())});return o}
+function newWorld6(){
+  S={v:3,season:2027,seasonNo:1,t:0,tl:[],nextP:1,nextC:1,nextF:1,nextO:1,nextM:1,clubs:{},players:{},fixtures:{},inbox:[],user:null,manager:'',lu:null,honours:[],names:{},
+    lg:{1:[],2:[],3:[],4:[],5:[],6:[]},w6:1,amateur:[],tb:null,over:false,ended:false,usedDist:[],fa:[],offers:[],listed:{},loanList:{},loans:[],tlog:[],negs:{},
+    aw:{totw:{1:[],2:[],3:[],4:[],5:[],6:[]},month:[],season:[]},trophies:[],legends:{},hub:{},rc:{},lh:[],chem:{},own:null,bp:[],wi:null,sv:SCHEMA};setWorld();
+  const pool=shuffle(DISTRICTS);const sb=pool.filter(d=>d[1]==='Sabah'),sw=pool.filter(d=>d[1]==='Sarawak');
+  const pls=pool.filter(d=>d[1]==='Perlis');const others=pool.filter(d=>d[1]!=='Sabah'&&d[1]!=='Sarawak'&&d[1]!=='Perlis');
+  const groups={1:[sb[0],sw[0]],2:[sb[1],sw[1]],3:[sb[2],sw[2]]};
+  pls.forEach(d=>{(d[0]==='Kangar'?groups[2]:groups[3]).push(d)});
+  const rest=shuffle([...sb.slice(3,6),...sw.slice(3,6),...others]);let k=0;
+  [1,2,3].forEach(l=>{while(groups[l].length<20)groups[l].push(rest[k++])});
+  const defs=newClubDefs6(rest.slice(k));
+  const nicks=shuffle(NICK_A.flatMap(a=>NICK_B.map(b=>a+' '+b)));let ni=0;
+  const levelsFor=l=>{const L=TIER[l].lvl;return shuffle([...Array(20)].map((_,i)=>L[0]+(L[1]-L[0])*i/19))};
+  [1,2,3,4,5,6].forEach(l=>{const levels=levelsFor(l);
+    const o=Object.keys(OLD2NEW).find(x=>OLD2NEW[x]===l);
+    (o?groups[o]:defs[l]).forEach((d,i)=>{const c=o?makeClub(d,levels[i],l,nicks[ni++]):makeClub([d.d,d.s],levels[i],l,nicks[ni++],d);S.lg[l].push(c.id)})});
+  S.usedDist=[...groups[1],...groups[2],...groups[3]].map(d=>d[0]);
+  fillFreeAgents();S.tl=buildTimeline(S.season);makeSchedule()}
+function newWorld(){return(typeof location!=='undefined'&&/[?&]world=3\b/.test(location.search))?newWorld3():newWorld6()}
 
 // ---------- fixtures & tables
 function addFx(comp,round,h,a,extra){const id='f'+(S.nextF++);S.fixtures[id]=Object.assign({id,comp,round:String(round),t:tIndex(comp,round),h,a,played:false,hg:0,ag:0},extra||{});return id}
@@ -1209,7 +1270,7 @@ function balanceHA(rounds,ids){let best=null,bv=1e9;
     if(bad<bv){bv=bad;best=R1}if(!bad)break}
   return best}
 function makeSchedule(){
-  [1,2,3].forEach(l=>balanceHA(roundRobin(shuffle(S.lg[l])),S.lg[l]).forEach((pairs,i)=>pairs.forEach(([h,a])=>{addFx('L',i+1,h,a,{lg:l});addFx('L',i+20,a,h,{lg:l})})));
+  TIERS.forEach(l=>balanceHA(roundRobin(shuffle(S.lg[l])),S.lg[l]).forEach((pairs,i)=>pairs.forEach(([h,a])=>{addFx('L',i+1,h,a,{lg:l});addFx('L',i+20,a,h,{lg:l})})));
   S.faV=2;S.faB={};drawFA('R1');setupTBko2();setupSB();setupAsia()}
 // Piala Sumbangsih: juara Liga 1 lwn juara FA musim lalu (jika sama, naib juara liga). Tiada pada musim pertama.
 function sbPair(){const h=(S.honours||[])[0];if(!h||!h.tables||!h.tables[1])return null;
@@ -1648,13 +1709,13 @@ function bestXI(rows){// rows: [pid, score, pos, extra...]
   for(const r of sorted){if(pickd.length>=11)break;if(!used.has(r[0])&&AWG[r[2]]!=='g'){pickd.push(r);used.add(r[0])}}
   const order={g:0,d:1,m:2,a:3};return pickd.sort((a,b)=>order[AWG[a[2]]]-order[AWG[b[2]]])}
 function totwFor(t){const e=S.tl[t];if(!e||!e.c||e.c[0]!=='L')return;const r=e.c[1];
-  [1,2,3].forEach(l=>{const rows=[];fixturesAt(t).filter(f=>f.comp==='L'&&f.lg===l&&f.played).forEach(f=>f.rt.forEach((side,s)=>side.forEach(x=>{if((x[5]||0)<60)rows.push([x[0],x[1],x[2],s?f.a:f.h])})));
+  TIERS.forEach(l=>{const rows=[];fixturesAt(t).filter(f=>f.comp==='L'&&f.lg===l&&f.played).forEach(f=>f.rt.forEach((side,s)=>side.forEach(x=>{if((x[5]||0)<60)rows.push([x[0],x[1],x[2],s?f.a:f.h])})));
     if(!rows.length)return;const xi=bestXI(rows);S.aw.totw[l].push({r,xi:xi.map(x=>[x[0],x[1],x[2],x[3]])});
     if(S.user&&l===S.clubs[S.user].tier){const mine=xi.filter(x=>x[3]===S.user);if(mine.length)inbox('award',`Team of the Week, Pusingan ${r}`,`${mine.map(x=>S.players[x[0]]?S.players[x[0]].name:'?').join(', ')} dipilih dalam Team of the Week ${LG_NAME[l]}.`,{links:[['awards','Lihat papan Team of the Week']]})}})}
 function monthKey(d){return d.slice(0,7)}
 function monthName(mk){const[y,m]=mk.split('-').map(Number);return `${MONTHS[m-1]} ${y}`}
 function monthAwards(mk){
-  [1,2,3].forEach(l=>{const fx=Object.values(S.fixtures).filter(f=>f.comp==='L'&&f.lg===l&&f.played&&monthKey(dateOfT(f.t))===mk);if(fx.length<10)return;
+  TIERS.forEach(l=>{const fx=Object.values(S.fixtures).filter(f=>f.comp==='L'&&f.lg===l&&f.played&&monthKey(dateOfT(f.t))===mk);if(fx.length<10)return;
     const P={};fx.forEach(f=>f.rt.forEach((side,s)=>side.forEach(x=>{const k=x[0];const o=P[k]||(P[k]={ap:0,rt:0,g:0,as:0,c:s?f.a:f.h});o.ap++;o.rt+=x[1];o.g+=x[3];o.as+=x[4]})));
     const rounds=new Set(fx.map(f=>f.round)).size;const minAp=Math.max(1,Math.ceil(rounds*.6));
     let best=null,bv=-1;Object.entries(P).forEach(([id,o])=>{if(o.ap<minAp)return;const v=o.rt/o.ap+.12*o.g+.05*o.as;if(v>bv){bv=v;best=[id,o]}});
@@ -1665,7 +1726,7 @@ function monthAwards(mk){
     if(S.user&&l===S.clubs[S.user].tier){const pn=best&&S.players[best[0]]?S.players[best[0]].name:'?';
       inbox('award',`Anugerah ${monthName(mk)}, ${LG_NAME[l]}`,`Pemain Terbaik Bulanan: ${pn} (${S.clubs[best?best[1].c:mc[0]].name}), purata ${rec.pv?rec.pv.avg:'-'}, ${rec.pv?rec.pv.g:0} gol. Pengurus Terbaik Bulanan: ${rec.mgr} (${S.clubs[mc[0]].name}), ${mc[1].p} mata daripada ${mc[1].n} perlawanan.`+(mc[0]===S.user?' Tahniah, itu kau!':''))}})}
 function seasonAwards(){
-  [1,2,3].forEach(l=>{const tbl=leagueTable(l);const ids=S.lg[l];const pl=[];
+  TIERS.forEach(l=>{const tbl=leagueTable(l);const ids=S.lg[l];const pl=[];
     ids.forEach(cid=>S.clubs[cid].players.forEach(id=>{const p=S.players[id];if(p.st.L.ap)pl.push(p)}));
     const avg=p=>p.st.L.rt/p.st.L.ap;
     const poty=pl.filter(p=>p.st.L.ap>=18).sort((a,b)=>avg(b)+.05*b.st.L.g-avg(a)-.05*a.st.L.g)[0];
@@ -1726,7 +1787,7 @@ function postEntry(e,t){
     if(round==='SF2'){fxOf('TB','SF2').forEach(f=>addMoney(f.win===f.h?f.a:f.h,200000,'prize'));const w=drawTBF();inbox('league','Final Piala TBPM ditentukan',`${S.clubs[w[0]].name} lwn ${S.clubs[w[1]].name} di ${NEUTRAL_VENUE}.`,{draw:'TB|F'})}
     if(round==='F'){const f=fxOf('TB','F')[0];addMoney(f.win,800000,'prize');addMoney(f.win===f.h?f.a:f.h,400000,'prize');if(f.win===S.user)S.trophies.push({s:S.season,c:S.user,t:'Juara Piala TBPM'});inbox('league',`${S.clubs[f.win].name} julang Piala TBPM`,`Final: ${S.clubs[f.h].name} ${scoreStr(f)} ${S.clubs[f.a].name}.`)}}}
 function finTick(days){const k=12/52*days/7;
-  [1,2,3].forEach(l=>S.lg[l].forEach(cid=>{const c=S.clubs[cid];const wages=wageBill(cid)*k,ops=c.ops*k,sp=c.spons*k,tv=c.tv*k;
+  TIERS.forEach(l=>S.lg[l].forEach(cid=>{const c=S.clubs[cid];const wages=wageBill(cid)*k,ops=c.ops*k,sp=c.spons*k,tv=c.tv*k;
     c.bal+=sp+tv-wages-ops;c.fin.wage+=wages;c.fin.ops+=ops;c.fin.spons+=sp;c.fin.tv+=tv;c.hist.push(Math.round(c.bal))}))}
 function recover(days){const k=days/7;for(const id in S.players){const p=S.players[id];if(!p.club)continue;p.cond=Math.min(100,Math.round(p.cond+(18+p.a.sta*.5)*k));
   if(p.inj>0){p.inj=Math.max(0,p.inj-days);if(p.inj===0){if(p.injx&&!p.injx.rec)p.injx.rec=p.injx.sv>=4?14:7;if(p.club===S.user)inbox('inj',`${p.name} pulih`,'Pasukan perubatan mengesahkan dia boleh dipilih semula.'+(p.injx&&p.injx.rec?' Risiko kambuh sedikit tinggi buat sementara waktu.':''))}}
@@ -1779,11 +1840,11 @@ function thinFixtures(){const lim=S.t-THIN_AGO;if(lim<=0)return;
 function topScorers(comp,l){return Object.values(S.players).filter(p=>p.club&&!p.res&&(!l||tierOf(p.club)===l)).map(p=>{const k=comp?[comp]:['L','FA','TB'];const o={p,g:0,as:0,ap:0,rt:0};k.forEach(c=>{o.g+=p.st[c].g;o.as+=p.st[c].as;o.ap+=p.st[c].ap;o.rt+=p.st[c].rt});return o})}
 function seasonEnd(){
   const rec={s:S.season,ch:{},up:[],down:[],tables:{}};
-  [1,2,3].forEach(l=>{const tbl=leagueTable(l);rec.tables[l]=tbl.map(r=>r.id);rec.ch[l]=tbl[0].id;tbl.forEach((r,i)=>addMoney(r.id,prizeFor(l,i),'prize'))});
-  [1,2,3].forEach(l=>rec.tables[l].forEach((id,i)=>rpSeason(S.clubs[id],i,i===0,false)));
-  rec.down=[...rec.tables[1].slice(17).map(id=>[id,1,2]),...rec.tables[2].slice(17).map(id=>[id,2,3])];
-  rec.up=[...rec.tables[2].slice(0,3).map(id=>[id,2,1]),...rec.tables[3].slice(0,3).map(id=>[id,3,2])];
-  [1,2,3].forEach(l=>rec.tables[l].forEach((id,i)=>statusSeason(S.clubs[id],i,rec.down.some(x=>x[0]===id))));boardSeason(rec);
+  TIERS.forEach(l=>{const tbl=leagueTable(l);rec.tables[l]=tbl.map(r=>r.id);rec.ch[l]=tbl[0].id;tbl.forEach((r,i)=>addMoney(r.id,prizeFor(l,i),'prize'))});
+  TIERS.forEach(l=>rec.tables[l].forEach((id,i)=>rpSeason(S.clubs[id],i,i===0,false)));
+  rec.down=TIERS.slice(0,-1).flatMap(l=>rec.tables[l].slice(20-UPN[l]).map(id=>[id,l,l+1]));
+  rec.up=TIERS.slice(0,-1).flatMap(l=>rec.tables[l+1].slice(0,UPN[l]).map(id=>[id,l+1,l]));
+  TIERS.forEach(l=>rec.tables[l].forEach((id,i)=>statusSeason(S.clubs[id],i,rec.down.some(x=>x[0]===id))));boardSeason(rec);
   const fa=fxOf('FA','F')[0],tb=fxOf('TB','F')[0];rec.FA=fa&&fa.win;if(rec.FA&&S.clubs[rec.FA]&&S.clubs[rec.FA].tier){const fc=S.clubs[rec.FA];fc.rp=rpOf(fc)+1.5;rpClamp(fc)}rec.TB=tb&&tb.win;
   {const aq=asiaQualify(rec.tables[1],rec.FA,seasonHolders());S.asiaQ=aq;rec.asia=aq;if(S.user&&(aq.acl.includes(S.user)||aq.al.includes(S.user)))inbox('league',`Kelab kau layak ke ${aq.acl.includes(S.user)?ASIA_COMP.AC:ASIA_COMP.AL} musim depan`,'Undian dan jadual dikeluarkan pada awal musim baharu.',{read:true})}
   if(S.user){const ul=S.clubs[S.user].tier;rec.user={l:ul,pos:rec.tables[ul].indexOf(S.user)+1,cid:S.user};
@@ -1792,8 +1853,8 @@ function seasonEnd(){
   seasonAwards();abkRun(rec);S.honours.unshift(rec);S.pendingMoves={up:rec.up,down:rec.down};S.over=true;
   if(S.user){const ul=rec.user.l;const up=rec.up.find(x=>x[0]===S.user),dn=rec.down.find(x=>x[0]===S.user);
   inbox('league',`Musim ${seasonLabel(S.season)} tamat`,`Kelab kau menamatkan ${LG_NAME[ul]} di tempat ke-${rec.user.pos}${up?` dan NAIK ke ${LG_NAME[up[2]]}!`:dn?` dan tersingkir ke ${LG_NAME[dn[2]]}.`:'.'} Hadiah liga ${fmtRM(prizeFor(ul,rec.user.pos-1))}.`)}
-  else inbox('league',`Musim ${seasonLabel(S.season)} tamat`,`Juara: ${[1,2,3].map(l=>`${LG_SHORT[l]} ${S.clubs[rec.ch[l]].name}`).join(', ')}.`);
-  try{seasonSnap(rec)}catch(e){logErr(e&&e.message||e,'snap')}jobSeasonEnd(rec);seasonCelebrations(rec);
+  else inbox('league',`Musim ${seasonLabel(S.season)} tamat`,`Juara: ${TIERS.map(l=>`${LG_SHORT[l]} ${S.clubs[rec.ch[l]].name}`).join(', ')}.`);
+  try{seasonSnap(rec)}catch(e){logErr(e&&e.message||e,'snap')}try{chalSeasonEnd(rec)}catch(e){logErr(e&&e.message||e,'chal')}jobSeasonEnd(rec);seasonCelebrations(rec);
   if(S.seasonNo>=MAX_SEASONS&&!S.ended){S.ended=true;S.job.dead=true;inbox('board','Kerjaya tamat',`Kau sudah melengkapkan ${MAX_SEASONS} musim. Lihat ringkasan kerjaya di Utama.`)}}
 const DEV_G=[1.0,.5,.05];// 2.3: kadar pembangunan diturunkan untuk menahan inflasi kekuatan pemain
 function develop(p){if(p.club&&p.club===S.user)try{snapAh(p,'e')}catch(e){}p.age++;const ab=ability(p);const apps=p.st.L.ap+p.st.FA.ap+p.st.TB.ap;
@@ -1820,9 +1881,9 @@ function newSeason(){
   returnLoans(true);bpRun(true);projTick(true);
   // promotion / relegation
   const mv=S.pendingMoves||{up:[],down:[]};[...mv.up,...mv.down].forEach(([cid,from,to])=>{S.lg[from]=S.lg[from].filter(x=>x!==cid);S.lg[to].push(cid);const c=S.clubs[cid];c.tier=to;c.lvl+=to<from?.6:-.6;c.rp=rpOf(c)+(to<from?6:-6);rpClamp(c);if(to>from&&c.cap>CAP_MAX[to]&&!eggStad(cid)){const was=c.cap;c.cap=CAP_MAX[to];if(cid===S.user)inbox('board','Stadium dikecilkan',`Dalam ${LG_NAME[to]} had stadium ialah ${CAP_MAX[to].toLocaleString('ms-MY')}. Kapasiti turun daripada ${was.toLocaleString('ms-MY')} kerana bahagian yang tak digunakan ditutup.`)}setTierMoney(c);if(to<from)c.pu=ny;if(to<from&&PROMO[to]){c.bal+=PROMO[to];if(cid===S.user)inbox('board','Geran naik taraf',`Persatuan dan penaja memberi ${fmtRM(PROMO[to])} untuk kelab naik ke ${LG_NAME[to]}. Guna untuk menambah skuad, kerana jurang kekuatan dengan kelab lama di sana besar.`)}if(to>from&&PARACHUTE[from]){c.bal+=PARACHUTE[from];if(cid===S.user)inbox('board','Bantuan penurunan divisyen',`Persatuan memberi ${fmtRM(PARACHUTE[from])} kepada kelab yang turun ke ${LG_NAME[to]} untuk menampung kejatuhan pendapatan.`)}});
-  S.wi=worldIdx();[1,2,3].forEach(l=>S.lg[l].forEach(cid=>setTierMoney(S.clubs[cid])));
+  S.wi=worldIdx();TIERS.forEach(l=>S.lg[l].forEach(cid=>setTierMoney(S.clubs[cid])));
   if(S.dr){S.dr.lvl=0;S.dr.who=[]}S.season=ny;S.seasonNo++;if(S.fans!=null)S.fans=Math.round(60+(S.fans-60)*.5);const retired=[];const relRes=[];
-  [1,2,3].forEach(l=>S.lg[l].forEach(cid=>{const c=S.clubs[cid];
+  TIERS.forEach(l=>S.lg[l].forEach(cid=>{const c=S.clubs[cid];
     c.players.slice().forEach(pid=>{const p=S.players[pid];develop(p);p.st=emptyStats();p.cond=100;p.inj=Math.max(0,(p.inj||0)-gap);if(!p.inj)p.injx=null;delete p.rest;p.ban=0;p.yel=0;p.mor=70;
       if(p.age>=36||(p.age>=33&&R()<.3)){retired.push(p);if(cid===S.user)inbox('ctr',`${p.name} bersara`,`Pada usia ${ageOf(p)} tahun, selepas ${p.car.ap} penampilan dan ${p.car.g} gol.`);deletePlayer(pid);return}
       if(p.ctr<S.season){if(S.pre&&S.pre[pid])return;if(cid===S.user){releaseToFA(pid);inbox('ctr',`${p.name} meninggalkan kelab`,'Kontraknya tamat dan tidak disambung. Dia kini ejen bebas.')}
@@ -1842,7 +1903,7 @@ function newSeason(){
   S.fa.slice().forEach(pid=>{const p=S.players[pid];if(!p)return;if(p.age>=34||R()<.3){deletePlayer(pid)}else{develop(p);p.inj=Math.max(0,(p.inj||0)-gap);if(!p.inj)p.injx=null;p.wage=wageFor(p)}});
   if(S.fa.length>80)S.fa.map(id=>S.players[id]).sort((a,b)=>ability(a)-ability(b)).slice(0,S.fa.length-80).forEach(p=>deletePlayer(p.id));
   S.amateur.forEach(cid=>{S.clubs[cid].players.forEach(pid=>delete S.players[pid]);delete S.clubs[cid]});S.amateur=[];
-  const pool=shuffle(DISTRICTS.filter(d=>!S.usedDist.includes(d[0])));pool.slice(0,4).forEach(d=>{const c=makeClub(d,5.5+R()*2,0,null);S.amateur.push(c.id)});
+  const pool=WORLD===3?shuffle(DISTRICTS.filter(d=>!S.usedDist.includes(d[0]))):[];pool.slice(0,4).forEach(d=>{const c=makeClub(d,5.5+R()*2,0,null);S.amateur.push(c.id)});
   S.tl=tl;S.t=0;S.fixtures={};S.draws={};if(typeof shortExpire==='function')shortExpire();S.nextF=1;S.over=false;S.offers=[];S.negs={};S.tlog=[];S.pendingMoves=null;S.aw.totw={1:[],2:[],3:[]};
   S.aw.month=S.aw.month.filter(x=>+x.mk.slice(0,4)>=S.season-1);
   // trim names registry
@@ -1939,7 +2000,7 @@ function isKey(p){return p.club&&!p.res&&ability(p)>=top11Threshold(p.club)}
 function asking(p){if(!p.club)return 0;if(p.club===S.user)return S.listed[p.id]||r1k(valueOf(p)*1.6);
   const c=S.clubs[p.club];let f=c.tier===0?.9:p.res?.9:isKey(p)?1.35:1.1;if(p.ctr<=S.season)f*=.7;if(c.players.length<=20&&!p.res)f*=1.2;let a=r1k(valueOf(p)*f);if(aiListed(p))a=Math.min(a,r1k(valueOf(p)*.85));return a}
 function wageDemand(p,toCid,bos){let w=Math.max(p.wage*1.08,wageFor(p));if(!p.club)w=wageFor(p);const gap=tierOf(toCid)-tierOf(p.club);if(gap>0)w*=1+.12*gap;if(hasTr(p,'money'))w*=1.12;else if(hasTr(p,'loyal')&&p.club===toCid)w*=.93;if(bos)w*=1.1;return r100(w)}
-function canBuy(cid,p,fee,wage,loan,bos){const c=S.clubs[cid];
+function canBuy(cid,p,fee,wage,loan,bos){const c=S.clubs[cid];if(cid===S.user){const ae=atErr(p);if(ae)return ae}
   if(S.pre&&S.pre[p.id])return `${p.name} sudah teken pra-perjanjian dengan ${cname(S.pre[p.id].to)} dan akan sertai mereka pada 1 Julai.`;
   if(bos){if(!bosOK(p,cid))return 'Pemain ini tidak boleh didekati secara Bosman sekarang.'}else if(!windowOpen()&&(p.club||S.over))return 'Jendela pindahan sedang ditutup.';
   if(p.loan)return 'Pemain ini sedang dipinjamkan dan tidak boleh berpindah sekarang.';
@@ -1985,7 +2046,7 @@ function offerTerms(pid,wage,years){const p=S.players[pid];const n=S.negs[pid]||
 // --- loans in
 function loanRequest(pid,months,share){const p=S.players[pid];const c=S.clubs[S.user];
   if(!windowOpen())return{ok:false,msg:'Jendela pindahan sedang ditutup.'};if(p.loan)return{ok:false,msg:'Pemain ini sudah dipinjamkan.'};
-  if(!p.club||S.clubs[p.club].tier===0)return{ok:false,msg:'Pinjaman hanya untuk pemain kelab liga.'};
+  if(!p.club||S.clubs[p.club].tier===0)return{ok:false,msg:'Pinjaman hanya untuk pemain kelab liga.'};{const ae=atErr(p);if(ae)return{ok:false,msg:ae}}
   {const le=loanLimitErr(p.club,S.user);if(le)return{ok:false,msg:le}}if(!quotaOK(S.user,p))return{ok:false,msg:'Kuota import tidak membenarkan.'};if(c.players.length>=30)return{ok:false,msg:'Skuad utama sudah 30 pemain.'};
   if(wageBill(S.user)+p.wage*share>c.wb)return{ok:false,msg:`Bahagian gaji melebihi had bajet gaji. Ruang tinggal ${fmtRM(Math.max(0,c.wb-wageBill(S.user)))} sebulan.`};
   const key=isKey(p)&&p.age>21;const need=key?1:.5;
@@ -2056,7 +2117,7 @@ function aiTransfers(){_thr={};
     if(p.club===S.user){if(!S.offers.find(o=>o.pid===p.id&&o.from===cid))userOfferMsg({id:'o'+(S.nextO++),kind:'buy',pid:p.id,from:cid,fee:r1k(fee*(.9+R()*.15)),exp:S.t+3});return}
     const from=p.club;doTransfer(p.id,cid,fee,r100(w),phYrs(c,p));aiWin(c).n++;
     if(fee>=(c.tier===1?400000:150000))inbox('tf',`${p.name} ke ${c.name}`,`Dari ${from?S.clubs[from].name:'senarai ejen bebas'}, yuran ${fee?fmtRM(fee):'percuma'}.`,{read:true,market:1})});
-  aiClubs().forEach(cid=>{const c=S.clubs[cid];const ic=importCount(cid);const target=c.tier===3?3:5;if(ic.A+ic.O>=target||R()>.15||c.tb<=0||aiWin(c).n>=1)return;
+  aiClubs().forEach(cid=>{const c=S.clubs[cid];const ic=importCount(cid);const target=c.tier===NT?3:(c.tier===1&&WORLD===6?6:5);if(ic.A+ic.O>=target||R()>.15||c.tb<=0||aiWin(c).n>=1)return;
     const room=c.wb*1.1-wageBill(cid);const str=clubStrength(cid);
     const cands=all.filter(p=>p.imp&&p.club!==cid&&p.club!==S.user&&faOkAI(p,cid)&&quotaOK(cid,p)&&ability(p)>=str-.5&&(p.club?asking(p):0)<=c.tb&&aiSpend(c).amt+(p.club?asking(p):0)<=aiCap(c)&&Math.max(p.wage,wageFor(p))<=room&&(!p.club||!S.clubs[p.club].tier||S.clubs[p.club].players.length>20))
       .sort((a,b)=>ability(b)-ability(a));const p=cands[0];if(!p)return;const fee=p.club?asking(p):0;c.wb=Math.max(c.wb,wageBill(cid)+Math.max(p.wage,wageFor(p)));doTransfer(p.id,cid,fee,Math.max(p.wage,wageFor(p)),ri(1,2));aiWin(c).n++});
@@ -2064,11 +2125,11 @@ function aiTransfers(){_thr={};
   // AI development loans
   for(let i=0;i<3;i++){const src=pick(S.lg[pick([1,1,2])]);const sc=S.clubs[src];if(src===S.user)continue;
     const yp=sc.players.map(id=>S.players[id]).filter(p=>p.age<=21&&!p.loan&&!isKey(p))[0];if(!yp)continue;
-    const dst=pick(S.lg[Math.min(3,sc.tier+1)]);if(dst===S.user||!quotaOK(dst,yp)||S.clubs[dst].players.length>=28)continue;doLoan(yp.id,dst,R()<.5?6:12,.5)}}
+    const dst=pick(S.lg[Math.min(NT,sc.tier+1)]);if(dst===S.user||!quotaOK(dst,yp)||S.clubs[dst].players.length>=28)continue;doLoan(yp.id,dst,R()<.5?6:12,.5)}}
 function userOfferMsg(o){S.offers.push(o);const p=S.players[o.pid];const b=S.clubs[o.from];
   inbox('tf',o.kind==='loan'?`Permintaan pinjaman: ${p.name}`:`Tawaran untuk ${p.name}`,o.kind==='loan'?`${b.name} (${LG_NAME[b.tier]}) mahu meminjam ${p.name} selama ${o.months} bulan dan menanggung ${Math.round(o.share*100)}% gaji.`:`${b.name} (${LG_NAME[b.tier]}) menawarkan ${fmtRM(o.fee)} untuk ${p.name}. Nilai pasaran ${fmtRM(valueOf(p))}.`,{oid:o.id})}
 // 2.3: had belanja AI setiap musim dan tawaran bersaing
-const AI_CAP={1:4e6,2:1.2e6,3:4e5},BID_PREM_MAX=.25;
+const AI_CAP3={1:4e6,2:1.2e6,3:4e5},BID_PREM_MAX=.25;let AI_CAP=AI_CAP3;
 function aiSpend(c){if(!c.sp||c.sp.s!==S.season)c.sp={s:S.season,amt:0};return c.sp}
 function aiCap(c){return Math.max(AI_CAP[c.tier]||0,Math.max(0,c.bal)*.2)}
 function aiCanPay(c,fee,wage){return c.tier&&c.tb>=fee&&aiSpend(c).amt+fee<=aiCap(c)&&c.wb-wageBill(c.id)+5000>=wage}
@@ -2095,13 +2156,13 @@ function faOrder(){return [...faRounds(),'W']}
 function faNext(r){return (S.faV===2?FA_FLOW2:FA_FLOW1)[r]}
 function faPrev(r){const F=S.faV===2?FA_FLOW2:FA_FLOW1;return Object.keys(F).find(k=>F[k]===r)}
 // 2.0 Fasa 4: kapasiti stadium ikut status kelab. Had binaan per divisyen (Liga 1 maksimum mutlak 30,000). Kelab yang turun divisyen kekal dengan stadium sedia ada tetapi tidak boleh membesarkannya lagi.
-const CAP_MAX={1:30000,2:18000,3:8000},CAP_ABS=30000;
+const CAP_MAX3={1:30000,2:18000,3:8000},CAP_ABS=30000;let CAP_MAX=CAP_MAX3;
 function eggStad(cid){return !!(S&&S.egg&&S.egg.stad&&S.egg.stad.cid===cid)}
 function capMax(c){return eggStad(c.id)?50000:CAP_MAX[c.tier|0]}
-const STAD_STEPS={1:[2500,5000,10000],2:[1000,2500,5000],3:[500,1000,2000]},SEAT_COST={1:300,2:220,3:150};
-const RESERVE={1:6e6,2:2.5e6,3:1e6},INVEST_RATE=.3,PARACHUTE={1:1200000,2:300000};const PROMO={1:1200000,2:400000};
+const STAD3={1:[2500,5000,10000],2:[1000,2500,5000],3:[500,1000,2000]},SEAT3={1:300,2:220,3:150};let STAD_STEPS=STAD3,SEAT_COST=SEAT3;
+const RESERVE3={1:6e6,2:2.5e6,3:1e6},INVEST_RATE=.3,PARACHUTE3={1:1200000,2:300000};const PROMO3={1:1200000,2:400000};let RESERVE=RESERVE3,PARACHUTE=PARACHUTE3,PROMO=PROMO3;
 // ===== 2.5: status kelab, had gaji ikut pendapatan, lembaga bertindak sendiri, Asia realistik =====
-let WAGE_SHARE=.58;const STS_MAX=5,STS_P=.05,BP_DAYS=7,BP_RES=1.5,BP_FRAC=.4,FAC_MAX={1:5,2:4,3:3},FAC_ORDER=['youth','train','med'];
+let WAGE_SHARE=.58;const STS_MAX=5,STS_P=.05,BP_DAYS=7,BP_RES=1.5,BP_FRAC=.4,FAC_MAX3={1:5,2:4,3:3},FAC_ORDER=['youth','train','med'];let FAC_MAX=FAC_MAX3;
 const ASIA_K={off:.7,drift:.6},WI0=16.25;
 function stsOf(c){return(c&&c.sts)||0}
 function stsMul(c){return 1+STS_P*stsOf(c)}
@@ -2114,7 +2175,7 @@ function worldIdx(){const t=S.lg[1].map(id=>clubStrength(id));return t.reduce((a
 function worldDrift(){return Math.max(0,(S.wi||WI0)-WI0)}
 function asiaBoost(){return ASIA_K.off+worldDrift()*ASIA_K.drift}
 function incEst(c){return c.inc!=null&&c.inc>0?c.inc:Math.round(c.spons+c.tv+c.cap*.55*c.tick*19/12)}
-function reqCostC(c,k,seats){if(k==='stad')return(seats||STAD_STEPS[c.tier][0])*SEAT_COST[c.tier];return({1:700000,2:300000,3:120000}[c.tier])*c.fac[k]}
+function reqCostC(c,k,seats){if(k==='stad')return(seats||STAD_STEPS[c.tier][0])*SEAT_COST[c.tier];return(TM({1:700000,2:300000,3:120000},c.tier))*c.fac[k]}
 function fillOf(cid){const c=S.clubs[cid];const hs=Object.values(S.fixtures).filter(f=>f.played&&f.h===cid&&!f.neutral&&f.att&&f.comp==='L').sort((a,b)=>a.t-b.t).slice(-10);
   return hs.length>=10?hs.reduce((a,f)=>a+Math.min(1,f.att/c.cap),0)/hs.length:null}
 function bpGet(id){return(S.bp||[]).find(x=>x.id===id)}
@@ -2126,7 +2187,7 @@ function bpPick(c,i,l){// pilih satu projek untuk kelab ini, atau null
     for(const k of ks){const cost=reqCostC(c,k);if(ok(cost))return{k,to:c.fac[k]+1,cost}}}
   return null}
 function boardSeason(rec){// dipanggil pada hujung musim domestik
-  [1,2,3].forEach(l=>rec.tables[l].forEach((id,i)=>{const c=S.clubs[id];if(!c)return;
+  TIERS.forEach(l=>rec.tables[l].forEach((id,i)=>{const c=S.clubs[id];if(!c)return;
     if(id===S.user){if((S.bp||[]).some(x=>!x.st))return;const J=S.job;const pk=bpPick(c,i,l);if(!pk)return;if(J&&J.bpv&&J.bpv[pk.k]&&S.season-J.bpv[pk.k]<2)return;
       const bp=Object.assign({id:'b'+(S.nextM++),cid:id,st:0,s:S.season,ex:addDays(curDate(),BP_DAYS)},pk);S.bp=S.bp||[];S.bp.unshift(bp);if(S.bp.length>12)S.bp.length=12;
       const what=pk.k==='stad'?`membesarkan ${c.stadium} sebanyak ${pk.seats.toLocaleString('ms-MY')} tempat duduk`:`menaik taraf ${FAC_NAME[pk.k].toLowerCase()} ke tahap ${pk.to}`;
@@ -2144,13 +2205,13 @@ function bpBox(m){const b=bpGet(m.bp);if(!b)return '';
   if(b.st===3)return '<div class="banner warn">Projek ditangguhkan kerana baki tidak mencukupi.</div>';
   return `<div class="box"><span class="lbl">Cadangan lembaga</span><p>Kos <b class="mono">${fmtRM(b.cost)}</b>. Projek bermula pada ${fmtDate(b.ex,'long')} kecuali kau bantah.</p><div class="row"><button class="btn sm bad" data-act="bpveto" data-arg="${b.id}">Bantah projek ini</button></div></div>`}
 
-function stadTarget(c){const r=rep(c),mn={1:12000,2:6000,3:2000}[c.tier],mx=capMax(c);return Math.round((mn+(mx-mn)*(r-1)/4)/500)*500}
+function stadTarget(c){const r=rep(c),mn=TM({1:12000,2:6000,3:2000},c.tier),mx=capMax(c);return Math.round((mn+(mx-mn)*(r-1)/4)/500)*500}
 function stadPlan(c,seats){const T=c.tier;const cost=seats*SEAT_COST[T];const extra=Math.round(seats*c.tick*19*.85);return{seats,cost,extra,payback:extra>0?cost/extra:99,cap:c.cap+seats}}
-function aiStadiums(){[1,2,3].forEach(l=>S.lg[l].forEach(cid=>{if(cid===S.user)return;const c=S.clubs[cid];if(S.proj.some(p=>p.cid===cid&&p.k==='stad'))return;
+function aiStadiums(){TIERS.forEach(l=>S.lg[l].forEach(cid=>{if(cid===S.user)return;const c=S.clubs[cid];if(S.proj.some(p=>p.cid===cid&&p.k==='stad'))return;
   const room=capMax(c)-c.cap,want=stadTarget(c)-c.cap;if(room<=0||want<500)return;const seats=Math.min(room,want,STAD_STEPS[l][1]),cost=seats*SEAT_COST[l];
   if(c.bal-cost<RESERVE[l])return;c.bal-=cost;c.fin.ops+=cost;S.proj.push({cid,k:'stad',seats,done:'ns',cost})}))}
 // Sink untuk kelab AI yang menimbun wang: sebahagian lebihan di atas rizab dilaburkan (infrastruktur, akademi, komuniti).
-function aiInvest(){[1,2,3].forEach(l=>S.lg[l].forEach(cid=>{if(cid===S.user)return;const c=S.clubs[cid];const ex=c.bal-RESERVE[l];if(ex>0){const v=Math.round(ex*INVEST_RATE/1000)*1000;c.bal-=v;c.fin.ops+=v}}))}
+function aiInvest(){TIERS.forEach(l=>S.lg[l].forEach(cid=>{if(cid===S.user)return;const c=S.clubs[cid];const ex=c.bal-RESERVE[l];if(ex>0){const v=Math.round(ex*INVEST_RATE/1000)*1000;c.bal-=v;c.fin.ops+=v}}))}
 const FAC_NAME={train:'Padang latihan',youth:'Akademi pelapis',med:'Pusat perubatan'};
 const FAC_DESC={train:'Kualiti latihan dan perkembangan atribut pemain.',youth:'Kebolehan dan potensi 10 pelapis yang tiba setiap musim.',med:'Tempoh kecederaan dan pemulihan kondisi.'};
 const STAFF_R={am:'Penolong Pengurus',fit:'Jurulatih Kecergasan',att:'Jurulatih Serangan',def:'Jurulatih Pertahanan',gk:'Jurulatih Penjaga Gol',phy:'Fisioterapi',sc:'Ketua Scout',dof:'Director of Football'};
@@ -2164,7 +2225,7 @@ const GK_A=['ref','han','psn','cmp'];
 function clubP(c){return c&&c.tier?(4-c.tier)*20+rep(c)*4:0}
 function repReq(c){return clubP(c)-20}
 function confLabel(c){return c>=75?'Sangat yakin':c>=55?'Yakin':c>=40?'Neutral':c>=25?'Bimbang':'Kritikal'}
-function defaultFac(c){const b=c.tier===1?3:c.tier===2?2:1;return{train:clamp(b+(rep(c)>=4?1:0),1,5),youth:clamp(b+(rep(c)>=4?1:0),1,5),med:clamp(b,1,5)}}
+function defaultFac(c){const b=WORLD===6?(c.tier<=2?3:c.tier<=4?2:1):(c.tier===1?3:c.tier===2?2:1);return{train:clamp(b+(rep(c)>=4?1:0),1,5),youth:clamp(b+(rep(c)>=4?1:0),1,5),med:clamp(b,1,5)}}
 function curClub(){return S&&S.user?S.clubs[S.user]:null}
 function lastTier(){if(S.user)return S.clubs[S.user].tier||3;const h=S.job&&S.job.hist[S.job.hist.length-1];const c=h&&S.clubs[h.cid];return c&&c.tier?c.tier:3}
 function trDefault(){return{focus:'bal',int:'N',ind:{},log:[],mon:[]}}
@@ -2526,7 +2587,7 @@ function tmDelta(k,p,g,x,lf,ga){let d=0;
   if(d>0)d=Math.round(d*lf*(ga<40?.75:ga>=80?.5:1));return d}
 function tmRun(k){if(!TM_OPT[k])return{err:'Pilihan tidak sah.'};const c=curClub();if(!c||S.over)return{err:'Tiada mesyuarat boleh diadakan sekarang.'};
   const cd=tmCool(k);if(cd>0)return{err:`Mesyuarat seterusnya boleh diadakan dalam ${cd} hari.`};
-  const cost=k==='aktiviti'?({1:15000,2:9000,3:5000}[c.tier]||5000):0;if(cost&&c.bal<cost)return{err:`Baki kelab tidak cukup untuk aktiviti (${fmtRM(cost)}).`};
+  const cost=k==='aktiviti'?(TM({1:15000,2:9000,3:5000},c.tier)||5000):0;if(cost&&c.bal<cost)return{err:`Baki kelab tidak cukup untuk aktiviti (${fmtRM(cost)}).`};
   const x=tmCtx();const G=socialGroups();const la=x.T[0].length?x.T[0].reduce((a,p)=>a+p.mor,0)/x.T[0].length:55;const lf=clamp(.85+(la-55)/120,.65,1.15);
   const bef={};['C','A','B','O'].forEach(g=>bef[g]=sgAvg(G[g]));const m0=squadMood(x.T);
   ['C','A','B','O'].forEach(g=>{const ga=bef[g];G[g].forEach(p=>{const d=tmDelta(k,p,g,x,lf,ga);p.mor=clamp(p.mor+d,20,100);p.rel=clamp((p.rel==null?60:p.rel)+(k==='aktiviti'?2:k==='tegas'?(d<0?-2:0):1),0,100)})});
@@ -2661,7 +2722,10 @@ const ACH=[
   {id:'asia',n:'Continental Glory',ic:'🌏',cat:'Pengurus',d:'Menjuarai pertandingan Asia.'},
   {id:'abk',n:'Dinobatkan ABK',ic:'🎖️',cat:'Anugerah',d:'Pemain atau pengurus kelab kau memenangi anugerah utama ABK.'},
   {id:'son',n:'Darah Daging',ic:'👦',cat:'Rahsia',d:'Bersama satu kelab selama 10 musim berturut-turut. Seorang anak muncul dalam skuad pelapis.'},
-  {id:'stad',n:'Nama di Dinding',ic:'🏟️',cat:'Rahsia',d:'Memenangi 5 gelaran Liga 1 bersama satu kelab. Stadium diberi nama kau.'}];
+  {id:'stad',n:'Nama di Dinding',ic:'🏟️',cat:'Rahsia',d:'Memenangi 5 gelaran Liga 1 bersama satu kelab. Stadium diberi nama kau.'},
+  {id:'chalasia',n:'Jalan ke Asia',ic:'🌏',cat:'Cabaran',d:'Melayakkan kelab dari Liga Kampung ke Liga Juara Asia dalam 7 musim.'},
+  {id:'chalescape',n:'Great Escape',ic:'🔓',cat:'Cabaran',d:'Menyelamatkan kelab tercorot Liga Kebangsaan daripada penyingkiran selepas mengambil alih pada pusingan 20.'},
+  {id:'chalnegeri',n:'Anak Tempatan',ic:'🏠',cat:'Cabaran',d:'Menjuarai Liga Kebangsaan dengan skuad 100% pemain kelahiran negeri kelab.'}];
 function achGive(id,detail){if(!S.user)return false;if(!S.ach)S.ach={};if(S.ach[id])return false;const a=ACH.find(x=>x.id===id);if(!a)return false;
   S.ach[id]={d:curDate(),s:S.season,c:S.user,t:detail||''};
   inbox('award',`Pencapaian: ${a.n}`,`${a.d}${detail?' '+detail:''}`,{read:false});
@@ -2724,7 +2788,7 @@ function seqOpen(i){if(!S||!S.over||!S.user)return;const h=S.honours&&S.honours[
   i=Math.max(0,Math.min(P.length-1,i|0));UI.seqI=i;const p=P[i],last=i===P.length-1;
   openModal(`<div class="seq"><div class="row sp"><span class="lbl">${p.lbl}</span><span class="mono mute">${i+1}/${P.length}</span></div><div class="celi" aria-hidden="true">${p.ic}</div><h2>${p.ttl.indexOf('<')<0?esc(p.ttl):p.ttl}</h2>${p.body}
    <div class="row">${i?'<button class="btn" data-act="seqgo" data-arg="p">Sebelum</button>':''}${last&&h.user.snap?`<button class="btn" data-act="seasoncard" data-arg="${h.s}">Kad ringkasan musim</button>`:''}<button class="btn primary" data-act="seqgo" data-arg="${last?'x':'n'}">${last?'Selesai':'Seterusnya'}</button></div></div>`)}
-function celSoon(){setTimeout(()=>{try{if(seqDue()&&!document.getElementById('modal').innerHTML&&!document.getElementById('summ').innerHTML&&!LIVE)seqOpen(0);else celShow()}catch(e){}},400)}
+function celSoon(){setTimeout(()=>{try{if(seqDue()&&!document.getElementById('modal').innerHTML&&!document.getElementById('summ').innerHTML&&!LIVE)seqOpen(0);else{celShow();chalAskOpen()}}catch(e){}},400)}
 function seasonCelebrations(rec){if(!rec.user)return;const me=rec.user.cid,ul=rec.user.l,pos=rec.user.pos,s=S.season;
   if(rec.ch[ul]===me){celebrate('L|'+s,'league',`Juara ${LG_NAME[ul]}!`,`${S.clubs[me].name} menamatkan ${LG_NAME[ul]} ${seasonLabel(s)} di tempat pertama. Gelaran liga disahkan.`,`${LG_NAME[ul]} · ${seasonLabel(s)}`);achGive('league',`${LG_NAME[ul]} ${seasonLabel(s)}.`)}
   const up=rec.up.find(x=>x[0]===me),dn=rec.down.find(x=>x[0]===me);
@@ -2763,8 +2827,8 @@ function clubPlayerRecs(cid){const rows=[];const add=(n,h,cs)=>{let ap=0,g=0;(h|
 function vRec(){const cid=S.user||(S.job&&S.job.jobless&&S.job.jobless.from);const c=cid&&S.clubs[cid];
   if(!c)return `<div class="view">${achTabs()}<h2>Rekod Kelab</h2><section class="panel"><p class="mute">Tiada kelab untuk dipaparkan.</p></section></div>`;
   const Q=(S.rec&&S.rec[cid])||{};const mt=e=>e?`${e.gf}-${e.ga} ${e.h?'menentang':'di'} ${esc(e.o)} · ${seasonLabel(e.s)}`:'<span class="mute">Belum ada data</span>';
-  let best=null;(S.honours||[]).forEach(h=>{for(const l of [1,2,3]){const i=h.tables&&h.tables[l]?h.tables[l].indexOf(cid):-1;if(i>=0){const k=l*100+i;if(!best||k<best.k)best={k,l,pos:i+1,s:h.s}}}});
-  const ti=(S.honours||[]).filter(h=>h.ch&&[1,2,3].some(l=>h.ch[l]===cid));const t1=ti.filter(h=>h.ch[1]===cid).length;
+  let best=null;(S.honours||[]).forEach(h=>{for(const l of TIERS){const i=h.tables&&h.tables[l]?h.tables[l].indexOf(cid):-1;if(i>=0){const k=l*100+i;if(!best||k<best.k)best={k,l,pos:i+1,s:h.s}}}});
+  const ti=(S.honours||[]).filter(h=>h.ch&&TIERS.some(l=>h.ch[l]===cid));const t1=ti.filter(h=>h.ch[1]===cid).length;
   const tro={};(S.trophies||[]).filter(t=>t.c===cid&&/^Juara/.test(t.t)).forEach(t=>{tro[t.t]=(tro[t.t]||0)+1});
   const pr=clubPlayerRecs(cid);const tg=pr.slice().sort((a,b)=>b.g-a.g)[0],ta=pr.slice().sort((a,b)=>b.ap-a.ap)[0];
   const row=(l,v)=>`<tr><td>${l}</td><td class="r">${v}</td></tr>`;
@@ -2783,7 +2847,7 @@ function asiaState(cid){const A=S.asia;if(!A||A.s!==S.season)return null;const c
   const order=KO_FLOW[comp];let best=-1,out=false,won=false;ko.forEach(f=>{const i=order.indexOf(String(f.round).replace(/_\d$/,''));if(i>best)best=i;if(f.played&&f.win){if(f.win!==cid)out=true;else if(f.round==='F')won=true}});
   const pos=drawn&&S.asia[comp].seed?S.asia[comp].seed.indexOf(cid)+1:0;const q=drawn&&pos>0&&pos<=(comp==='AC'?24:12);return{comp,ko:ko.length>0||q,drawn,q,best,out,won,order}}
 function objExtra(){const me=S.user,c=S.clubs[me],out=[];if(!c)return out;
-  if(S.tb&&S.tb.fmt==='ko2'&&Object.values(S.fixtures).some(f=>f.comp==='TB'&&(f.h===me||f.a===me))){const tg0={1:'QF',2:'R16',3:'R16'}[c.tier]||'R16';const od=S.job&&S.job.obj||{};const tg=TB_O[clamp(TB_O.indexOf(tg0)+(od.tbd||0),0,TB_O.length-1)];const r=tbReach(me);const ok=r.best>=TB_O.indexOf(tg);
+  if(S.tb&&S.tb.fmt==='ko2'&&Object.values(S.fixtures).some(f=>f.comp==='TB'&&(f.h===me||f.a===me))){const tg0=TM({1:'QF',2:'R16',3:'R16'},c.tier)||'R16';const od=S.job&&S.job.obj||{};const tg=TB_O[clamp(TB_O.indexOf(tg0)+(od.tbd||0),0,TB_O.length-1)];const r=tbReach(me);const ok=r.best>=TB_O.indexOf(tg);
     out.push({k:'tb',l:'Piala TBPM',t:`Mara ke ${KO_NAME[tg]}`,n:r.best<0?'Belum bermula':r.best>=TB_O.length?'Juara':r.out?`Tersingkir di ${KO_NAME[TB_O[r.best]]}`:`Masih bertanding (${KO_NAME[TB_O[Math.max(0,r.best)]]})`,st:ok?'ok':r.out?'fail':'pend'})}
   const a=asiaState(me);const asd=S.job&&S.job.obj&&S.job.obj.asd;if(a&&asd!=='x'){const nm=ASIA_COMP[a.comp];const qi=a.order.indexOf('QF');const ok=asd==='QF'?(a.won||a.best>=qi):a.ko;
     out.push({k:'as',l:nm,t:asd==='QF'?'Mara ke suku akhir':'Mara ke pusingan kalah mati',n:a.won?'Juara':a.ko?(a.out?`Tersingkir di ${KO_NAME[a.order[Math.max(0,a.best)]]}`:`Masih bertanding (${a.best<0?'layak ke kalah mati':KO_NAME[a.order[a.best]]})`):a.drawn?'Tersingkir di fasa liga':'Fasa liga',st:ok?'ok':(a.drawn&&!a.ko)||(asd==='QF'&&a.out)?'fail':'pend'})}
@@ -2801,7 +2865,7 @@ function mgrCard(){const J=S.job;if(!J)return '';const w=J.wdl||[0,0,0],n=w[0]+w
    <div><span class="lbl">Kelab yang diurus</span><ul class="honl">${stints.slice().reverse().map(h=>`<li><b>${esc(h.name)}</b> ${seasonLabel(h.from)}–${h.to?seasonLabel(h.to):'kini'}${h.w!=null?` · M${h.w} S${h.d||0} K${h.l||0}`:''}</li>`).join('')||'<li class="mute">—</li>'}</ul></div></div>
    <div><span class="lbl">Pencapaian utama</span><div class="row">${ach.length?ach.slice(-6).map(a=>`<span class="chip" title="${esc(a.d)}">${a.ic} ${esc(a.n)}</span>`).join(''):'<span class="mute">Belum ada.</span>'}<button class="btn sm" data-act="nav" data-arg="ach">Semua pencapaian</button></div></div><div class="row" style="margin-top:8px"><button class="btn primary sm" data-act="mgrcard">Kad untuk dikongsi</button></div></section>`}
 // --- M: ABK
-const TW_ABK={1:0,2:-.3,3:-.6};
+const TW_ABK3={1:0,2:-.3,3:-.6};let TW_ABK=TW_ABK3;
 function abkScore(p,l){const s=p.st.L,ap=s.ap;if(!ap)return -99;const g=AWG[p.pos],avg=s.rt/ap,cs=s.cs||0;
   const pg=(s.g*(g==='a'?1:g==='m'?1.1:g==='d'?2:3)+s.as*(g==='a'?.7:g==='m'?.9:1.2))/ap,csr=cs/ap;
   return avg+TW_ABK[l]+.8*(ap/38)+(g==='g'?csr*.9:g==='d'?csr*.5+pg*.6:pg*.9)}
@@ -2812,12 +2876,12 @@ function abkEleven(pool){const used=new Set(),out=new Array(11).fill(null);
   order.forEach(({i})=>{const s=B11[i];let best=null;pool.forEach(r=>{if(used.has(r.p.id))return;const pen=elig(r.p,s[1]);if(pen==null)return;const v=r.sc-pen;if(!best||v>best.v||(v===best.v&&r.p.id<best.r.p.id))best={r,v}});if(best){used.add(best.r.p.id);out[i]=best.r}});
   order.forEach(({i})=>{if(out[i])return;const s=B11[i];const g=AWG[s[0]];let best=null;pool.forEach(r=>{if(used.has(r.p.id)||AWG[r.p.pos]!==g)return;const v=r.sc-.8;if(!best||v>best.v)best={r,v}});if(best){used.add(best.r.p.id);out[i]=best.r}});
   return out}
-function abkRun(rec){if(!S.abk)S.abk=[];const pool=[];[1,2,3].forEach(l=>S.lg[l].forEach(cid=>S.clubs[cid].players.forEach(id=>{const p=S.players[id];if(p&&!p.res&&p.st.L.ap>=12)pool.push({p,l,sc:abkScore(p,l),ap:p.st.L.ap,avg:p.st.L.rt/p.st.L.ap})})));
+function abkRun(rec){if(!S.abk)S.abk=[];const pool=[];TIERS.forEach(l=>S.lg[l].forEach(cid=>S.clubs[cid].players.forEach(id=>{const p=S.players[id];if(p&&!p.res&&p.st.L.ap>=12)pool.push({p,l,sc:abkScore(p,l),ap:p.st.L.ap,avg:p.st.L.rt/p.st.L.ap})})));
   const top=(f,min)=>{const L=pool.filter(r=>r.ap>=min&&f(r)).sort((a,b)=>b.sc-a.sc||b.ap-a.ap||b.avg-a.avg||(a.p.id<b.p.id?-1:1));return L[0]};
   const ent=r=>r&&{id:r.p.id,n:r.p.name,c:r.p.club,pos:r.p.pos,l:r.l,avg:+r.avg.toFixed(2),g:r.p.st.L.g,as:r.p.st.L.as,ap:r.ap,sc:+r.sc.toFixed(2)};
   const cats={poty:ent(top(()=>true,20)),ypoty:ent(top(r=>r.p.age<=21,12)),gk:ent(top(r=>AWG[r.p.pos]==='g',15)),def:ent(top(r=>AWG[r.p.pos]==='d',15)),mid:ent(top(r=>AWG[r.p.pos]==='m',15)),att:ent(top(r=>AWG[r.p.pos]==='a',15))};
   // pengurus terbaik
-  let bm=null;[1,2,3].forEach(l=>{const t=rec.tables[l];const exp=S.lg[l].slice().sort((a,b)=>clubStrength(b)-clubStrength(a));const tb=leagueTable(l);
+  let bm=null;TIERS.forEach(l=>{const t=rec.tables[l];const exp=S.lg[l].slice().sort((a,b)=>clubStrength(b)-clubStrength(a));const tb=leagueTable(l);
     tb.forEach((r,i)=>{if(!r.p)return;const cid=r.id;let v=r.pts/r.p+TW_ABK[l]*.6+(exp.indexOf(cid)-i)*.03;if(rec.FA===cid)v+=.25;if(rec.TB===cid)v+=.2;if(i===0)v+=.3;if(rec.up.some(x=>x[0]===cid))v+=.2;if(rec.down.some(x=>x[0]===cid))v-=.2;
       const a=ahRec&&ahRec();if(a&&(a.acl===cid||a.al===cid))v+=.3;if(!bm||v>bm.v)bm={v,cid,l,pos:i+1,ppg:+(r.pts/r.p).toFixed(2)}})});
   cats.mgr=bm&&{c:bm.cid,n:bm.cid===S.user?S.manager:S.clubs[bm.cid].mgr,l:bm.l,pos:bm.pos,ppg:bm.ppg};
@@ -2844,20 +2908,20 @@ function stripUnknownComps(){if(!S.tl)return;const ok=e=>e.k!=='M'||!e.c||COMP[e
   Object.keys(S.fixtures).forEach(k=>{const f=S.fixtures[k];if(!COMP[f.comp]&&f.comp!=='L')delete S.fixtures[k];else f.t=nt(f.t)});
   S.t=Math.min(nt(S.t),n-1);(S.offers||[]).forEach(o=>{if(o.exp!=null)o.exp=nt(o.exp)});if(S.job&&S.job.offers)S.job.offers.forEach(o=>{if(o.exp!=null)o.exp=nt(o.exp)});
   S.tl=S.tl.filter(ok)}
-function ensureState(){if(!S)return;if(typeof STC!=='undefined')STC.k=null;
+function ensureState(){if(!S)return;setWorld();if(typeof STC!=='undefined')STC.k=null;
   runMigrations();stripUnknownComps();ensureIdent();
   Object.values(S.clubs).forEach(c=>{if(c.tier&&!c.fac)c.fac=defaultFac(c)});
   if(!S.job){const since=S.season-(S.seasonNo||1)+1;S.job={rep:15,ctr:S.season+2,conf:60,warn:0,ult:null,since,hist:[],promo:0,cool:null,req:{},offers:[],jobless:null,obj:null};
     if(S.user){S.job.hist.push({cid:S.user,name:S.clubs[S.user].name,from:since,to:null});(S.trophies||[]).forEach(t=>{if(!t.c)t.c=S.user})}}
-  if(S.own===undefined)S.own=null;if(!S.bp)S.bp=[];if(!S.hub)S.hub={};if(!S.rc)S.rc={};if(!S.chem)S.chem={};if(!S.lh)S.lh=[];if(!S.ah)S.ah=[];if(!S.as)S.as=[];if(!S.nat)S.nat={w:0,d:0,l:0,gf:0,ga:0,hist:[]};if(!S.tr)S.tr=trDefault();if(S.fans==null)S.fans=60;if(!S.h2h)S.h2h={};Object.values(S.players).forEach(p=>{if(!p.ht)bodyGen(p)});if(!S.sr)S.sr={};if(!S.short)S.short={};if(!S.dec)S.dec=[];if(!S.pre)S.pre={};if(!S.pof)S.pof=[];if(!S.scT)S.scT=[];if(!S.ach)S.ach={};if(!S.abk)S.abk=[];if(!S.celeb)S.celeb={};if(!S.celQ)S.celQ=[];if(!S.proj)S.proj=[];if(!S.vac)S.vac={};ensureTac();
+  if(S.own===undefined)S.own=null;if(S.chal===undefined)S.chal=null;if(!S.bp)S.bp=[];if(!S.hub)S.hub={};if(!S.rc)S.rc={};if(!S.chem)S.chem={};if(!S.lh)S.lh=[];if(!S.ah)S.ah=[];if(!S.as)S.as=[];if(!S.nat)S.nat={w:0,d:0,l:0,gf:0,ga:0,hist:[]};if(!S.tr)S.tr=trDefault();if(S.fans==null)S.fans=60;if(!S.h2h)S.h2h={};Object.values(S.players).forEach(p=>{if(!p.ht)bodyGen(p)});if(!S.sr)S.sr={};if(!S.short)S.short={};if(!S.dec)S.dec=[];if(!S.pre)S.pre={};if(!S.pof)S.pof=[];if(!S.scT)S.scT=[];if(!S.ach)S.ach={};if(!S.abk)S.abk=[];if(!S.celeb)S.celeb={};if(!S.celQ)S.celQ=[];if(!S.proj)S.proj=[];if(!S.vac)S.vac={};ensureTac();
   if(S.user){ensureStaff(S.user);scEnsure();if(!S.job.obj||S.job.obj.season!==S.season||S.job.obj.cid!==S.user)setObjectives()}
   if(S.ended&&S.user&&!S.job.dead&&S.seasonNo<MAX_SEASONS)S.ended=false;frEnsure()}
 function nextId(){S.nextJ=(S.nextJ||1)+1;return 'j'+S.nextJ}
 
 // ---- staf
-function staffWage(r,tier){return r100((300+r*r*8)*({1:2.4,2:1.5,3:1}[tier]||1))}
+function staffWage(r,tier){return r100((300+r*r*8)*(TM({1:2.4,2:1.5,3:1},tier)||1))}
 function makeStaff(role,lvl,tier){const r=clamp(Math.round(lvl+gauss()*1.8),1,20);return{id:nextId(),role,name:mgrName(),r,age:ri(29,63),wage:staffWage(r,tier)}}
-function staffBase(c){return({1:12,2:9,3:7}[c.tier]||6)}
+function staffBase(c){return(TM({1:12,2:9,3:7},c.tier)||6)}
 function ensureStaff(cid){const c=S.clubs[cid];if(!c||c.staff)return;c.staff={};Object.keys(STAFF_R).forEach(k=>c.staff[k]=k==='dof'?null:makeStaff(k,staffBase(c),c.tier))}
 function staffR(k){const c=curClub();const s=c&&c.staff&&c.staff[k];return s?s.r:3}
 function staffBill(cid){const c=S.clubs[cid];return c&&c.staff?Object.values(c.staff).reduce((a,s)=>a+(s?s.wage:0),0):0}
@@ -2917,7 +2981,7 @@ function pkOffer(){const J=S.job,c=curClub();if(!J||!c||!J.obj)return;if(J.pk&&J
 function pkApply(key){const J=S.job,pk=J&&J.pk,c=curClub();if(!pk||pk.st!=='pend'||!PK_NAME[key])return;const r=pkCalc(key);c.tb=r.tb;c.wb=r.wb;J.obj=pkObj(key,J.obj);pk.st='done';pk.key=key;
   inbox('board',`Pakej ${PK_NAME[key]} dipersetujui`,`Lembaga ${c.name} bersetuju. Bajet pindahan ${fmtRM(c.tb)} dan had gaji ${fmtRM(c.wb)} sebulan. ${PK_INFO[key]}`,{read:true})}
 function pkRowsTxt(key){const o=pkObj(key,S.job.obj);const c=curClub();const rows=[`Liga: tamat tempat ke-${o.lg} atau lebih baik`,`Piala FA: mara ke ${roundLabel('FA',o.fa)}`];
-  if(S.tb&&S.tb.part&&S.tb.part.includes(S.user)){const tg0={1:'QF',2:'R16',3:'R16'}[c.tier]||'R16';const tg=TB_O[clamp(TB_O.indexOf(tg0)+o.tbd,0,TB_O.length-1)];rows.push(`Piala TBPM: mara ke ${KO_NAME[tg]}`)}
+  if(S.tb&&S.tb.part&&S.tb.part.includes(S.user)){const tg0=TM({1:'QF',2:'R16',3:'R16'},c.tier)||'R16';const tg=TB_O[clamp(TB_O.indexOf(tg0)+o.tbd,0,TB_O.length-1)];rows.push(`Piala TBPM: mara ke ${KO_NAME[tg]}`)}
   const a=asiaState(S.user);if(a&&o.asd!=='x')rows.push(`${ASIA_COMP[a.comp]}: mara ke ${o.asd==='QF'?KO_NAME.QF.toLowerCase():'pusingan kalah mati'}`);
   rows.push('Kewangan: kekalkan baki positif','Pembangunan: naikkan 1 pelapis');return rows}
 function pkPanel(){const J=S.job,pk=J&&J.pk;if(!pk||pk.cid!==S.user)return '';const c=curClub();
@@ -2931,7 +2995,7 @@ function pkPanel(){const J=S.job,pk=J&&J.pk;if(!pk||pk.cid!==S.user)return '';co
   return `<section class="panel"><h3>Jangkaan lembaga ${seasonLabel(S.season)}</h3><p class="mute" style="font-size:.88rem;max-width:84ch">Lembaga ${esc(c.name)} meminta kau memilih pendekatan untuk musim ini. Terima satu pakej, atau tolak dengan memilih pakej lain. Kau tidak boleh meneruskan masa sebelum memilih.</p><div class="pkgrid">${['S','M','B'].map(card).join('')}</div></section>`}
 function setObjectives(){const c=curClub();if(!c)return;const ex=expectation(S.user);
   const map=c.tier===1?{'Pencabar kejuaraan':3,'Separuh atas':8,'Pertengahan carta':14,'Elak penyingkiran':17}:{'Naik divisyen':3,'Saingan tempat naik':7,'Pertengahan carta':13,'Elak tangga corot':17};
-  S.job.obj={season:S.season,cid:S.user,lg:map[ex]||12,lgTxt:ex,fa:(S.faV===2?{1:'SF',2:'R32',3:'R2'}:{1:'QF',2:'R16',3:'R32'})[c.tier]||'R32',bal0:c.bal};S.job.promo=0;pkOffer()}
+  S.job.obj={season:S.season,cid:S.user,lg:map[ex]||12,lgTxt:ex,fa:TM(S.faV===2?{1:'SF',2:'R32',3:'R2'}:{1:'QF',2:'R16',3:'R32'},c.tier)||'R32',bal0:c.bal};S.job.promo=0;pkOffer()}
 function faReach(cid){let best=-1,out=false;Object.values(S.fixtures).filter(f=>f.comp==='FA'&&(f.h===cid||f.a===cid)).forEach(f=>{const i=faOrder().indexOf(f.round);if(i>best)best=i;if(f.played&&f.win){if(f.win!==cid)out=true;else if(f.round==='F')best=faRounds().length}});return{best,out}}
 function objStatus(){const c=curClub();const o=S.job&&S.job.obj;if(!c||!o)return[];const tbl=leagueTable(c.tier);const pos=tbl.findIndex(r=>r.id===S.user)+1;const played=tbl.length?tbl[0].p:0;
   const fr=faReach(S.user);const ti=faOrder().indexOf(o.fa);const faOk=fr.best>=ti;const faState=faOk?'ok':fr.out?'fail':'pend';
@@ -2956,7 +3020,7 @@ function confAfterMatch(fx){const me=S.user;if(!me||!S.job||(fx.h!==me&&fx.a!==m
 function ultTarget(){const c=curClub();const ids=S.lg[c.tier];const avg=ids.reduce((a,id)=>a+clubStrength(id),0)/ids.length;const e=clamp(1.365+.33*(clubStrength(S.user)-avg),.6,2.4);return clamp(Math.round(5*e*.95),4,11)}
 function boardCheck(){const c=curClub();if(!c||!S.job)return;const J=S.job;
   if(c.bal<-300000&&!c.warned){c.warned=1;c.tb=0;inbox('board','Lembaga pengarah bimbang',`Baki kelab kini ${fmtRM(c.bal)}. Bajet pindahan dibekukan sehingga kewangan pulih.`)}
-  const prot=J.since===S.season&&c.bal>PROT_BAL;
+  const prot=J.since===S.season&&c.bal>PROT_BAL&&!chalProtOff();
   if(J.ult){if(J.ult.left<=0){if(J.ult.pts>=J.ult.target){inbox('board','Lembaga berpuas hati',`Kau kutip ${J.ult.pts} mata, melepasi sasaran ${J.ult.target}. Kata dua ditarik balik.`);J.ult=null;J.warn=0;J.conf=Math.max(J.conf,45)}
       else sackUser(`Kau hanya kutip ${J.ult.pts} mata daripada sasaran ${J.ult.target} dalam 5 perlawanan kata dua.`)}return}
   if(!prot&&c.bal<-2500000){sackUser(`Kewangan kelab hancur dengan baki ${fmtRM(c.bal)}.`);return}
@@ -2970,10 +3034,10 @@ function addJobOffer(cid,kind,steps,extra){const id=nextId();const o=Object.assi
    :`${c.name} (${LG_NAME[c.tier]}, ${'★'.repeat(rep(c))}) mahu melantik kau sebagai pengurus. ${kind==='rescue'?'Mereka sedia melantik kau serta-merta.':kind==='end'?'Jika diterima, kau mula bertugas musim depan.':'Jika diterima, kau terus berpindah sekarang.'} Jangkaan lembaga: ${expectation(cid).toLowerCase()}.`;
   inbox('job',kind==='renew'?'Tawaran kontrak baharu':`Tawaran kerja: ${c.name}`,tx+(o.exp!=null?` Tawaran tamat ${fmtDate(dateOfT(Math.min(o.exp,S.tl.length-1)))}.`:''),{jo:id});return o}
 function jobOffer(id){return S.job&&S.job.offers.find(o=>o.id===id)}
-function leaveClub(kind){const cid=S.user;if(!cid)return null;const c=S.clubs[cid];const J=S.job;const h=J.hist[J.hist.length-1];if(h&&h.cid===cid){h.to=S.season;h.end=kind}
+function leaveClub(kind){const cid=S.user;if(!cid)return null;const c=S.clubs[cid];const J=S.job;try{chalLeave(kind)}catch(e){logErr(e&&e.message||e,'chalLeave')}const h=J.hist[J.hist.length-1];if(h&&h.cid===cid){h.to=S.season;h.end=kind}
   c.mgr=mgrName();newMgrSty(c);S.user=null;S.lu=null;S.sp=null;S.offers=[];S.negs={};S.listed={};S.loanList={};S.tr=trDefault();
   J.jobless={since:S.t,from:cid};J.warn=0;J.ult=null;J.obj=null;J.offers=J.offers.filter(o=>o.kind!=='renew');return cid}
-function rescueClubs(old){const P=clubP(S.clubs[old]);const all=[1,2,3].flatMap(l=>S.lg[l]).filter(id=>id!==old);
+function rescueClubs(old){const P=clubP(S.clubs[old]);const all=TIERS.flatMap(l=>S.lg[l]).filter(id=>id!==old);
   let lower=all.filter(id=>clubP(S.clubs[id])<P).sort((a,b)=>clubP(S.clubs[b])-clubP(S.clubs[a]));if(lower.length<3)lower=all.sort((a,b)=>clubP(S.clubs[a])-clubP(S.clubs[b])).slice(0,8);
   return shuffle(lower.slice(0,8)).slice(0,ri(2,3))}
 function sackUser(reason){const old=leaveClub('dipecat');if(!old)return;S.job.rep=clamp(S.job.rep-8,0,100);
@@ -2998,10 +3062,10 @@ function openVacancy(cid,why){const c=S.clubs[cid];if(!c||S.vac[cid]||cid===S.us
   if(jobEligible(c)&&R()<(S.job.jobless?.9:.55)){S.vac[cid]={until:S.t+4,old};c.mgr='Pengurus sementara';
     inbox('league',`${c.name} ${why==='dipecat'?'pecat':'kehilangan'} pengurus`,`${old} ${why==='dipecat'?'dipecat selepas keputusan mengecewakan':'meninggalkan kelab'}. Kelab sedang mencari pengganti.`,{read:true,market:1});addJobOffer(cid,'mid',4)}
   else{c.mgr=mgrName();const ch=newMgrSty(c);inbox('league',`${c.name} ${why==='dipecat'?'pecat':'tukar'} pengurus`,`${old} ${why==='dipecat'?'dipecat':'meninggalkan kelab'}. ${c.mgr} dilantik sebagai pengganti.${styNews(c,ch)}`,{read:true,market:1})}}
-function aiMgrMarket(){let n=0;const L=[];[1,2,3].forEach(l=>{const tbl=leagueTable(l);if(!tbl.length||tbl[0].p<8)return;const exp=S.lg[l].slice().sort((a,b)=>clubStrength(b)-clubStrength(a));
+function aiMgrMarket(){let n=0;const L=[];TIERS.forEach(l=>{const tbl=leagueTable(l);if(!tbl.length||tbl[0].p<8)return;const exp=S.lg[l].slice().sort((a,b)=>clubStrength(b)-clubStrength(a));
     tbl.forEach((r,i)=>{const gap=i-exp.indexOf(r.id);if(r.id!==S.user&&!S.vac[r.id]&&gap>=5)L.push(r.id)})});
   shuffle(L).forEach(cid=>{if(n<2&&R()<.22){n++;openVacancy(cid,'dipecat')}});
-  if(S.job&&S.job.jobless&&!S.job.offers.some(o=>o.kind==='mid'||o.kind==='rescue')&&R()<.6){const cands=[1,2,3].flatMap(l=>S.lg[l]).filter(id=>jobEligible(S.clubs[id])&&!S.vac[id]);if(cands.length)openVacancy(pick(cands),R()<.6?'dipecat':'pergi')}}
+  if(S.job&&S.job.jobless&&!S.job.offers.some(o=>o.kind==='mid'||o.kind==='rescue')&&R()<.6){const cands=TIERS.flatMap(l=>S.lg[l]).filter(id=>jobEligible(S.clubs[id])&&!S.vac[id]);if(cands.length)openVacancy(pick(cands),R()<.6?'dipecat':'pergi')}}
 function jobTick(prevE,nx){const J=S.job;if(!J)return;
   J.offers=J.offers.filter(o=>{if(o.exp==null||o.exp>S.t)return true;if(o.kind==='mid'&&S.vac[o.cid])fillVacancy(o.cid);return false});
   Object.keys(S.vac).forEach(cid=>{if(S.t>=S.vac[cid].until&&!J.offers.some(o=>o.cid===cid))fillVacancy(cid)});
@@ -3011,6 +3075,162 @@ function jobTick(prevE,nx){const J=S.job;if(!J)return;
   if(c.bal<0){J.conf=clamp(J.conf-(c.bal<-300000?1.2:.4),0,100)}
   if(nx&&(monthKey(nx.d).endsWith('-03')||monthKey(nx.d).endsWith('-05'))&&monthKey(nx.d)!==monthKey(prevE.d)&&J.ctr<=S.season&&!J.offers.some(o=>o.kind==='renew')){
     if(J.conf>=45)addJobOffer(S.user,'renew',null);else inbox('job','Kontrak belum disambung',`Kontrak kau tamat hujung musim ini. Lembaga belum bersedia menawarkan kontrak baharu dengan tahap kepercayaan ${Math.round(J.conf)}/100.`)}}
+// ===== 3.0 Mod Cabaran: Jalan ke Asia =====
+const CHAL_ASIA_N=7;
+function chalStart(){const k=UI.chal;UI.chal='';S.chal=null;const c=S.user&&S.clubs[S.user];if(k==='local')return locStart(c);if(k!=='asia'||!c||c.tier!==3)return;
+  S.chal={k:'asia',cid:S.user,nm:c.name,kit:c.kit.slice(),mgr:S.manager,s0:S.season,no0:S.seasonNo,st:'on'};
+  inbox('board','Cabaran: Jalan ke Asia',`Layakkan ${c.name} ke Liga Juara Asia dalam ${CHAL_ASIA_N} musim, bermula dari Liga Kampung. Tempat Liga Juara Asia: empat teratas Liga Kebangsaan atau juara Piala FA. Tempat Liga Asia tidak dikira. Kau menang sebaik sahaja tempat itu dapat pada akhir mana-mana musim. Kalau ${CHAL_ASIA_N} musim berlalu tanpa tempat itu, atau kau meninggalkan kelab ini, cabaran gagal dan kerjaya terus seperti biasa.`)}
+function chalNo(){const C=S.chal;return C?S.seasonNo-C.no0+1:0}
+function chalEnd(st,why,ex){const C=S.chal;if(!C||C.st!=='on')return;C.st=st;C.end=Object.assign({s:S.season,no:C.k==='local'?chalNo():Math.min(chalNo(),C.k==='escape'?1:CHAL_ASIA_N),why:why||''},ex||{})}
+function chalLabel(C){return C&&C.k==='escape'?'Great Escape':C&&C.k==='local'?'Anak Tempatan':'Jalan ke Asia'}
+function chalSeasonEnd(rec){const C=S.chal;if(C&&C.k==='escape')return escSeasonEnd(rec);if(C&&C.k==='local')return locSeasonEnd(rec);if(!C||C.k!=='asia'||C.st!=='on'||!S.user||S.user!==C.cid)return;const no=chalNo();
+  if(rec.asia&&rec.asia.acl&&rec.asia.acl.includes(C.cid)){chalEnd('won','');C.ask=1;
+    (S.trophies=S.trophies||[]).push({s:S.season,c:C.cid,t:'Cabaran Jalan ke Asia berjaya'});
+    inbox('award','Cabaran Jalan ke Asia berjaya',`${C.nm} layak ke Liga Juara Asia pada musim ke-${no}. Kad kongsi cabaran ada di halaman Utama. Kerjaya kau sambung seperti biasa.`);
+    achGive('chalasia',`${C.nm}, musim ke-${no} daripada ${CHAL_ASIA_N}.`);return}
+  if(no>=CHAL_ASIA_N){chalEnd('lost',`${CHAL_ASIA_N} musim tamat tanpa tempat Liga Juara Asia.`);C.ask=1;
+    inbox('award','Cabaran Jalan ke Asia gagal',`${CHAL_ASIA_N} musim sudah berlalu dan ${C.nm} belum mendapat tempat Liga Juara Asia. Cabaran tamat, tetapi kerjaya kau sambung seperti biasa. Kad kongsi ada di halaman Utama.`);
+    celebrate('chal|lost','down','Cabaran Jalan ke Asia gagal',`${CHAL_ASIA_N} musim tamat tanpa tempat Liga Juara Asia. Kerjaya kau terus, dan Asia masih boleh dikejar.`,`Mod Cabaran · ${seasonLabel(S.season)}`);return}
+  inbox('league',`Jalan ke Asia: musim ${no} daripada ${CHAL_ASIA_N}`,`Tiada tempat Liga Juara Asia untuk ${C.nm} musim ini. Baki ${CHAL_ASIA_N-no} musim.`,{read:true})}
+function chalLeave(kind){const C=S.chal;if(!C||C.st!=='on'||C.cid!==S.user)return;const esc_=C.k==='escape',loc=C.k==='local';let ex=null;
+  if(esc_){try{const tb=leagueTable(1),k=tb.findIndex(r=>r.id===C.cid);ex={pos:k+1,pts:tb[k].pts}}catch(e){}}
+  const goal=esc_?'kelab selamat daripada penyingkiran':loc?'menjuarai Liga Kebangsaan dengan skuad 100% tempatan':'mendapat tempat Liga Juara Asia';
+  chalEnd('lost',`Kau meninggalkan ${C.nm} (${kind}) sebelum ${goal}.`,ex);
+  inbox('award',`Cabaran ${chalLabel(C)} gagal`,`Kau meninggalkan ${C.nm} (${kind}) sebelum ${goal}, jadi cabaran gagal. Kerjaya kau terus seperti biasa dengan kelab lain. Kad kongsi ada di halaman Utama.`)}
+// ===== 3.0 Mod Cabaran: Anak Tempatan =====
+const LOC_MIN=3;
+function locCount(st){return Object.values(S.clubs).filter(c=>c.tier>0&&c.state===st).length}
+function locOK(st){return locCount(st)>=LOC_MIN}
+function locSelOK(cid){return UI.chal!=='local'||!S.clubs[cid]||locOK(S.clubs[cid].state)}
+function isLoc(p,st){return !!p&&p.nat==='MAS'&&p.bp===st}
+function locOn(){const C=S.chal;return !!(C&&C.k==='local'&&C.st==='on'&&C.cid===S.user)}
+function atErr(p){if(!locOn())return '';return isLoc(p,S.chal.state)?'':`Bukan anak tempatan ${S.chal.state}. Cabaran Anak Tempatan hanya benarkan pemain warganegara Malaysia kelahiran ${S.chal.state}.`}
+function locSquad(){const c=S.clubs[S.user],st=S.chal.state;const ids=[...c.players,...(c.res||[])];return[ids.filter(id=>isLoc(S.players[id],st)).length,ids.length]}
+function locConvert(c,st){let n=0;[...c.players,...(c.res||[])].forEach(id=>{const o=S.players[id];if(!o||isLoc(o,st))return;
+  const np=makePlayer(o.pos,Math.max(3,ability(o)),originFor(st),o.age,false,st);delete S.players[np.id];
+  const keep={id:o.id,club:o.club,res:o.res,no:o.no,wage:o.wage,ctr:o.ctr,loan:o.loan};
+  Object.assign(o,np,keep);o.nat='MAS';o.imp=false;o.bp=st;if(!o.res)o.wage=wageFor(o);n++});return n}
+function locStart(c){if(!c||c.tier!==3||!locOK(c.state))return;
+  S.chal={k:'local',cid:S.user,nm:c.name,kit:c.kit.slice(),mgr:S.manager,s0:S.season,no0:S.seasonNo,st:'on',state:c.state};
+  const n=locConvert(c,c.state);S.chal.n0=n;
+  try{setUserAuto(S.prof.form);spAutoFill();snapBase()}catch(e){logErr(e&&e.message||e,'locStart')}
+  inbox('board','Cabaran: Anak Tempatan',`Menangi Liga Kebangsaan bersama ${c.name} dengan skuad 100% anak ${c.state}. ${n} pemain bukan tempatan sudah diganti dengan pemain tempatan baharu. Selepas ini kau hanya boleh beli, pinjam atau tandatangan pemain warganegara Malaysia kelahiran ${c.state}, dan pelapis akademi pun tempatan. Tiada had masa. Meninggalkan kelab ini menamatkan cabaran. Kau boleh lepaskan sekatan dari halaman Utama, tetapi keputusan itu tidak boleh diundur dan tiada lencana.`)}
+function locSeasonEnd(rec){const C=S.chal;if(!C||C.st!=='on'||!S.user||S.user!==C.cid||!rec.user||rec.user.pos!==1)return;const l=rec.user.l,no=chalNo();
+  if(l===1){const[n,tt]=locSquad();
+    if(n===tt){chalEnd('won','',{n,t:tt});C.ask=1;(S.trophies=S.trophies||[]).push({s:S.season,c:C.cid,t:'Cabaran Anak Tempatan berjaya'});
+      inbox('award','Cabaran Anak Tempatan berjaya',`${C.nm} juara Liga Kebangsaan dengan skuad 100% anak ${C.state}, pada musim ke-${no}. Kad kongsi cabaran ada di halaman Utama.`);
+      achGive('chalnegeri',`${C.nm}, ${C.state}, musim ke-${no}.`)}
+    return}
+  inbox('league',`Anak Tempatan: juara ${LG_NAME[l]||'divisyen'}`,`${C.nm} juara ${LG_NAME[l]||'divisyen'} dengan skuad tempatan. Cabaran belum tamat: menangi Liga Kebangsaan untuk berjaya.`,{read:true})}
+function mLocRelease(){openModal(`<header><div><span class="lbl">Mod Cabaran</span><h2>Lepaskan sekatan?</h2></div></header>
+  <p>Cabaran Anak Tempatan tamat sekarang tanpa lencana, dan kau boleh ambil pemain dari mana-mana negeri semula. <b>Keputusan ini tidak boleh diundur.</b></p>
+  <div class="row"><button class="btn bad" data-act="chalreleaseok">Ya, lepaskan sekatan</button><button class="btn" data-act="close">Batal</button></div>`)}
+function locRelease(){const C=S.chal;if(!C||C.k!=='local'||C.st!=='on')return;chalEnd('lost','Sekatan dilepaskan sebelum menjuarai Liga Kebangsaan dengan skuad 100% tempatan.',{rel:1});
+  inbox('award','Cabaran Anak Tempatan ditamatkan',`Kau lepaskan sekatan anak tempatan di ${C.nm}. Cabaran tamat tanpa lencana dan kerjaya sambung seperti biasa.`);closeModal();save();render()}
+function chalPanelLoc(){const C=S.chal;
+  if(C.st==='on'){const[n,tt]=locSquad(),c=S.clubs[C.cid];
+    return `<section class="panel"><span class="lbl">Mod Cabaran</span><h3>Anak Tempatan</h3><div class="career">
+    <div class="tile"><span class="lbl">Negeri</span><b>${esc(C.state)}</b></div><div class="tile"><span class="lbl">Skuad tempatan</span><b>${n} / ${tt}</b></div><div class="tile"><span class="lbl">Divisyen kini</span><b>${LG_SHORT[c?c.tier:3]||'—'}</b></div></div>
+    <p class="mute" style="font-size:.88rem">Hanya warganegara Malaysia kelahiran ${esc(C.state)} boleh masuk kelab: beli, ejen bebas, pinjaman dan pelapis akademi. Menangi Liga Kebangsaan dengan skuad 100% tempatan. Tiada had masa. Meninggalkan kelab ini menamatkan cabaran.</p>
+    <div class="row"><button class="btn sm" data-act="chalrelease">Lepaskan sekatan</button></div></section>`}
+  const won=C.st==='won',rel=!!(C.end&&C.end.rel);
+  return `<section class="panel"><span class="lbl">Mod Cabaran</span><h3>Anak Tempatan · ${won?'Berjaya':rel?'Ditamatkan':'Gagal'}</h3>
+    <p class="mute" style="font-size:.9rem">${won?`${esc(C.nm)} juara Liga Kebangsaan dengan skuad 100% anak ${esc(C.state)} pada musim ke-${C.end.no} (${seasonLabel(C.end.s)}).`:esc(C.end.why)}</p>
+    <div class="row"><button class="btn" data-act="chalcard">Kad kongsi cabaran</button></div></section>`}
+function chalPanelAsia(){const C=S.chal;if(!C)return '';const no=chalNo();
+  if(C.st==='on')return `<section class="panel"><span class="lbl">Mod Cabaran</span><h3>Jalan ke Asia</h3><div class="career">
+    <div class="tile"><span class="lbl">Musim</span><b>${Math.min(no,CHAL_ASIA_N)} / ${CHAL_ASIA_N}</b></div><div class="tile"><span class="lbl">Sasaran</span><b>Liga Juara Asia</b></div><div class="tile"><span class="lbl">Divisyen kini</span><b>${LG_SHORT[S.clubs[C.cid]?S.clubs[C.cid].tier:3]||'—'}</b></div></div>
+    <p class="mute" style="font-size:.88rem">Empat teratas Liga Kebangsaan atau juara Piala FA dapat tempat Liga Juara Asia. Tempat Liga Asia tidak dikira. Meninggalkan kelab ini menamatkan cabaran.</p></section>`;
+  const won=C.st==='won';
+  return `<section class="panel"><span class="lbl">Mod Cabaran</span><h3>Jalan ke Asia · ${won?'Berjaya':'Gagal'}</h3>
+    <p class="mute" style="font-size:.9rem">${won?`${esc(C.nm)} layak ke Liga Juara Asia pada musim ke-${C.end.no} (${seasonLabel(C.end.s)}).`:esc(C.end.why)}</p>
+    <div class="row"><button class="btn" data-act="chalcard">Kad kongsi cabaran</button></div></section>`}
+// ===== 3.0 Mod Cabaran: Great Escape =====
+const ESC_TRY=25,ESC_GAP=[8,12],ESC_RD=20,ESC_PROT=30,ESC_BUDGET=1000000;
+function chalRound(){let r=0;for(let i=0;i<S.t&&i<S.tl.length;i++){const e=S.tl[i];if(e.c&&e.c[0]==='L')r=+e.c[1]}return r}
+function chalProtOff(){const C=S.chal;return !!(C&&C.k==='escape'&&C.st==='on'&&C.cid===S.user&&C.s0===S.season&&chalRound()>ESC_PROT)}
+function escapeBegin(){const mgr=(val('mgr')||'').trim()||'Pengurus',age=clamp(+val('mgr_age')||35,25,80),form=val('mgr_form')||'4-4-2';UI.busy=true;
+  let ov=document.getElementById('proc');if(!ov){ov=document.createElement('div');ov.id='proc';ov.setAttribute('role','status');document.body.appendChild(ov)}
+  ov.innerHTML=`<div class="procb"><span class="spin" aria-hidden="true"></span><b>Menyediakan Great Escape…</b><span class="mute">Menjalankan 20 pusingan Liga Kebangsaan</span></div>`;ov.className='on';
+  setTimeout(()=>{try{escapeRun(mgr,age,form)}catch(e){logErr(e&&e.message||e,'escape');alertMsg('Gagal menyediakan Great Escape. Cuba jana dunia baharu.')}ov.className='';UI.busy=false},60)}
+function escapeRun(mgr,age,form){
+  S.manager=mgr;S.prof={born:S.season-age,origin:'',form};S.tac=null;S.user=null;S.job=null;S.chal=null;ensureState();
+  const idx=tIndex('L',ESC_RD),snap=JSON.stringify(S);let best=null,bestD=1e9,ok=false,tries=0;
+  for(let a=0;a<ESC_TRY&&!ok;a++){tries++;if(a>0){S=JSON.parse(snap);ensureState()}
+    let n=0;while(S.t<=idx&&n++<400)advance();
+    const tb=leagueTable(1),gap=tb[16].pts-tb[19].pts,d=gap<ESC_GAP[0]?ESC_GAP[0]-gap:gap>ESC_GAP[1]?gap-ESC_GAP[1]:0;
+    if(d===0){ok=true;break}if(d<bestD){bestD=d;best=JSON.stringify(S)}}
+  if(!ok&&best){S=JSON.parse(best);ensureState()}
+  const tb=leagueTable(1),row=tb[19],cid=row.id,gap=tb[16].pts-row.pts;
+  S.inbox=[];S.celQ=[];takeJob(cid);const c=S.clubs[cid];c.tb+=ESC_BUDGET;c.bal+=ESC_BUDGET;
+  S.chal={k:'escape',cid,nm:c.name,kit:c.kit.slice(),mgr:S.manager,s0:S.season,no0:S.seasonNo,st:'on',pos0:20,pts0:row.pts,p0:row.p,gap0:gap,bud:ESC_BUDGET,tries};
+  try{snapBase()}catch(e){}UI.chal='';UI.selClub=null;
+  const w=windowInfo();const wtxt=w.open?`Jendela pindahan terbuka sehingga ${fmtDate(w.close,'long')}.`:w.next?`Jendela pindahan seterusnya dibuka ${fmtDate(w.next,'long')}.`:'Jendela pindahan sudah tutup.';
+  inbox('board','Cabaran: Great Escape',`Lembaga ${c.name} melantik kau selepas ${row.p} perlawanan. Kelab di tangga terbawah dengan ${row.pts} mata, ${gap} mata di belakang kedudukan 17, iaitu zon selamat. Tinggal ${38-row.p} perlawanan. Tamat musim di kedudukan 17 ke atas untuk berjaya. Lembaga memberi bajet kecemasan ${fmtRM(ESC_BUDGET)}, sekali sahaja, untuk pindahan. ${wtxt} Kau dilindungi daripada dipecat sehingga pusingan ${ESC_PROT}.`);
+  inbox('board','Selamat datang ke Pengurus Kampung',`Terima kasih kerana membeli dan bermain Pengurus Kampung ${VERSION}. Mulakan di halaman Cara main untuk panduan ringkas. Jumpa masalah atau ada cadangan? Hantar melalui halaman Maklum balas.`,{links:[['help','Buka Cara main'],['feedback','Buka Maklum balas']]});
+  wageReview(null);inbox('youth','10 pemain pelapis menunggu',`Akademi ${c.name} mempunyai 10 pemain muda berusia 18 hingga 21 tahun. Semak bahagian pelapis di halaman Skuad.`);
+  UI.view='home';UI.screen='game';save();render()}
+function escSeasonEnd(rec){const C=S.chal;if(!C||C.st!=='on'||!S.user||S.user!==C.cid||!rec.user)return;const l=rec.user.l,pos=rec.user.pos;
+  const row=leagueTable(l).find(r=>r.id===C.cid),pts=row?row.pts:0;
+  if(l===1&&pos<=17){chalEnd('won','',{pos,pts});C.ask=1;(S.trophies=S.trophies||[]).push({s:S.season,c:C.cid,t:'Cabaran Great Escape berjaya'});
+    inbox('award','Cabaran Great Escape berjaya',`${C.nm} tamat di kedudukan ${pos} dengan ${pts} mata dan selamat daripada penyingkiran. Kad kongsi cabaran ada di halaman Utama.`);
+    achGive('chalescape',`${C.nm}, kedudukan ${pos}, ${pts} mata.`);return}
+  chalEnd('lost',`${C.nm} tamat di kedudukan ${pos} dan turun taraf.`,{pos,pts});C.ask=1;
+  inbox('award','Cabaran Great Escape gagal',`${C.nm} tamat di kedudukan ${pos} dengan ${pts} mata dan turun taraf. Cabaran tamat. Kad kongsi ada di halaman Utama.`);
+  celebrate('chal|lost','down','Cabaran Great Escape gagal',`${C.nm} turun taraf. Kerjaya kau boleh terus dan kelab boleh naik semula.`,`Mod Cabaran · ${seasonLabel(S.season)}`)}
+function chalPanelEsc(){const C=S.chal;
+  if(C.st==='on'){const tb=leagueTable(1),k=tb.findIndex(r=>r.id===C.cid);if(k<0)return '';const me=tb[k],rd=chalRound();
+    const gapTxt=k>=17?`${tb[16].pts-me.pts} mata ke kedudukan 17`:`${me.pts-tb[17].pts} mata atas zon turun`;
+    return `<section class="panel"><span class="lbl">Mod Cabaran</span><h3>Great Escape</h3><div class="career">
+    <div class="tile"><span class="lbl">Pusingan</span><b>${rd} / 38</b></div><div class="tile"><span class="lbl">Kedudukan</span><b>${k+1} / 20</b></div><div class="tile"><span class="lbl">Mata</span><b>${me.pts}</b></div><div class="tile"><span class="lbl">Jurang</span><b>${gapTxt}</b></div></div>
+    <p class="mute" style="font-size:.88rem">Tamat musim di kedudukan 17 ke atas untuk berjaya. Tiga terbawah turun. Meninggalkan kelab ini menamatkan cabaran.${rd<=ESC_PROT?` Lembaga tidak memecat kau sehingga pusingan ${ESC_PROT}.`:''}</p></section>`}
+  const won=C.st==='won';
+  return `<section class="panel"><span class="lbl">Mod Cabaran</span><h3>Great Escape · ${won?'Berjaya':'Gagal'}</h3>
+    <p class="mute" style="font-size:.9rem">${won?`${esc(C.nm)} selamat daripada penyingkiran dan tamat di kedudukan ${C.end.pos} (${seasonLabel(C.end.s)}).`:esc(C.end.why)}</p>
+    <div class="row"><button class="btn" data-act="chalcard">Kad kongsi cabaran</button></div></section>`}
+function chalPanel(){const C=S.chal;if(!C)return '';return C.k==='escape'?chalPanelEsc():C.k==='local'?chalPanelLoc():chalPanelAsia()}
+// Tetingkap pilihan selepas cabaran tamat di hujung musim. Dipaparkan sekali; tutup = teruskan.
+function chalAskSoon(){const C=S.chal;if(!C||!C.ask||!S.user)return;setTimeout(chalAskOpen,350)}
+function chalAskOpen(){const C=S.chal;if(!C||!C.ask||!S||!S.user||UI.screen!=='game')return;
+  if(document.getElementById('modal').innerHTML||document.getElementById('summ').innerHTML||(typeof LIVE!=='undefined'&&LIVE)||(S.celQ&&S.celQ.length)||seqDue())return;
+  C.ask=0;save();const won=C.st==='won',c=S.clubs[S.user];
+  openModal(`<header><div><span class="lbl">Mod Cabaran</span><h2>${chalLabel(C)} ${won?'berjaya':'gagal'}</h2></div></header>
+   <p>${won?'Cabaran selesai. Apa kau nak buat sekarang?':'Cabaran tamat tanpa kejayaan. Apa kau nak buat sekarang?'}</p>
+   <div class="row" style="flex-direction:column;align-items:stretch;gap:10px">
+    <button class="btn primary" data-act="chalcont">Teruskan bersama ${esc(c.name)}</button>
+    <button class="btn" data-act="chalresign">Letak jawatan</button>
+    <button class="btn bad" data-act="chalend">${won?'Bersara':'Game over'}</button></div>
+   <p class="mute" style="font-size:.84rem">Teruskan: kerjaya sambung seperti biasa.${C.k==='local'&&won?' Sekatan anak tempatan dilepaskan, dan keputusan ini tidak boleh diundur.':''} Letak jawatan: kau tinggalkan kelab dan cari tawaran lain, reputasi turun sedikit. ${won?'Bersara':'Game over'}: kerjaya tamat dan ringkasan kerjaya keluar. Kau boleh mulakan kerjaya baharu selepas itu.</p>`)}
+async function drawChalCard(cv){const C=S.chal,W=1080,H=1350;cv.width=W;cv.height=H;const x=cv.getContext('2d');const won=C.st==='won',k1=C.kit[0],k2=C.kit[1];
+  const DISP="'Saira Condensed','Arial Narrow',sans-serif",BODY="'Source Sans 3','Segoe UI',sans-serif";
+  try{await Promise.all([document.fonts.load(`800 120px 'Saira Condensed'`),document.fonts.load(`600 40px 'Saira Condensed'`),document.fonts.load(`600 30px 'Source Sans 3'`)])}catch(e){}
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d1d44');g.addColorStop(1,'#091433');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.globalAlpha=.22;x.fillStyle=k1;x.beginPath();x.moveTo(0,300);x.lineTo(W,40);x.lineTo(W,170);x.lineTo(0,430);x.fill();x.globalAlpha=.12;x.fillStyle=k2;x.beginPath();x.moveTo(0,430);x.lineTo(W,170);x.lineTo(W,230);x.lineTo(0,490);x.fill();x.restore();
+  x.textAlign='center';x.fillStyle='#9fb3d8';x.font=`700 46px ${DISP}`;x.fillText(C.k==='escape'?'MOD CABARAN  ·  GREAT ESCAPE':C.k==='local'?'MOD CABARAN  ·  ANAK TEMPATAN':'MOD CABARAN  ·  JALAN KE ASIA',W/2,96);
+  const ccx=W/2,ccy=250,CR=110;x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=24;x.fillStyle='#fff';x.beginPath();x.arc(ccx,ccy,CR,0,7);x.fill();x.restore();
+  g=x.createLinearGradient(ccx-CR,ccy-CR,ccx+CR,ccy+CR);g.addColorStop(.5,k1);g.addColorStop(.5,k2);x.fillStyle=g;x.beginPath();x.arc(ccx,ccy,CR*.875,0,7);x.fill();x.lineWidth=4;x.strokeStyle=won?'#ffc947':'#8aa0c8';x.beginPath();x.arc(ccx,ccy,CR*.73,0,7);x.stroke();
+  x.fillStyle='rgba(6,16,42,.55)';x.beginPath();x.arc(ccx,ccy,CR*.58,0,7);x.fill();x.fillStyle='#fff';x.font=`800 52px ${DISP}`;x.textBaseline='middle';x.fillText(C.k==='escape'?'GE':C.k==='local'?'AT':'ASIA',ccx,ccy+3);x.textBaseline='alphabetic';
+  const nm=C.nm.toUpperCase();fitText(x,nm,W-160,104,800,DISP);x.fillStyle='#fff';x.fillText(nm,W/2,440);
+  x.fillStyle=won?'#ffc947':'#f87171';x.font=`800 84px ${DISP}`;x.fillText(won?'CABARAN BERJAYA':(C.end&&C.end.rel)?'CABARAN DITAMATKAN':'CABARAN GAGAL',W/2,548);
+  x.fillStyle='#dbe5fb';fitText(x,`Pengurus ${C.mgr}`,W-200,36,600,BODY);x.fillText(`Pengurus ${C.mgr}`,W/2,602);
+  const esc2=C.k==='escape';const line=C.k==='local'?(won?`Juara Liga Kebangsaan, skuad 100% anak ${C.state}`:`Sasaran tidak dicapai`):esc2?(won?`Selamat daripada penyingkiran`:`Turun taraf`):won?`Layak ke Liga Juara Asia dalam ${C.end.no} musim`:`Tamat tanpa tempat Liga Juara Asia`;
+  x.fillStyle='#fff';fitText(x,line,W-160,56,800,DISP);x.fillText(line,W/2,720);
+  const sub=C.k==='local'?`Anak ${C.state} sahaja, bermula musim ${seasonLabel(C.s0)}`:esc2?`Ambil alih di tangga terbawah selepas ${C.p0} perlawanan, musim ${seasonLabel(C.s0)}`:`Bermula dari Liga Kampung, musim ${seasonLabel(C.s0)}`;
+  x.fillStyle='#9fb3d8';fitText(x,sub,W-160,34,600,BODY);x.fillText(sub,W/2,772);
+  const tiles=C.k==='local'?[[`${C.end.no}`,'Musim digunakan'],[won?'YA':'TIDAK','Juara Liga Kebangsaan'],[seasonLabel(C.end.s),'Musim tamat']]:esc2?[[`${C.pos0} → ${C.end.pos||'?'}`,'Kedudukan'],[`${C.end.pts!=null?C.end.pts-C.pts0:'?'}`,'Mata dikutip'],[seasonLabel(C.end.s),'Musim tamat']]:[[`${C.end.no} / ${CHAL_ASIA_N}`,'Musim digunakan'],[won?'YA':'TIDAK','Tempat Liga Juara Asia'],[seasonLabel(C.end.s),'Musim tamat']];
+  tiles.forEach(([v,l],i)=>{const tw=300,tx=70+i*320,ty=840;x.fillStyle='rgba(79,140,255,.16)';x.strokeStyle='rgba(79,140,255,.45)';x.lineWidth=2;x.beginPath();x.roundRect(tx,ty,tw,150,12);x.fill();x.stroke();
+    x.fillStyle='#fff';fitText(x,v,tw-30,64,800,DISP);x.textAlign='center';x.fillText(v,tx+tw/2,ty+80);x.fillStyle='#9fb3d8';fitText(x,l,tw-30,26,600,BODY);x.fillText(l,tx+tw/2,ty+126)});
+  if(!won){x.fillStyle='#9fb3d8';fitText(x,C.end.why,W-160,30,600,BODY);x.fillText(C.end.why,W/2,1070)}
+  x.fillStyle='#4f8cff';x.fillRect(0,1196,W,6);x.fillStyle='#050d22';x.fillRect(0,1202,W,148);
+  x.textAlign='left';fitText(x,'PENGURUS KAMPUNG',420,64,800,DISP);x.fillStyle='#fff';x.fillText('PENGURUS',56,1296);const pw=x.measureText('PENGURUS ').width;x.fillStyle='#4f8cff';x.fillText('KAMPUNG',56+pw,1296);
+  x.textAlign='right';x.fillStyle='#ffc947';fitText(x,'THE BLUE PODCAST MALAYSIA',400,30,700,DISP);x.fillText('THE BLUE PODCAST MALAYSIA',884,1262);x.fillStyle='#9fb3d8';fitText(x,'pengurus-kampung.com',400,26,600,BODY);x.fillText('pengurus-kampung.com',884,1306);
+  const q=QR_ROWS.length,qs=124,cell=qs/(q+2),qx=W-qs-42,qy=1214;x.fillStyle='#fff';x.beginPath();x.roundRect(qx-4,qy-4,qs+8,qs+8,8);x.fill();x.fillStyle='#06102a';
+  QR_ROWS.forEach((row,r)=>{for(let k=0;k<row.length;k++)if(row[k]==='1')x.fillRect(qx+(k+1)*cell,qy+(r+1)*cell,cell+.4,cell+.4)})}
+async function mChalCard(){const C=S.chal;if(!C||C.st==='on')return;UI.cardName=`kad-cabaran-${C.k==='escape'?'escape':C.k==='local'?'anak-tempatan':'asia'}-${String(C.nm).toLowerCase().replace(/[^a-z0-9]+/g,'-')}.png`;
+  openModal(`<header><div><span class="lbl">Kad cabaran</span><h2>${chalLabel(C)} · ${esc(C.nm)}</h2></div><button class="btn sm" data-act="close">Tutup</button></header>
+   <div class="cardwrap"><img id="cardimg" alt="Kad cabaran ${chalLabel(C)}" src=""><p class="mute" id="cardmsg" style="font-size:.84rem">Menjana kad...</p></div>
+   <div class="row"><button class="btn primary" data-act="carddl">Muat turun PNG</button>${navigator.share?'<button class="btn" data-act="cardshare">Kongsi</button>':''}</div>`);
+  const cv=document.createElement('canvas');await drawChalCard(cv);UI.cardCv=cv;const img=document.getElementById('cardimg');if(img){img.src=cv.toDataURL('image/png');const m=document.getElementById('cardmsg');if(m)m.textContent='Di telefon, kau juga boleh tekan lama pada imej untuk simpan.'}}
 function jobSeasonEnd(rec){const J=S.job;if(!J)return;
   if(S.user){const c=curClub();const ev=objStatus();const msgs=[];let dc=0;
     const pkk=J.obj&&J.obj.pk||'M';let dpos=0,dneg=0,nfail=0;
@@ -3025,15 +3245,15 @@ function jobSeasonEnd(rec){const J=S.job;if(!J)return;
     else if(J.conf<12&&J.since<S.season)sackUser(`Lembaga hilang kepercayaan sepenuhnya (${Math.round(J.conf)}/100).`);
     if(S.user&&J.ctr<=S.season){const old=leaveClub('kontrak tamat');inbox('job','Kontrak tamat',`Kontrak kau dengan ${S.clubs[old].name} tamat dan tidak disambung. Kau kini tanpa kelab.`)}}
   else J.rep=clamp(J.rep-3,0,100);
-  if(S.user){const cands=[1,2,3].flatMap(l=>S.lg[l]).filter(id=>jobEligible(S.clubs[id])).sort((a,b)=>clubP(S.clubs[b])-clubP(S.clubs[a])).slice(0,6);
+  if(S.user){const cands=TIERS.flatMap(l=>S.lg[l]).filter(id=>jobEligible(S.clubs[id])).sort((a,b)=>clubP(S.clubs[b])-clubP(S.clubs[a])).slice(0,6);
     shuffle(cands).slice(0,2).forEach(cid=>{if(R()<.5)addJobOffer(cid,'end',null)})}
-  else{const cands=[1,2,3].flatMap(l=>S.lg[l]).filter(id=>jobEligible(S.clubs[id])).sort((a,b)=>clubP(S.clubs[b])-clubP(S.clubs[a]));
+  else{const cands=TIERS.flatMap(l=>S.lg[l]).filter(id=>jobEligible(S.clubs[id])).sort((a,b)=>clubP(S.clubs[b])-clubP(S.clubs[a]));
     const pickN=shuffle(cands.slice(0,10)).slice(0,ri(1,3));if(!J.offers.length&&!pickN.length&&!UI.sacked){S.ended=true;J.dead=true;inbox('job','Kerjaya tamat','Tiada kelab menawarkan jawatan sebelum musim tamat. Kerjaya kau berakhir di sini.')}else pickN.forEach(cid=>addJobOffer(cid,'end',null))}}
 function jobNewSeason(){const J=S.job;if(!J)return;J.offers=J.offers.filter(o=>o.kind==='renew');if(S.user){setObjectives();J.warn=J.conf<35?1:0}}
 
 // ---- permintaan lembaga & kemudahan
 function homeFill(){const c=curClub();const hs=Object.values(S.fixtures).filter(f=>f.played&&f.h===S.user&&!f.neutral&&f.att&&f.comp!=='FR');if(hs.length<3)return null;return hs.reduce((a,f)=>a+Math.min(1,f.att/c.cap),0)/hs.length}
-function reqCost(k,seats){const c=curClub();if(!c)return 0;if(k==='stad')return(seats||STAD_STEPS[c.tier][0])*SEAT_COST[c.tier];if(FAC_NAME[k])return({1:700000,2:300000,3:120000}[c.tier])*c.fac[k];return 0}
+function reqCost(k,seats){const c=curClub();if(!c)return 0;if(k==='stad')return(seats||STAD_STEPS[c.tier][0])*SEAT_COST[c.tier];if(FAC_NAME[k])return(TM({1:700000,2:300000,3:120000},c.tier))*c.fac[k];return 0}
 function stadSeats(){const c=curClub();return Math.max(0,capMax(c)-c.cap)}
 function mStadium(){const c=curClub();if(!c)return;const room=stadSeats(),fill=homeFill(),J=S.job;
   const opts=STAD_STEPS[c.tier].filter(x=>x<=room).map(x=>stadPlan(c,x));
@@ -3069,7 +3289,7 @@ function boardRequest(k){let xs=0;if(String(k).startsWith('stad|')){xs=+String(k
 function projTick(ns){S.proj=S.proj.filter(p=>{if(ns?p.done!=='ns':(p.done==='ns'||S.t<p.done))return true;const c=S.clubs[p.cid];if(!c)return false;
   if(p.k==='stad'){c.cap+=p.seats;if(p.cid===S.user)inbox('board','Stadium siap dibesarkan',`Kapasiti ${c.stadium} kini ${c.cap.toLocaleString('ms-MY')}.`)}
   else{c.fac[p.k]=p.to;if(p.cid===S.user)inbox('board',`${FAC_NAME[p.k]} siap dinaik taraf`,`Kini tahap ${p.to} daripada 5.`)}return false})}
-function demand(c,fx){if(!c.tier)return null;const dmul=(isDerby(fx)?1.35:1)*(eggStad(c.id)?1.9:1)*(c.id===S.user?(.85+(S.fans==null?60:S.fans)*.003)*TP_D[tpOf(c)]:1);const base={1:4500+rep(c)*1800,2:1800+rep(c)*900,3:700+rep(c)*330}[c.tier];
+function demand(c,fx){if(!c.tier)return null;const dmul=(isDerby(fx)?1.35:1)*(eggStad(c.id)?1.9:1)*(c.id===S.user?(.85+(S.fans==null?60:S.fans)*.003)*TP_D[tpOf(c)]:1);const base=TM({1:4500+rep(c)*1800,2:1800+rep(c)*900,3:700+rep(c)*330},c.tier);
   const t=leagueTable(c.tier);const pos=t.findIndex(r=>r.id===c.id)+1;const form=t.length&&t[0].p>=5?1+(10.5-pos)/40:1;const away=S.clubs[fx.a];const big=away&&tierOf(fx.a)<tierOf(c.id)?1.2:1;
   return base*(fx.comp==='L'?1:1.35)*form*big*(.85+R()*.3)*dmul}
 
@@ -3447,7 +3667,7 @@ function setMeta(m){try{localStorage.setItem('pk3-meta',JSON.stringify(m))}catch
 // Skema simpanan: naikkan SCHEMA hanya bila struktur data berubah sehingga build lama tidak selamat membukanya.
 // Simpanan tanpa `sv` datang dari build 1.x sebelum 1.4.6.4 dan masih dibuka seperti biasa.
 // SCHEMA 2 (2.0 Fasa 2): format simpanan 'F' (deflate + pek 15-bit). SCHEMA 3 (Fasa 3): p.dob/bp/hist/mv/ih/injx/rest, S.legends. Migrasi didaftar dalam PK2.mig[versi].
-const SCHEMA=20;
+const SCHEMA=22;
 const MAX_IMPORT_BYTES=20*1024*1024;
 // Ruang nama 2.0. Modul baharu didaftar di bawah PK2, bukan sebagai global baharu. mig[v] menaikkan S daripada v-1 ke v (sekali sahaja).
 const PK2={mig:{2:()=>{/* v2: hanya format simpanan baharu; tiada perubahan struktur S */},3:()=>migrate3(),4:()=>{/* v4: had mutlak stadium 30,000 */Object.values(S.clubs).forEach(c=>{if(c.cap>CAP_ABS)c.cap=CAP_ABS})},5:()=>{/* v5: Asia (S.ah, S.as, S.asiaQ), pasukan kebangsaan (S.nat) */S.ah=S.ah||[];S.as=S.as||[];S.nat=S.nat||{w:0,d:0,l:0,gf:0,ga:0,hist:[]};S.asiaQ=S.asiaQ||null},6:()=>{/* v6: keputusan pemain (S.dec), had pinjaman (S.lc), scouting (S.scouts, S.scT) */S.dec=S.dec||[];S.scT=S.scT||[]},7:()=>{/* v7: pencapaian (S.ach), ABK (S.abk), sambutan (S.celeb, S.celQ) */S.ach=S.ach||{};S.abk=S.abk||[];S.celeb=S.celeb||{};S.celQ=S.celQ||[]},8:()=>{/* v8: keakraban formasi dan peranan (S.fam), peranan setiap taktik (S.tac.list[].rl). Formasi yang sedang digunakan dianggap sudah sebati supaya simpanan lama tidak dihukum. */
@@ -3456,6 +3676,8 @@ const PK2={mig:{2:()=>{/* v2: hanya format simpanan baharu; tiada perubahan stru
  9:()=>{/* v9 (2.2): Data Hub S.hub; reputasi c.rp (0..100) daripada c.lvl, prestasi musim lalu c.pf */Object.values(S.clubs).forEach(c=>{if(c.tier){if(c.rp==null)c.rp=rpFromLvl(c);rpClamp(c);if(c.pf==null)c.pf=0}else if(c.rp==null){c.rp=0;c.pf=0}});S.hub=S.hub||{}},
  10:()=>{/* v10 (2.3): lejar pinjaman p.loan.led/start, S.rc (recall), S.lh (sejarah pinjaman) */S.rc=S.rc||{};S.chem=S.chem||{};S.lh=S.lh||[];(S.loans||[]).forEach(pid=>{const p=S.players[pid];if(p&&p.loan){if(!p.loan.led)p.loan.led=loanLed(p);if(!p.loan.start)p.loan.start=loanStart(p)}})},
  11:()=>{/* v11 (2.4): S.own (kelab sendiri) */S.own=S.own||null},
+ 22:()=>{/* v22 (3.0 dunia 120): S.w6=1 menandakan dunia enam tahap. Simpanan lama tiada medan ini dan kekal dunia 60 kelab. */},
+ 21:()=>{/* v21 (3.0 Mod Cabaran): S.chal (cabaran aktif atau selesai), null untuk kerjaya biasa */if(S.chal===undefined)S.chal=null},
  20:()=>{/* v20 (2.13 Mod Pengurus): S.mrep (10 perlawanan dengan senarai tembakan), p.ah (asas atribut pemain kelab pengguna). S.mod tak ditetapkan bermakna hidup. */if(!S.mrep)S.mrep=[];try{snapBase()}catch(e){}},
  19:()=>{/* v19 (2.11): S.pre (pra-perjanjian Bosman) dan S.pof (tawaran kelab AI kepada pemain kau). Simpanan lama bermula tanpa pra-perjanjian. */if(!S.pre)S.pre={};if(!S.pof)S.pof=[]},
  18:()=>{/* v18 (2.10): c.sty (gaya main ikut pengurus) dan c.ph (falsafah transfer ikut kelab). Diberi secara deterministik (hash), jadi sama setiap kali dimuat. */ensureIdent()},
@@ -3652,7 +3874,7 @@ function nextLine(f){if(!f)return '';const o=opp(f);return `<div class="mute" st
 function vSeason(){const c=curClub();if(!c)return `<div class="view"><h2>Musim ini</h2><p class="mute">Kau tiada kelab sekarang.</p></div>`;
   const stCh={ok:'<span class="chip sale">Tercapai</span>',pend:'<span class="chip ban">Dalam proses</span>',fail:'<span class="chip inj">Gagal</span>',na:'<span class="chip">Tiada</span>'};
   const tbl=leagueTable(c.tier);const i=tbl.findIndex(r=>r.id===S.user);const r=tbl[i];const n=tbl.length;const lo=Math.max(0,Math.min(i-3,n-7)),hi=Math.min(n,lo+7);
-  const zone=c.tier>1&&i<3?'Zon naik divisyen':c.tier<3&&i>16?'Zon penyingkiran':'';
+  const zone=c.tier>1&&i<(UPN[c.tier-1]||3)?'Zon naik divisyen':c.tier<NT&&i>=20-(UPN[c.tier]||3)?'Zon penyingkiran':'';
   const lgNext=Object.values(S.fixtures).filter(f=>f.comp==='L'&&!f.played&&(f.h===S.user||f.a===S.user)).sort((a,b)=>a.t-b.t)[0];
   const played=Object.values(S.fixtures).filter(f=>f.comp==='L'&&f.lg===c.tier&&f.played);const rounds=played.length?Math.max(...played.map(f=>+f.round)):0;
   const fa=faStatus(S.user),tb=tbStatus(S.user);const obj=objStatus();const J=S.job;
@@ -3670,11 +3892,11 @@ function vSeason(){const c=curClub();if(!c)return `<div class="view"><h2>Musim i
 
 
 // ===== 1.1: perlawanan persahabatan pra-musim, kalendar mingguan, statistik pasukan
-const FR_FEE={1:15000,2:8000,3:4000};
+const FR_FEE3={1:15000,2:8000,3:4000};let FR_FEE=FR_FEE3;
 const FR_CAT={S:['Lebih kuat','var(--loss)'],E:['Setara','var(--hot)'],W:['Lebih lemah','var(--win)']};
 function teamStr(cid){const c=S.clubs[cid];const xs=(c&&c.players||[]).map(id=>S.players[id]).filter(p=>p&&!p.res).map(ability).sort((a,b)=>b-a).slice(0,11);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0}
 function frMark(){if(S.tl.some(e=>e.fr))return;const P=[];S.tl.forEach((e,i)=>{if(e.k==='P')P.push(i)});P.slice(1,6).forEach((i,n)=>S.tl[i].fr=n+1)}
-function frAtt(hc,aid,rnd){if(!hc||!hc.tier)return null;const r=rep(hc);const base={1:4500+r*1800,2:1800+r*900,3:700+r*330}[hc.tier];const diff=Math.max(0,hc.tier-tierOf(aid));
+function frAtt(hc,aid,rnd){if(!hc||!hc.tier)return null;const r=rep(hc);const base=TM({1:4500+r*1800,2:1800+r*900,3:700+r*330},hc.tier);const diff=Math.max(0,hc.tier-tierOf(aid));
   return Math.round(Math.min(hc.cap,base*(.3+.4*diff+.05*repOf(aid))*(.85+rnd*.3)))}
 function frMoney(o){const me=S.clubs[S.user];if(!me)return{k:'none',v:0};if(o.home){const a=frAtt(me,o.opp,.5);return a?{k:"gate",v:r1k(a*tickPrice(me))}:{k:'none',v:0}}
   return o.cat==='W'?{k:'fee',v:FR_FEE[me.tier]||3000}:{k:'none',v:0}}
@@ -3774,7 +3996,7 @@ function fineBox(m){const f=m.fine;const p=S.players[f.pid];
 function fineAct(a){const[mid,v]=a.split('|');const msg=S.inbox.find(x=>x.id===mid);if(!msg||!msg.fine||msg.fine.st||!fineLive(msg)){render();return}const f=msg.fine;const p=S.players[f.pid];
   if(v==='1'){if(!p||p.club!==S.user)return;f.st=1;const c=S.clubs[S.user];c.bal+=f.amt;if(c.fin)c.fin.wage=Math.max(0,(c.fin.wage||0)-f.amt);p.mor=clamp(Math.round((p.mor||50)-4),20,100)}else f.st=2;save();render()}
 function spSummary(){const n=k=>{const id=spEff(k);return id?esc(pname(id)):'—'};return `<div class="mute" style="font-size:.84rem">Kapten <b style="color:var(--fg)">${n('cap')}</b> · Penalti ${n('pen')} · Sepakan percuma ${n('fk')} · Sudut ${n('crn')}</div>`}
-function render(){if(UI.screen==='title')return renderTitle();if(S&&!S.user&&S.job&&(S.job.jobless||S.ended))return renderJobless();if(!S||!S.user)return renderStart();navTrack();document.getElementById('app').innerHTML=renderTop()+`<div class="shell">${renderNav()}<main>${renderView()}</main></div>`}
+function render(){if(UI.screen==='title')return renderTitle();if(S&&!S.user&&S.job&&(S.job.jobless||S.ended))return renderJobless();if(!S||!S.user)return renderStart();navTrack();document.getElementById('app').innerHTML=renderTop()+`<div class="shell">${renderNav()}<main>${renderView()}</main></div>`;try{chalAskSoon()}catch(e){}}
 // ---------- 2.4: kelab sendiri menggantikan kelab Liga Kampung yang paling lemah (dunia baharu sahaja)
 function ownWeakest(){return S.lg[3].slice().sort((a,b)=>S.clubs[a].lvl-S.clubs[b].lvl)[0]}
 function ownNameErr(name,except){if(name.length<3||name.length>24)return 'Nama kelab mesti 3 hingga 24 huruf.';
@@ -3805,13 +4027,15 @@ function renderStart(){const sel=UI.selClub;
     <p>Tiga divisyen, 60 kelab daerah fiksyen. Kau bermula di Liga Kampung, divisyen ketiga. Tiga teratas naik ke Liga Negeri, dan tiga teratas Liga Negeri naik ke Liga Kebangsaan. Kerjaya kau berlangsung maksimum ${MAX_SEASONS} musim. Musim ${seasonLabel(S.season)} bermula ${fmtDate(S.tl.find(e=>e.c&&e.c[0]==='L').d,'long')}.</p></div>
    <div class="row"><label class="lbl" for="mgr">Nama pengurus</label><input type="text" id="mgr" maxlength="30" placeholder="Contoh: Zonan" value="${esc(S.manager||'')}"><label class="lbl" for="mgr_age">Umur</label><input type="number" id="mgr_age" min="25" max="80" value="${UI.nAge||35}" style="width:80px"><label class="lbl" for="mgr_form">Formasi pilihan</label><select id="mgr_form">${Object.keys(FORMS).map(f=>`<option ${f===(UI.nForm||'4-4-2')?'selected':''}>${f}</option>`).join('')}</select>
      <span style="flex:1"></span>${Object.keys(getMeta()).length?'<button class="btn" data-act="totitle">Kembali ke menu</button>':''}<button class="btn" data-act="regen">Jana dunia baharu</button>
-     <button class="btn primary" data-act="startgame" ${sel?'':'disabled'}>${sel?'Urus '+esc(S.clubs[sel].name):'Pilih kelab dahulu'}</button></div>
-   ${ownClubBox()}
-   <h3>Kelab Liga Kampung</h3>
-   <div class="cards">${S.lg[3].slice().sort((a,b)=>clubStrength(b)-clubStrength(a)).map(cid=>{const c=S.clubs[cid];return `
-    <button class="ccard${sel===cid?' sel':''}" data-act="selclub" data-arg="${cid}">
+     <button class="btn primary" data-act="startgame" ${(sel&&locSelOK(sel))||UI.chal==='escape'?'':'disabled'}>${UI.chal==='escape'?'Mula Great Escape':sel?(locSelOK(sel)?'Urus '+esc(S.clubs[sel].name):'Negeri dikunci'):'Pilih kelab dahulu'}</button></div>
+   <section class="panel"><span class="lbl">Mod Cabaran</span><div class="row"><button class="btn ${UI.chal?'':'primary'}" data-act="chalsel" data-arg="">Kerjaya biasa</button><button class="btn ${UI.chal==='asia'?'primary':''}" data-act="chalsel" data-arg="asia">Jalan ke Asia</button><button class="btn ${UI.chal==='escape'?'primary':''}" data-act="chalsel" data-arg="escape">Great Escape</button><button class="btn ${UI.chal==='local'?'primary':''}" data-act="chalsel" data-arg="local">Anak Tempatan</button></div>
+    <p class="mute" style="font-size:.88rem">${UI.chal==='escape'?'Kau tak pilih kelab. Game jalankan 20 pusingan Liga Kebangsaan, kemudian kau ambil alih kelab di tangga terbawah dengan 18 perlawanan berbaki. Tamat musim di kedudukan 17 ke atas untuk berjaya. Tiga terbawah turun. Lembaga beri bajet kecemasan sekali sahaja. Kerjaya sambung biasa selepas cabaran tamat.':UI.chal==='local'?'Menangi Liga Kebangsaan dengan skuad 100% pemain kelahiran negeri kelab kau. Pada hari pertama, semua pemain yang bukan warganegara Malaysia kelahiran negeri itu diganti dengan pemain tempatan baharu yang setara. Selepas itu kau hanya boleh beli, pinjam atau tandatangan anak tempatan, dan pelapis akademi pun tempatan. Hanya negeri yang ada sekurang-kurangnya 3 kelab liga dalam dunia ini boleh dipilih. Kelab negeri lain dikunci. Tiada had masa. Kau boleh lepaskan sekatan bila-bila masa, tetapi keputusan itu tidak boleh diundur dan tiada lencana.':UI.chal==='asia'?'Layakkan kelab pilihan kau ke Liga Juara Asia dalam 7 musim, bermula dari Liga Kampung. Empat teratas Liga Kebangsaan atau juara Piala FA dapat tempat itu. Kerjaya sambung biasa selepas cabaran tamat.':'Kerjaya biasa, tanpa sasaran khas. Atau pilih satu cabaran.'}</p></section>
+   ${UI.chal==='escape'?'':ownClubBox()}
+   ${UI.chal==='escape'?'':'<h3>Kelab Liga Kampung</h3>'}
+   <div class="cards">${UI.chal==='escape'?'':S.lg[3].slice().sort((a,b)=>clubStrength(b)-clubStrength(a)).map(cid=>{const c=S.clubs[cid];const lk=UI.chal==='local'&&!locOK(c.state);return `
+    <button class="ccard${sel===cid?' sel':''}"${lk?' disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"':''} data-act="selclub" data-arg="${cid}">
      <div class="t">${kit(cid,1)}<div><div class="n">${esc(c.name)}</div><div class="k">${esc(c.nick)} · ${esc(c.dist)}, ${esc(c.state)}</div></div></div>
-     <dl class="kv"><dt>Kekuatan</dt><dd class="num">${clubStrength(cid).toFixed(1)}</dd><dt>Stadium</dt><dd>${esc(c.stadium)} (${c.cap.toLocaleString('ms-MY')})</dd><dt>Baki</dt><dd class="num">${fmtRM(c.bal)}</dd><dt>Bajet pindahan</dt><dd class="num">${fmtRM(c.tb)}</dd><dt>Jangkaan</dt><dd>${expectation(cid)}</dd></dl>
+     <dl class="kv"><dt>Kekuatan</dt><dd class="num">${clubStrength(cid).toFixed(1)}</dd><dt>Stadium</dt><dd>${esc(c.stadium)} (${c.cap.toLocaleString('ms-MY')})</dd><dt>Baki</dt><dd class="num">${fmtRM(c.bal)}</dd><dt>Bajet pindahan</dt><dd class="num">${fmtRM(c.tb)}</dd><dt>Jangkaan</dt><dd>${expectation(cid)}</dd></dl>${lk?'<div class="k" style="color:var(--hot)">Negeri ini ada kurang 3 kelab liga</div>':''}
     </button>`}).join('')}</div>
    <p class="mute" style="font-size:.85rem">Semua pemain, pengurus dan kelab adalah rekaan. Setiap kelab boleh daftar maksimum 5 import: 3 dari Asia dan 2 dari benua lain.</p></div>`}
 
@@ -3950,7 +4174,7 @@ function onboardCard(){if(helpHidden())return '';
   return `<section class="panel onboard"><div class="row sp"><h3>Baru di sini? Mula dengan Cara main</h3><button class="btn sm" data-act="hidehelp" aria-label="Tutup kad ini">Tutup</button></div>
    <p style="font-size:.92rem">Baca panduan ringkas di halaman Cara main. Jumpa masalah atau ada cadangan? Hantar melalui halaman Maklum balas.</p>
    <div class="row"><button class="btn primary" data-act="nav" data-arg="help">Buka Cara main</button><button class="btn" data-act="nav" data-arg="feedback">Maklum balas</button></div></section>`}
-function vHome(){let out=onboardCard()+(S.ended?'':homeClubPanel());const e=curEntry();const c=S.clubs[S.user];
+function vHome(){let out=onboardCard()+(S.ended?'':homeClubPanel())+chalPanel();const e=curEntry();const c=S.clubs[S.user];
   if(S.ended){const tr=S.trophies;out+=`<section class="panel"><h2>Kerjaya ${esc(S.manager)} tamat</h2><p class="mute">${MAX_SEASONS} musim bersama ${esc(c.name)}. Kini di ${LG_NAME[c.tier]}.</p>
     <div class="career"><div class="tile"><span class="lbl">Trofi & pencapaian</span><b>${tr.length}</b></div><div class="tile"><span class="lbl">Kedudukan akhir</span><b>${S.honours[0].user.pos} · ${LG_SHORT[S.honours[0].user.l]}</b></div><div class="tile"><span class="lbl">Baki akhir</span><b>${fmtRM(c.bal)}</b></div></div>
     <div class="tbl"><table><tbody>${tr.map(x=>`<tr><td class="num">${seasonLabel(x.s)}</td><td>${esc(x.t)}</td></tr>`).join('')||'<tr><td class="mute">Tiada trofi. Kampung tetap kampung.</td></tr>'}</tbody></table></div>
@@ -3958,7 +4182,7 @@ function vHome(){let out=onboardCard()+(S.ended?'':homeClubPanel());const e=curE
     <div class="row"><button class="btn primary" data-act="newgame">Mulakan kerjaya baharu</button></div></section>`}
   else if(S.over){const h=S.honours[0];const up=h.up.find(x=>x[0]===S.user),dn=h.down.find(x=>x[0]===S.user);
     out+=`<section class="panel"><h2>Musim ${seasonLabel(h.s)} selesai</h2>
-    <div class="honour">${[1,2,3].map(l=>`<div><span class="lbl">Juara ${LG_NAME[l]}</span><b>${esc(cname(h.ch[l]))}</b></div>`).join('')}<div><span class="lbl">Piala FA</span><b>${esc(cname(h.FA))}</b></div><div><span class="lbl">Piala TBPM</span><b>${esc(cname(h.TB))}</b></div><div><span class="lbl">${h.user&&h.user.cid&&h.user.cid!==S.user?esc(cname(h.user.cid)):'Kelab kau'}</span>${h.user?`<b>Tempat ke-${h.user.pos}</b><span class="mute">${up?'Naik ke '+LG_NAME[up[2]]:dn?'Turun ke '+LG_NAME[dn[2]]:LG_NAME[h.user.l]}</span>`:'<b>Tanpa kelab</b>'}</div></div>
+    <div class="honour">${TIERS.map(l=>`<div><span class="lbl">Juara ${LG_NAME[l]}</span><b>${esc(cname(h.ch[l]))}</b></div>`).join('')}<div><span class="lbl">Piala FA</span><b>${esc(cname(h.FA))}</b></div><div><span class="lbl">Piala TBPM</span><b>${esc(cname(h.TB))}</b></div><div><span class="lbl">${h.user&&h.user.cid&&h.user.cid!==S.user?esc(cname(h.user.cid)):'Kelab kau'}</span>${h.user?`<b>Tempat ke-${h.user.pos}</b><span class="mute">${up?'Naik ke '+LG_NAME[up[2]]:dn?'Turun ke '+LG_NAME[dn[2]]:LG_NAME[h.user.l]}</span>`:'<b>Tanpa kelab</b>'}</div></div>
     <div class="tbl"><table><thead><tr><th>Naik</th><th>Turun</th></tr></thead><tbody><tr><td>${h.up.map(x=>`${esc(cname(x[0]))} → ${LG_SHORT[x[2]]}`).join('<br>')}</td><td>${h.down.map(x=>`${esc(cname(x[0]))} → ${LG_SHORT[x[2]]}`).join('<br>')}</td></tr></tbody></table></div>
     <div class="row">${h.user&&h.user.snap?`<button class="btn" data-act="seasoncard" data-arg="${h.s}">Kad ringkasan musim</button>`:''}${h.user?`<button class="btn" data-act="seqopen">Ringkasan musim</button>`:''}<button class="btn primary" data-act="newseason">Mulakan Musim ${seasonLabel(S.season+1)}</button><span class="mute">Kontrak tamat akan berakhir, pelapis yang tidak dinaikkan dilepaskan, dan 10 pelapis baharu tiba.</span></div></section>`}
   else if(e.k==='M'){const fx=userFixture(S.t);const[comp,r]=e.c;
@@ -4189,7 +4413,7 @@ function vFinance(){const c=S.clubs[S.user];const f=c.fin;const wb=wageBill(S.us
      <tr><td><b>Untung / rugi</b></td><td class="r num ${ti-te<0?'minus':'plus'}"><b>${fmtRM(ti-te)}</b></td></tr></tbody></table></div></section></div>
    ${finOutlook(c)}
    <section class="panel"><h3>Ekonomi ${LG_NAME[l]}</h3><div class="tbl"><table><thead><tr><th>Kelab</th><th class="r">Baki</th><th class="r">Gaji/bln</th><th class="r">Nilai skuad</th><th class="r">Bajet pindahan</th><th class="r">Beli</th><th class="r">Jual</th><th class="c">Import</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="mute" style="font-size:.84rem">Purata baki: Kebangsaan ${fmtRM(avg(1))}, Negeri ${fmtRM(avg(2))}, Kampung ${fmtRM(avg(3))}. Hadiah juara: ${[1,2,3].map(t=>`${LG_SHORT[t]} ${fmtRM(prizeFor(t,0))}`).join(', ')}.</p></section></div>`}
+    <p class="mute" style="font-size:.84rem">Purata baki: Kebangsaan ${fmtRM(avg(1))}, Negeri ${fmtRM(avg(2))}, Kampung ${fmtRM(avg(3))}. Hadiah juara: ${TIERS.map(t=>`${LG_SHORT[t]} ${fmtRM(prizeFor(t,0))}`).join(', ')}.</p></section></div>`}
 
 // ---------- fixtures & competitions
 function fxRow(fx,me){const res=fx.played?`<button class="link num" data-act="report" data-arg="${fx.id}">${scoreStr(fx)}</button>`:'<span class="mute">—</span>';
@@ -4201,7 +4425,7 @@ function vFixtures(){const rows=S.tl.map((e,i)=>{const cur=i===S.t&&!S.over;cons
     return `<tr class="${cur?'me':''}"><td class="num">${fmtDate(e.d,'day')}</td><td>${tw}</td><td>${compChip(comp)} ${roundLabel(comp,r)}</td>${fx?fxRow(fx,true):`<td colspan="4" class="mute">${fxOf(comp,r).length?'Tiada perlawanan untuk kelab kau':'Menunggu cabutan'}</td>`}</tr>`}).join('');
   return `<div class="view"><section class="panel"><div class="row sp"><h2>Kalendar musim ${seasonLabel(S.season)}</h2><span class="mute" style="font-size:.86rem"><span class="chip sale">TW</span> jendela pindahan dibuka</span></div>
    <div class="tbl"><table><thead><tr><th>Tarikh</th><th></th><th>Pertandingan</th><th>Tuan rumah</th><th class="c">Keputusan</th><th>Pelawat</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section></div>`}
-function lgTabs(cur,act){return `<div class="tabs">${[1,2,3].map(l=>`<button class="${cur===l?'on':''}" data-act="${act}" data-arg="${l}">${LG_NAME[l]}</button>`).join('')}</div>`}
+function lgTabs(cur,act){return `<div class="tabs">${TIERS.map(l=>`<button class="${cur===l?'on':''}" data-act="${act}" data-arg="${l}">${LG_NAME[l]}</button>`).join('')}</div>`}
 function vLeague(){const l=UI.lgView||myTier();const played=Object.values(S.fixtures).filter(f=>f.comp==='L'&&f.lg===l&&f.played).map(f=>+f.round);const cur=UI.lgRound||String(Math.max(1,...played,1));
   return `<div class="view"><div class="row sp"><h2>${LG_NAME[l]} ${seasonLabel(S.season)}</h2>${lgTabs(l,'lgview')}</div>
    <section class="panel">${leagueTableHTML(l,false)}<p class="mute" style="font-size:.84rem">${l>1?'Garis hijau: tiga teratas naik divisyen. ':''}${l<3?'Garis merah: tiga terbawah turun divisyen. ':''}Label (J juara, N naik, R tersingkir, ACL/AL Asia) hanya muncul bila kedudukan sudah pasti.</p></section>
@@ -4378,7 +4602,7 @@ function vStats(){const l=UI.statLg||myTier();const c=UI.statComp==='ALL'?null:U
   const g=all.filter(x=>x.g>0).sort((a,b)=>b.g-a.g||a.ap-b.ap).slice(0,15),a=all.filter(x=>x.as>0).sort((a,b)=>b.as-a.as||a.ap-b.ap).slice(0,15);const minAp=c&&c!=='L'?3:6;const r=all.filter(x=>x.ap>=minAp).sort((a,b)=>b.rt/b.ap-a.rt/a.ap).slice(0,15);
   return `<div class="view"><div class="row sp"><h2>Statistik ${seasonLabel(S.season)}</h2>${lgTabs(l,'statlg')}</div><div class="tabs">${[['ALL','Semua pertandingan'],['L','Liga'],['FA','Piala FA'],['TB','Piala TBPM']].map(([k,t])=>`<button class="${UI.statComp===k?'on':''}" data-act="statcomp" data-arg="${k}">${t}</button>`).join('')}</div>
    <div class="grid2"><section class="panel"><h3>Penjaring terbanyak</h3>${list(g,'Gol',x=>x.g)}</section><section class="panel"><h3>Bantuan terbanyak</h3>${list(a,'Bnt',x=>x.as)}</section><section class="panel"><h3>Purata rating (min ${minAp})</h3>${list(r,'Purata',x=>(x.rt/x.ap).toFixed(2))}</section></div></div>`}
-function vClubs(){return `<div class="view">${[1,2,3].map(l=>`<section class="panel"><h3>${LG_NAME[l]}</h3><div class="tbl"><table><thead><tr><th>Kelab</th><th>Gelaran</th><th>Daerah</th><th>Negeri</th><th>Pengurus</th><th>Gaya</th><th class="r">Kekuatan</th></tr></thead><tbody>
+function vClubs(){return `<div class="view">${TIERS.map(l=>`<section class="panel"><h3>${LG_NAME[l]}</h3><div class="tbl"><table><thead><tr><th>Kelab</th><th>Gelaran</th><th>Daerah</th><th>Negeri</th><th>Pengurus</th><th>Gaya</th><th class="r">Kekuatan</th></tr></thead><tbody>
   ${S.lg[l].slice().sort((a,b)=>clubStrength(b)-clubStrength(a)).map(cid=>{const c=S.clubs[cid];return `<tr class="${cid===S.user?'me':''}"><td class="nm">${kit(cid)} ${clink(cid)}</td><td>${esc(c.nick)}</td><td>${esc(c.dist)}</td><td>${esc(c.state)}</td><td>${esc(cid===S.user?S.manager:c.mgr)}</td><td>${styOf(cid)?STY[styOf(cid)][0]:'—'}</td><td class="r num">${clubStrength(cid).toFixed(1)}</td></tr>`}).join('')}</tbody></table></div></section>`).join('')}</div>`}
 function vClub(){const c=S.clubs[UI.clubView];if(c&&c.foreign)return vClubForeign(c);if(!c){UI.view='clubs';return vClubs()}
   const ps=c.players.map(id=>S.players[id]).sort((a,b)=>POSL.indexOf(a.pos)-POSL.indexOf(b.pos)||ability(b)-ability(a));const ic=importCount(c.id);
@@ -4976,6 +5200,10 @@ function rerenderModalPlayer(pid,r){save();render();mPlayer(pid,r)}
 const ACT={
   sonren:a=>{const p=S.players[a];if(!p||!p.son)return;const v=(val('sonnm2')||'').trim().replace(/\s+/g,' ').slice(0,40);if(!v){mPlayer(a,{ok:false,msg:'Nama tidak boleh kosong.'});return}p.name=v;S.names=S.names||{};S.names[v]=1;save();render();mPlayer(a,{ok:true,msg:'Nama ditukar.'})},
   pkpick:a=>{pkApply(a);save();render()},
+  chalsel:a=>{const v=document.getElementById('mgr');if(v)S.manager=v.value.trim();UI.nAge=+val('mgr_age')||35;UI.nForm=val('mgr_form')||'4-4-2';UI.chal=a==='asia'?'asia':a==='escape'?'escape':a==='local'?'local':'';if(UI.chal==='local'&&UI.selClub&&!locSelOK(UI.selClub))UI.selClub=null;renderStart()},chalcard:()=>mChalCard(),
+  chalrelease:()=>mLocRelease(),chalreleaseok:()=>locRelease(),chalcont:()=>{if(S.chal)S.chal.choice='terus';closeModal();save();render()},
+  chalresign:()=>{if(S.chal)S.chal.choice='letak';closeModal();resignUser();save();render()},
+  chalend:()=>{if(S.chal)S.chal.choice=S.chal.st==='won'?'bersara':'gameover';S.ended=true;S.job.dead=true;save();closeModal();render()},
   tm:a=>{const r=tmRun(a);if(r.err){showToast(r.err);return}save();render();mTm(r)},
   rest:a=>{const err=setRest(S.players[a]);if(err)showToast(err);else{save();showToast('Pemain diberi cuti rehat 1 minggu.')}render()},
   unrest:a=>{const p=S.players[a];if(p&&p.club===S.user){delete p.rest;save()}render()},
@@ -4987,7 +5215,7 @@ const ACT={
   ownclub:()=>{const n=val('mgr').trim();const r=ownApply({name:val('oc_name'),town:val('oc_town'),state:val('oc_state'),nick:val('oc_nick'),k1:val('oc_k1'),k2:val('oc_k2')});UI.ownMsg=r;if(r.ok)UI.selClub=r.cid;if(n)S.manager=n;UI.nAge=+val('mgr_age')||35;UI.nForm=val('mgr_form')||'4-4-2';renderStart()},
   ownundo:()=>{const n=val('mgr').trim();const was=S.own&&S.own.cid;ownRevert();UI.ownMsg=null;if(UI.selClub===was)UI.selClub=null;if(n)S.manager=n;renderStart()},
   autoroles:()=>{autoRoles();save();render()},clearroles:()=>{curTac().rl=[];save();render()},
-  startgame:()=>{if(!UI.selClub)return;S.manager=val('mgr').trim()||'Pengurus';S.user=UI.selClub;const c=S.clubs[S.user];c.mgr=S.manager;S.prof={born:S.season-clamp(+val('mgr_age')||35,25,80),origin:'',form:val('mgr_form')||'4-4-2'};S.tac=null;setUserAuto(S.prof.form);spAutoFill();S.job=null;ensureState();resetFam();try{snapBase()}catch(e){}
+  startgame:()=>{if(UI.chal==='escape')return escapeBegin();if(!UI.selClub)return;if(!locSelOK(UI.selClub))return alertMsg('Negeri ini ada kurang 3 kelab liga, jadi tak boleh dipilih untuk cabaran Anak Tempatan.');S.manager=val('mgr').trim()||'Pengurus';S.user=UI.selClub;const c=S.clubs[S.user];c.mgr=S.manager;S.prof={born:S.season-clamp(+val('mgr_age')||35,25,80),origin:'',form:val('mgr_form')||'4-4-2'};S.tac=null;setUserAuto(S.prof.form);spAutoFill();S.job=null;ensureState();resetFam();try{snapBase()}catch(e){}try{chalStart()}catch(e){logErr(e&&e.message||e,'chalStart')}
     inbox('board',`Selamat datang ke ${c.name}`,`Lembaga pengarah menyasarkan: ${expectation(S.user).toLowerCase()}. Bajet pindahan ${fmtRM(c.tb)}, had gaji ${fmtRM(c.wb)} sebulan. Jendela pindahan ditutup selepas pusingan ketiga liga, ${fmtDate(windowInfo().close,'long')}. Kau ada ${MAX_SEASONS} musim untuk membawa kelab ini dari kampung ke puncak.`);
     inbox('board','Selamat datang ke Pengurus Kampung',`Terima kasih kerana membeli dan bermain Pengurus Kampung ${VERSION}. Mulakan di halaman Cara main untuk panduan ringkas. Jumpa masalah atau ada cadangan? Hantar melalui halaman Maklum balas.`,{links:[['help','Buka Cara main'],['feedback','Buka Maklum balas']]});
     wageReview(null);seasonDrawNews();ctrYearNews();inbox('youth','10 pemain pelapis menunggu',`Akademi ${c.name} mempunyai 10 pemain muda berusia 18 hingga 21 tahun. Semak bahagian pelapis di halaman Skuad.`);
@@ -5093,7 +5321,7 @@ const ACT={
   crestreset:()=>{const c=curClub();delete c.crest;if(c.kitOrig){c.kit=c.kitOrig;delete c.kitOrig}save();render();mCard(c.id)},
   fropen:()=>{if(!UI.frSel)UI.frSel=[];mFriendly()},frtog:a=>{const i=+a;UI.frSel=UI.frSel||[];UI.frSel=UI.frSel.includes(i)?UI.frSel.filter(x=>x!==i):[...UI.frSel,i];mFriendly()},frauto:()=>frAuto(),frok:()=>frConfirm(),
   shortdel:a=>{if(S.short)delete S.short[a];save();render();if(document.querySelector('#modal .modal'))mPlayer(a)},navshort:()=>{UI.tf.tab='pendek';ACT.nav('transfer')},
-  drtalk:()=>drTalk(),seqgo:a=>{if(a==='x'){closeModal();S.seqDone=S.season;save();celSoon();return}seqOpen((UI.seqI||0)+(a==='p'?-1:1))},seqopen:()=>seqOpen(0),sumclose:()=>{closeSummary();procLogo('Menyiapkan halaman utama…',fmtDate(curDate(),'long'),1500,()=>{UI.view='home';UI.inboxOpen=false;render();window.scrollTo(0,0)},celSoon)},celnext:()=>{try{const c=UI.celCur;if(c&&c.kind==='son'&&S.players[c.pid]){const v=(val('sonnm')||'').trim().replace(/\s+/g,' ').slice(0,40);if(v)S.players[c.pid].name=v}}catch(e){}UI.celCur=null;closeModal();celShow()},achtab:a=>{UI.achTab=a==='rec'?'rec':'ach';render()},seasoncard:a=>mSeasonCard(+a),sumfull:a=>mReport(a,1),sumnav:a=>{closeSummary();ACT.nav(a)},sumtf:()=>{closeSummary();UI.tf.tab='sejarah';ACT.nav('transfer')}
+  drtalk:()=>drTalk(),seqgo:a=>{if(a==='x'){closeModal();S.seqDone=S.season;save();celSoon();return}seqOpen((UI.seqI||0)+(a==='p'?-1:1))},seqopen:()=>seqOpen(0),sumclose:()=>{closeSummary();procLogo('Menyiapkan halaman utama…',fmtDate(curDate(),'long'),1500,()=>{UI.view='home';UI.inboxOpen=false;render();window.scrollTo(0,0)},celSoon)},celnext:()=>{try{const c=UI.celCur;if(c&&c.kind==='son'&&S.players[c.pid]){const v=(val('sonnm')||'').trim().replace(/\s+/g,' ').slice(0,40);if(v)S.players[c.pid].name=v}}catch(e){}UI.celCur=null;closeModal();celShow();try{chalAskOpen()}catch(e){}},achtab:a=>{UI.achTab=a==='rec'?'rec':'ach';render()},seasoncard:a=>mSeasonCard(+a),sumfull:a=>mReport(a,1),sumnav:a=>{closeSummary();ACT.nav(a)},sumtf:()=>{closeSummary();UI.tf.tab='sejarah';ACT.nav('transfer')}
 };
 function importText(t){const r=parseSave(t);
   if(!r.s){UI.saveMsg={ok:false,msg:r.err||'Kod atau fail simpanan tidak sah.'};render();return}
@@ -5191,7 +5419,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 </script>
 <script>
 (function(){
-  var BUILD="6b4c34b16b36",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
+  var BUILD="98dbe66850b2",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
   var act=null,deferred=null,dismissedInstall=false;
   function show(m,label,fn){msg.textContent=m;go.textContent=label;act=fn;bar.className='on'}
   function hide(){bar.className=''}
