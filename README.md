@@ -12,7 +12,7 @@ Game pengurusan bola sepak berasaskan teks, kelab daerah Malaysia rekaan, oleh T
 | `pwa-full-game/game/` | Game PWA berlesen. `src/` sumber, `tools/` bina dan ujian, `netlify/` fungsi (lesen, bayaran Stripe, admin, statistik), `public/` hasil bina yang di-deploy. |
 | `pwa-full-game/game/arkib/` | Patch lama 2.11.2 hingga 2.13.1, sejarah sahaja (lihat `BACA.md`). |
 | `pwa-full-game/admin/` | PWA admin (tapak Netlify berasingan). |
-| `pwa-full-game/landing/` | Salinan folder deploy landing. **Lapuk (snapshot 26 Nov)**, lihat `LIVE.md` sebelum sentuh. |
+| `pwa-full-game/landing-lama-JANGAN-DEPLOY/` | (cawangan `work-3.0`) Salinan folder deploy landing, **lapuk (snapshot 26 Nov)**. Pada `main` ia bernama `pwa-full-game/landing/`. Lihat `LIVE.md`. |
 | `landing/sumber/` | Sumber landing terkini daripada Project (teks BM/EN, CSS, JS, skrip bina). |
 | `pwa-full-game/itch/` | `BACA-DULU.txt` untuk zip itch.io (dibuang bersama 3.0). |
 | `docs/` | Handover dan pelan semasa. |
