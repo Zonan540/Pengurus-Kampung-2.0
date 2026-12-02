@@ -1,6 +1,6 @@
 # LIVE.md: apa yang sedang live (kemas kini setiap kali deploy)
 
-Kemas kini terakhir: 2 Dis 2026, 19:45 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
+Kemas kini terakhir: 2 Dis 2026, 20:05 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
 Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di bawah dalam komit yang sama atau sebaik selepasnya.
 
 ## Game (PWA + fungsi lesen, bayaran, admin API)
@@ -41,8 +41,11 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 - `tool-cari-kerja` (id `34c7eb7f-9878-47ab-92a6-53ea06dce7e4`): alat cari kerja, projek berasingan.
 
 ## Belum live (3.0)
-- Cawangan `work-3.0` (masih dalam repo lama, belum dipindah ke repo ini): dunia 120 kelab, Lembaga Pengarah, mod cabaran, backend simpanan awan, pratonton dalaman. Tiada deploy 3.0. Deploy hanya dengan kebenaran Zonan, selepas regresi 27 hingga 30 Dis.
+- Cawangan `work-3.0` dalam repo ini (dipindah dari repo lama pada 2 Dis 2026, komit asal `4ca22fc`; `pwa-full-game/game`, `admin` dan `itch` sama bit demi bit): dunia 120 kelab, Lembaga Pengarah, tiga mod cabaran, backend simpanan awan, inbox admin, pratonton dalaman. Tiada deploy 3.0. Deploy hanya dengan kebenaran Zonan, selepas regresi 27 hingga 30 Dis.
+- Disahkan selepas dipindah: 73 ujian unit lulus; `test_30a` dan `test_preview` lulus (selepas `python3 tools/build.py` dan `tools/build_preview.py`). Cap PWA binaan `work-3.0` semasa ialah `184e0177ea06`, BUKAN cap live `6b4c34b16b36`. Kalau cap ini muncul semasa deploy game, berhenti.
+- `public/` yang dikomit pada `work-3.0` ketinggalan daripada sumber (bina semula mengubah `index.html`, `readme/index.html`, `sw.js`, `version.json`). Bina semula sebelum pratonton atau deploy; jangan percaya `public/` yang dikomit.
+- Pada `work-3.0`, `pwa-full-game/landing/` dinamakan semula `landing-lama-JANGAN-DEPLOY/` (lihat `pwa-full-game/LANDING-BACA-DULU.md`). Sumber landing sebenar: `landing/sumber/` pada `main`.
 - Sisa dijadualkan buang bersama 3.0: teks itch.io dalam `tools/pwa-gate.html` dan zip itch.
 
 ## Repo lama `Zonan540/pengurus-kampung`
-Cawangan yang masih bernilai dan BELUM dipindah ke repo ini: `work-3.0` (kerja 3.0), `admin-inbox` (kerja admin), `v2.11`. Baki cawangan lama sudah disahkan terkandung dalam cawangan tadi atau dalam `main` repo ini. Jangan padam repo lama sehingga `work-3.0` dan `admin-inbox` dipindah dan disahkan di sini. Selepas itu repo lama boleh di-archive (Settings, Archive) oleh Zonan.
+`work-3.0` dan `admin-inbox` sudah dipindah ke repo ini (2 Dis 2026). Cawangan `v2.11` lama (versi 2.11 sebelum PWA) tidak dipindah; baki cawangan lama sudah disahkan terkandung dalam cawangan yang dipindah atau dalam `main`. Repo lama boleh di-archive oleh Zonan (Settings, Archive) selepas `LIVE.md` ini disahkan.
