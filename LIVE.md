@@ -1,6 +1,6 @@
 # LIVE.md: apa yang sedang live (kemas kini setiap kali deploy)
 
-Kemas kini terakhir: 3 Dis 2026, 13:10 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
+Kemas kini terakhir: 3 Dis 2026, 15:30 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
 Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di bawah dalam komit yang sama atau sebaik selepasnya.
 
 ## Game (PWA + fungsi lesen, bayaran, admin API)
@@ -28,11 +28,13 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 
 ## Landing (`pengurus-kampung.com`)
 - Tapak Netlify: `pengurus-kampung-landing`, id `86f71d44-7644-488c-ab6e-45185296de61`
-- Deploy semasa (disemak di Netlify 2 Dis): `6b0bffb74b35c1bfc731f928`, 29 Nov 18:34 MYT. Ini LEBIH BARU daripada `6b0be78c…` dalam nota lama. Netlify catat satu halaman berubah: `privasi/index.html`. Sumber perubahan itu belum dipastikan ada dalam `claude/landing-sumber/`, jadi sebelum deploy landing, ambil dulu fail live daripada Netlify.
-- Sumber terkini: `landing/sumber/` dalam repo ini (salinan `claude/landing-sumber/` Project). Baca `claude/handover-landing-timpa-deploy-29nov.md` sebelum deploy. Jangan deploy folder separuh.
-- **Semakan 2 Dis (baca sahaja): `pwa-full-game/landing/` dalam repo LAPUK.** Ia ialah snapshot 26 Nov. Halaman `/privasi/` live ada seksyen Video (BM dan EN: video cara main dimainkan YouTube `youtube-nocookie.com`, tiada permintaan ke YouTube sebelum tekan main) yang tiada dalam repo. Repo juga tiada `youtube-nocookie` dalam `index.html` dan `home.js`, jadi bahagian video landing pun belum ada di sini.
-- `claude/landing-sumber/` dalam Project tiada fail privasi; halaman polisi dijana oleh `build.py` yang tak ada dalam Project. JANGAN deploy landing daripada repo atau `build_rd.py` sahaja: seksyen Video pada privasi akan hilang.
-- Sebelum deploy landing: Zonan muat turun zip source live (Netlify, Deploys, `6b0bffb7…`, Download files), Claude letak ke repo dan `claude/landing-sumber/`, baru bina dan deploy folder penuh.
+- Deploy semasa: `6b111a2da95b6f71f67fe448` (3 Dis 2026, 15:28 MYT). Rollback: `6b0bffb74b35c1bfc731f928`.
+- Yang berubah: testimoni empat pembeli ("Kata pemain", semua setuju), petikan pendek MRO bawah hero, baikan video "Cara main" yang tak boleh main.
+- **Sumber lengkap: `landing/sumber/` pada `main` (komit `b7a32a1`).** Termasuk gambar, fon dan halaman polisi. Tak perlu muat turun zip daripada Netlify lagi.
+- Ubah testimoni: senarai `TESTI` dalam `landing/sumber/build_rd.py` (petikan bawah hero = `TESTI[1]`). Ayat asal, ejaan sahaja, perlu persetujuan pemberi.
+- Cara deploy: `sh landing/sumber/bina.sh <folder kosong>`, kemudian Netlify MCP `deploy-site` dan jalankan arahan `npx` dalam folder itu. Perlu izin Zonan (15 kredit).
+- Sebelum deploy, semak deploy semasa di Netlify sama dengan di atas. Kalau lain, ada orang lain sudah deploy: berhenti dan ambil fail live dahulu.
+- `pwa-full-game/landing/` dan `claude/landing-sumber/` dalam Project LAPUK. Jangan guna.
 
 ## Admin (PK Admin)
 - Tapak Netlify: `pk-admin-zonan`, id `e760f8c9-07a8-47dc-8ec8-ff45d542c711`
