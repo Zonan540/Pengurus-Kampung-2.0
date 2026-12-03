@@ -43,7 +43,7 @@ async function clUpload(manual,force){
     const st=clGet(),careerId=S.cloudId,c=S.clubs[S.user],mark=careerId+':'+S.seasonNo+':'+(S.over?1:0);
     S.sv=SCHEMA;S.bld=VERSION+' '+BUILD;
     const gz=fflate.gzipSync(fflate.strToU8(JSON.stringify(S)),{level:6});
-    if(gz.length>2*1024*1024){if(manual)clSay('big');return}
+    if(gz.length>4*1024*1024){if(manual)clSay('big');return}
     clSet({dirty:false});
     const r=await clCall('put',{careerId,baseRev:st.rev||0,data:clB64(gz),club:c.name,season:S.seasonNo,force:!!force});
     if(r.ok){clSet({careerId,rev:r.body.rev,at:Date.now(),mark,club:c.name,season:S.seasonNo});CL.info=r.body;CL.conflict=null;CL.gone=false;if(manual||force)clSay(null,'Berjaya disimpan ke awan.');return}

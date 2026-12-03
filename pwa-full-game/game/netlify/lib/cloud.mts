@@ -12,7 +12,7 @@ export interface CloudStore extends Store {
   delete(key: string): Promise<void>
 }
 
-export const MAX_BYTES = 2 * 1024 * 1024        // had 2 MB termampat (gzip)
+export const MAX_BYTES = 4 * 1024 * 1024        // had 4 MB termampat (gzip); base64 ~5.6 juta bait, bawah had 6 MB Netlify Functions
 export const KEEP_OLD = 3                       // versi sebelumnya yang disimpan, selain yang semasa
 export const MIN_GAP_MS = 60_000                // 1 tulisan setiap 60 saat setiap kunci
 export const MAX_PER_DAY = 100                  // 100 tulisan sehari setiap kunci (hari = UTC+8)

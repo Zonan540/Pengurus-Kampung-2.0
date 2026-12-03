@@ -129,7 +129,7 @@ test("SCHEMA: klien lama disekat naik dan turun; klien baharu boleh naik atas da
   assert.equal((await cloudAction(st, { ...req(1), schema: 22, action: "get", rev: 1 }, t)).status, 200)   // data lama masih boleh dibuka klien baharu
 })
 
-test("had saiz 2 MB termampat, mesti gzip dan base64 sah", async () => {
+test("had saiz 4 MB termampat, mesti gzip dan base64 sah", async () => {
   const { st, req } = await setup()
   const tooBig = Buffer.concat([gzipSync("x"), Buffer.alloc(MAX_BYTES, 1)]).toString("base64")
   assert.equal((await cloudAction(st, put(req, 1, { data: tooBig }), T0)).status, 413)
