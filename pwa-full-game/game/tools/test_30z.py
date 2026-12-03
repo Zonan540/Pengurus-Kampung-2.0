@@ -71,7 +71,9 @@ async def main():
             c = await g.evaluate("()=>[N.view.sc,N.view.log.length,N.view.notes.length,N.view.clock,JSON.stringify(N.view).length]")
             ok(a[:4] == c[:4], f"skor, ulasan, notis sama: {a[:4]} (keadaan {a[4]} bait)")
             ok([await h.evaluate(career), await g.evaluate(career)] == s0, "simpanan kerjaya dua peranti tak berubah")
-            ok(await g.evaluate("()=>localStorage.getItem('pk3-mp')===null"), "token bilik dibuang selepas tamat")
+            ok(await g.evaluate("()=>localStorage.getItem('pk3-mp')!==null&&!N.closed"), "bilik kekal selepas tamat (token disimpan)")
+            await g.evaluate("()=>N.leave()")
+            ok(await g.evaluate("()=>localStorage.getItem('pk3-mp')===null") and await until(h, "N.closed"), "keluar: token dibuang, host tahu bilik ditutup")
 
             # 2. kawan keluar app di tengah perlawanan, kemudian sambung semula
             code = await host(); await join(code); await until(h, "N.status==='lobby'"); await until(g, "N.view")
