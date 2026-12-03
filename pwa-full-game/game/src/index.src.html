@@ -3314,13 +3314,17 @@ function clubTenure(cid){const J=S.job;if(!J)return{seasons:1,tro:0,up:0};const 
 function cardPath(x,y,w,h,ch){return new Path2D(`M${x+ch},${y} L${x+w},${y} L${x+w},${y+h-ch} L${x+w-ch},${y+h} L${x},${y+h} L${x},${y+ch} Z`)}
 function drawStar(x,cx,cy,R,fill){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5;const r=i%2?R*.45:R;x.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}x.closePath();x.fillStyle=fill;x.fill()}
 function fitText(x,t,maxW,size,weight,family){let s=size;do{x.font=`${weight} ${s}px ${family}`;s-=4}while(x.measureText(t).width>maxW&&s>30);return s+4}
-async function drawCard(cv,cid){const W=1080,H=1350;cv.width=W;cv.height=H;const x=cv.getContext('2d');const c=S.clubs[cid];const[k1,k2]=c.kit;const R=clubRatings(cid);const T=clubTenure(cid);
+function cardData(cid){const c=S.clubs[cid];const R=clubRatings(cid),T=clubTenure(cid),cf=crestCfg(cid);
+  return{name:c.name,kit:[c.kit[0],c.kit[1]],mgr:S.manager||'',season:seasonLabel(S.season),tag:LG_SHORT[c.tier]||'AMT',lg:LG_NAME[c.tier]||'Amatur',crest:{shape:cf.shape,txt:cf.txt},
+    ovr:R.ovr,att:R.att,def:R.def,mid:R.mid,gk:R.gk,stars:R.stars,form:R.form,seasons:T.seasons,tro:T.tro,up:T.up,val:squadValue(cid)}}
+function drawCard(cv,cid){return drawCardD(cv,cardData(cid))}
+async function drawCardD(cv,d,label){const W=1080,H=1350;cv.width=W;cv.height=H;const x=cv.getContext('2d');const[k1,k2]=d.kit;const R=d,T=d;
   const DISP="'Saira Condensed','Arial Narrow',sans-serif",BODY="'Source Sans 3','Segoe UI',sans-serif";
   try{await Promise.all([document.fonts.load(`800 120px 'Saira Condensed'`),document.fonts.load(`600 40px 'Saira Condensed'`),document.fonts.load(`600 30px 'Source Sans 3'`)])}catch(e){}
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d1d44');g.addColorStop(1,'#091433');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.save();x.globalAlpha=.22;x.fillStyle=k1;x.beginPath();x.moveTo(0,300);x.lineTo(W,40);x.lineTo(W,170);x.lineTo(0,430);x.fill();x.globalAlpha=.12;x.fillStyle=k2;x.beginPath();x.moveTo(0,430);x.lineTo(W,170);x.lineTo(W,230);x.lineTo(0,490);x.fill();x.restore();
   x.fillStyle='rgba(255,255,255,.035)';for(let i=0;i<W;i+=36)for(let j=0;j<1200;j+=36)x.fillRect(i,j,2,2);
-  x.fillStyle='#9fb3d8';x.font=`700 46px ${DISP}`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(`KAD KELAB  ·  MUSIM ${seasonLabel(S.season)}`,W/2,100);
+  x.fillStyle='#9fb3d8';x.font=`700 46px ${DISP}`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(`KAD KELAB  ·  MUSIM ${d.season}`,W/2,100);
   const cx0=170,cy0=140,cw=740,chh=860;const outer=cardPath(cx0,cy0,cw,chh,46);
   x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=40;x.shadowOffsetY=16;g=x.createLinearGradient(cx0,cy0,cx0+cw,cy0+chh);g.addColorStop(0,'#183a7c');g.addColorStop(1,'#0f2552');x.fillStyle=g;x.fill(outer);x.restore();
   x.save();x.clip(outer);x.globalAlpha=.28;x.fillStyle=k2;x.beginPath();x.moveTo(cx0+cw*.45,cy0);x.lineTo(cx0+cw,cy0);x.lineTo(cx0+cw,cy0+chh*.55);x.fill();x.globalAlpha=.05;x.strokeStyle='#fff';x.lineWidth=2;
@@ -3328,20 +3332,21 @@ async function drawCard(cv,cid){const W=1080,H=1350;cv.width=W;cv.height=H;const
   x.lineWidth=8;x.strokeStyle='#4f8cff';x.stroke(outer);x.lineWidth=2.5;x.strokeStyle='#ffc947';x.stroke(cardPath(cx0+18,cy0+18,cw-36,chh-36,34));
   x.textAlign='left';x.fillStyle='#fff';x.font=`800 190px ${DISP}`;x.fillText(String(R.ovr),cx0+68,cy0+228);
   x.fillStyle='#ffc947';x.font=`700 44px ${DISP}`;x.fillText('PENILAIAN',cx0+72,cy0+285);
-  x.fillStyle='#0b1a3c';x.beginPath();x.roundRect(cx0+72,cy0+308,120,58,8);x.fill();x.fillStyle='#fff';x.font=`700 36px ${DISP}`;x.textAlign='center';x.fillText(LG_SHORT[c.tier]||'AMT',cx0+132,cy0+350);
-  const cf=crestCfg(cid);const ccx=cx0+530,ccy=cy0+190,CR=140;const P=(r)=>new Path2D(crestD(cf.shape,ccx,ccy,r));
+  x.fillStyle='#0b1a3c';x.beginPath();x.roundRect(cx0+72,cy0+308,120,58,8);x.fill();x.fillStyle='#fff';x.font=`700 36px ${DISP}`;x.textAlign='center';x.fillText(d.tag,cx0+132,cy0+350);
+  const cf=d.crest;const ccx=cx0+530,ccy=cy0+190,CR=140;const P=(r)=>new Path2D(crestD(cf.shape,ccx,ccy,r));
   x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=24;x.fillStyle='#fff';x.fill(P(CR));x.restore();
   g=x.createLinearGradient(ccx-CR,ccy-CR,ccx+CR,ccy+CR);g.addColorStop(.5,k1);g.addColorStop(.5,k2);x.fillStyle=g;x.fill(P(CR*.875));x.lineWidth=4;x.strokeStyle='#ffc947';x.stroke(P(CR*.73));x.fillStyle='rgba(6,16,42,.55)';x.fill(P(CR*.58));
   const tt=String(cf.txt||'').slice(0,3);x.fillStyle='#fff';x.font=`800 ${tt.length>=3?66:tt.length===2?86:110}px ${DISP}`;x.textAlign='center';x.textBaseline='middle';x.fillText(tt,ccx,ccy+4);x.textBaseline='alphabetic';
-  const nm=c.name.toUpperCase();fitText(x,nm,cw-120,116,800,DISP);x.fillStyle='#fff';x.fillText(nm,W/2,cy0+520);
+  const nm=d.name.toUpperCase();fitText(x,nm,cw-120,116,800,DISP);x.fillStyle='#fff';x.fillText(nm,W/2,cy0+520);
   for(let i=0;i<5;i++){const sx=W/2-130+i*65,sy=cy0+568;drawStar(x,sx,sy,30,'rgba(147,166,204,.35)');const f=clamp(R.stars-i,0,1);if(f>0){x.save();x.beginPath();x.rect(sx-31,sy-31,62*f,62);x.clip();drawStar(x,sx,sy,30,'#ffc947');x.restore()}}
   x.strokeStyle='rgba(159,179,216,.35)';x.lineWidth=2;x.beginPath();x.moveTo(cx0+80,cy0+620);x.lineTo(cx0+cw-80,cy0+620);x.stroke();
   const stat=(v,l,sx,sy,colW)=>{x.textAlign='left';x.fillStyle='#fff';x.font=`800 80px ${DISP}`;x.fillText(String(v),sx,sy);const w=x.measureText(String(v)).width;x.fillStyle='#9fb3d8';fitText(x,l,colW-w-22,40,600,DISP);x.fillText(l,sx+w+16,sy-10)};
   stat(R.att,'SERANGAN',cx0+64,cy0+695,310);stat(R.def,'PERTAHANAN',cx0+384,cy0+695,286);stat(R.mid,'TENGAH',cx0+64,cy0+772,310);stat(R.gk,'PENJAGA GOL',cx0+384,cy0+772,286);
-  x.textAlign='center';x.fillStyle='#dbe5fb';const info=`${R.form}  ·  ${LG_NAME[c.tier]||'Amatur'}  ·  Pengurus ${S.manager}`;fitText(x,info,cw-110,32,600,BODY);x.fillText(info,W/2,cy0+chh-44);
-  const tiles=[[String(T.seasons),'Musim di kelab'],[String(T.tro),'Trofi'],[String(T.up),'Naik divisyen'],[fmtRM(squadValue(cid)),'Nilai skuad']];
+  x.textAlign='center';x.fillStyle='#dbe5fb';const info=`${R.form}  ·  ${d.lg}  ·  Pengurus ${d.mgr}`;fitText(x,info,cw-110,32,600,BODY);x.fillText(info,W/2,cy0+chh-44);
+  const tiles=[[String(T.seasons),'Musim di kelab'],[String(T.tro),'Trofi'],[String(T.up),'Naik divisyen'],[fmtRM(d.val),'Nilai skuad']];
   tiles.forEach(([v,l],i)=>{const tx=70+i*240,ty=1040;x.fillStyle='rgba(79,140,255,.16)';x.strokeStyle='rgba(79,140,255,.45)';x.lineWidth=2;x.beginPath();x.roundRect(tx,ty,220,120,12);x.fill();x.stroke();
     x.fillStyle='#fff';fitText(x,v,200,62,800,DISP);x.textAlign='center';x.fillText(v,tx+110,ty+68);x.fillStyle='#9fb3d8';x.font=`600 26px ${BODY}`;x.fillText(l,tx+110,ty+104)});
+  if(label){x.font=`800 44px ${DISP}`;const lw=x.measureText(label).width+56;x.fillStyle='#ffc947';x.beginPath();x.roundRect(W/2-lw/2,cy0-24,lw,64,10);x.fill();x.fillStyle='#06102a';x.textAlign='center';x.fillText(label,W/2,cy0+23)}
   x.fillStyle='#4f8cff';x.fillRect(0,1196,W,6);x.fillStyle='#050d22';x.fillRect(0,1202,W,148);
   x.textAlign='left';fitText(x,'PENGURUS KAMPUNG',420,64,800,DISP);x.fillStyle='#fff';x.fillText('PENGURUS',56,1296);const pw=x.measureText('PENGURUS ').width;x.fillStyle='#4f8cff';x.fillText('KAMPUNG',56+pw,1296);
   x.textAlign='right';x.fillStyle='#ffc947';fitText(x,'THE BLUE PODCAST MALAYSIA',400,30,700,DISP);x.fillText('THE BLUE PODCAST MALAYSIA',884,1262);x.fillStyle='#9fb3d8';fitText(x,'pengurus-kampung.com',400,26,600,BODY);x.fillText('Imbas untuk dapatkan game',884,1298);x.fillText('pengurus-kampung.com',884,1330);
@@ -3659,7 +3664,7 @@ function mpPack(cid){const c=S.clubs[cid];const mine=cid===S.user;
   const players=c.players.map(id=>S.players[id]).filter(p=>!p.res).map(p=>{trOf(p);const q=JSON.parse(JSON.stringify(p));delete q.ah;return q});
   let lu,tac=null,sp={pen:null,fk:null,crn:null},cap=[];
   if(mine){ensureTac();lu={form:S.lu.form,xi:S.lu.xi.slice(),bench:S.lu.bench.slice(),ment:S.lu.ment||'S'};tac=JSON.parse(JSON.stringify(curTac()));const u=userSP();sp={pen:u.pen,fk:u.fk,crn:u.crn};cap=u.cap.filter(Boolean)}
-  return JSON.parse(JSON.stringify({v:VERSION,cid,mgr:(mine?S.manager:c.mgr)||'',name:c.name,tier:c.tier,kit:c.kit,stadium:c.stadium,state:c.state||'',form:c.form,lu,tac,sp,cap,players}))}
+  return JSON.parse(JSON.stringify({v:VERSION,cid,mgr:(mine?S.manager:c.mgr)||'',name:c.name,tier:c.tier,kit:c.kit,stadium:c.stadium,state:c.state||'',form:c.form,lu,tac,sp,cap,card:cardData(cid),players}))}
 function mpFit(p){p.cond=100;p.mor=MP_MOR;p.inj=0;p.ban=0;p.rest=0;return p}
 // Dunia sementara: id diberi awalan h:/g: supaya dua kerjaya dengan id sama tak bertembung.
 function mpWorld(packs){const W={season:0,user:null,clubs:{},players:{},fixtures:{}};
@@ -3676,7 +3681,11 @@ function mpSetup(m,s,k){const sd=m.sides[s];const pre=s?'g:':'h:';const map=id=>
   sd.bench=lu.bench.slice(0,9);sd.ment=(k.lu&&k.lu.ment)||aiMent('mp'+s,'mp'+(1-s),false);sd.day=clamp(1+gauss()*ENG.dayS,ENG.dayLo,ENG.dayHi);
   sd.tac=k.tac?Object.assign({},k.tac):null;sd.cap=(k.cap||[]).map(map).filter(Boolean);sd.sp={};['pen','fk','crn'].forEach(x=>{const id=map(k.sp&&k.sp[x]);if(id)sd.sp[x]=id});
   assignRoles(m,s);sd.capNow=null;updateCaptain(m,s,true);sd.form0=sd.form;sd.bench0=sd.bench.slice();sd.cap0=sd.capNow}
-function mpNew(host,guest){const W=mpWorld([host,guest]);const m=mpRun(W,()=>{const m=newMatch(S.fixtures.MP,-1);m.mp=true;mpSetup(m,0,host);mpSetup(m,1,guest);
+// Suis "Seimbang": semua atribut pasukan lemah dinaikkan sebanyak beza purata 11 terbaik. Nama, posisi dan kad kelab kekal asal.
+const mpAvg11=k=>{const r=k.players.map(p=>rawRating(p,p.pos)).sort((a,b)=>b-a).slice(0,11);return r.reduce((a,b)=>a+b,0)/Math.max(1,r.length)};
+function mpLevel(a,b){const d=mpAvg11(a)-mpAvg11(b);if(Math.abs(d)<.05)return[a,b];const up=k=>{const q=JSON.parse(JSON.stringify(k));q.players.forEach(p=>{for(const x in p.a)p.a[x]=clamp(p.a[x]+Math.abs(d),1,20)});return q};
+  return d>0?[a,up(b)]:[up(a),b]}
+function mpNew(host,guest,mode){if(mode==='seimbang')[host,guest]=mpLevel(host,guest);const W=mpWorld([host,guest]);const m=mpRun(W,()=>{const m=newMatch(S.fixtures.MP,-1);m.mp=true;mpSetup(m,0,host);mpSetup(m,1,guest);
     const gs=m.sides.map(sd=>{const g=sd.on.find(e=>e.pos==='GK');return g?roleRating(S.players[g.id],'GK'):8});m.gRef=Math.max(3,(gs[0]+gs[1])/2);
     let fs=0,fn=0;m.sides.forEach(sd=>sd.on.forEach(e=>{if(e.pos!=='GK'){fs+=finComp(S.players[e.id],e);fn++}}));m.fcRef=fn?fs/fn:10;
     const sr=m.sides.map(sd=>sd.on.reduce((a,e)=>a+roleRating(S.players[e.id],e.pos),0)/Math.max(1,sd.on.length));m.sides[0].rel=Math.log(sr[0]/sr[1]);m.sides[1].rel=-m.sides[0].rel;
@@ -3698,7 +3707,7 @@ function mpCmd(M,s,c){if(s!==0&&s!==1)return{ok:false,why:'pihak'};if(M.m.done)r
 
 // ----- peringkat 2: sambungan (host kira, kawan terima). UI hanya baca N.view / N.status dan panggil N.ready(), N.cmd(), N.leave().
 // N.view datang daripada peranti lain di pihak kawan: UI WAJIB guna esc() untuk semua teks.
-const MP_T={stepMs:2000,pollMs:1500,readyMs:120000,lostMs:60000,url:'/api/mp'};
+const MP_T={stepMs:2000,pollMs:1500,readyMs:120000,lobbyMs:600000,setMs:180000,revealMs:15000,graceMs:10000,lostMs:60000,url:'/api/mp'};
 const MP_STORE='pk3-mp';
 const mpVer=()=>VERSION+'|'+BUILD;
 function mpView(M,extra){return mpRun(M.W,()=>{const m=M.m;const pl=(id,e)=>{const p=S.players[id];return Object.assign({id,no:p.no,name:p.name,p:p.pos},e)};
@@ -3715,57 +3724,89 @@ function mpBase(o){const T=Object.assign({},MP_T,o.timing||{});const N={T,status
   return N}
 const MP_FATAL=['no_room','unknown','format'];
 
-// o: {pack, lic:{key,deviceId,token}, on, timing}
-async function mpHost(o){const N=mpBase(o);N.side=0;const lic=o.lic||clLic();if(!lic){N.stop('error','key');return N}
-  const pack=o.pack||mpPack(S.user);const r=await mpApi(N.T,Object.assign({action:'create',v:mpVer(),pack},lic));
+// Aliran: wait (tunggu kawan) > lobby (atur pasukan, tekan Sedia) > reveal (paparan 15 saat) > play / ht > done.
+// N.draft = susunan yang sedang diatur (salinan; simpanan kerjaya tak disentuh). N.deadline = bila kira detik semasa tamat.
+const mpClone=o=>o?JSON.parse(JSON.stringify(o)):o;
+const mpSideInfo=k=>({name:k.name,mgr:k.mgr,tier:k.tier,kit:k.kit});
+// o: {pack, mode:'seimbang'|'asal', lic:{key,deviceId,token}, on, timing}
+async function mpHost(o){const N=mpBase(o);N.side=0;N.mode=o.mode==='asal'?'asal':'seimbang';const lic=o.lic||clLic();if(!lic){N.stop('error','key');return N}
+  const pack=o.pack||mpPack(S.user);N.draft=mpClone(pack);const r=await mpApi(N.T,Object.assign({action:'create',v:mpVer(),pack},lic));
   if(!r.ok){N.stop('error',r.error);return N}
-  N.code=r.code;const rt=r.rt;let M=null,stage=0,myReady=0,guestReady=0,deadline=0,nextStep=0,nextSync=0,lastOk=Date.now(),ack=0,seq=0,dirty=false,res=[];
-  const snap=()=>{if(!M)return;N.view=mpView(M,{stage,ack,res:res.slice(-6),ready:[myReady,guestReady],left:Math.max(0,deadline-Date.now()),status:N.status});dirty=true;N.emit()};
-  const wait=(st,status)=>{stage=st;N.status=status;deadline=Date.now()+N.T.readyMs};
-  N.ready=()=>{if(M&&(N.status==='pre'||N.status==='ht')){myReady=stage;snap()}};
-  N.cmd=c=>{if(!M||N.status==='done')return{ok:false,why:'belum'};const x=mpCmd(M,0,c);snap();return x};
-  N.leave=()=>{mpApi(N.T,{action:'leave',code:N.code,rt});N.stop('closed')};
+  N.code=r.code;N.joinBy=r.joinBy;const rt=r.rt;let M=null,join=null,final=null,wantFinal=false,mine=null,night=false,cards=null;
+  let stage=1,myReady=0,guestReady=0,deadline=0,nextStep=0,nextSync=0,lastOk=Date.now(),ack=0,seq=0,dirty=false,res=[];
+  const ready=[0,0];const left=()=>Math.max(0,deadline-Date.now());
+  const until=ms=>{deadline=Date.now()+ms;N.deadline=deadline};
+  const snap=()=>{
+    if(N.status==='lobby')N.view={status:'lobby',stage:1,mode:N.mode,sides:[mpSideInfo(pack),mpSideInfo(join)],ready:ready.slice(),left:left()};
+    else if(M)N.view=mpView(M,{stage,ack,res:res.slice(-6),ready:[myReady,guestReady],left:left(),status:N.status,mode:N.mode,night,cards});
+    else return N.emit();
+    dirty=true;nextSync=0;N.emit()};
+  N.setMode=v=>{if((N.status!=='wait'&&N.status!=='lobby')||ready[0]||ready[1]||(v!=='asal'&&v!=='seimbang'))return false;N.mode=v;snap();return true};
+  N.ready=()=>{if(N.status==='lobby'&&!ready[0]){mine=mpClone(N.draft);ready[0]=1;if(!ready[1])until(N.T.setMs);snap()}else if(M&&N.status==='ht'){myReady=stage;snap()}};
+  N.cmd=c=>{if(!M||(N.status!=='play'&&N.status!=='ht'))return{ok:false,why:'belum'};const x=mpCmd(M,0,c);snap();return x};
+  const bye=()=>mpApi(N.T,{action:'leave',code:N.code,rt});
+  N.leave=()=>{bye();N.stop('closed')};
+  const reveal=()=>{const g=final||join;M=mpNew(mine,g,N.mode);M.info=[mine,g];cards=[mine.card||null,g.card||null];night=Math.random()<.5;N.status='reveal';until(N.T.revealMs);snap()};
+  const kick=()=>{N.status='play';mpStep(M);nextStep=Date.now()+N.T.stepMs;snap()};
   async function sync(){const sent=dirty&&N.view;if(sent){dirty=false;seq++}
-    const r=await mpApi(N.T,Object.assign({action:'host',code:N.code,rt,needPack:!M},sent?{seq,state:N.view}:{}));
+    const r=await mpApi(N.T,Object.assign({action:'host',code:N.code,rt,needPack:!join||(wantFinal&&!final)},sent?{seq,state:N.view}:{}));
     if(N.closed)return;
     if(!r.ok){if(sent)dirty=true;if(MP_FATAL.includes(r.error))N.stop('error',r.error);return}
-    lastOk=Date.now();
-    if(!M){if(r.guest){M=mpNew(pack,r.guest);M.info=[pack,r.guest];wait(1,'pre');snap()}else if(Date.now()>r.joinBy)N.stop('error','expired');return}
-    guestReady=r.ready;let changed=false;
-    for(const x of r.cmds.slice().sort((a,b)=>a.n-b.n))if(x.n>ack){ack=x.n;const z=mpCmd(M,1,x.c);res.push({n:x.n,ok:z.ok,why:z.why});changed=true}
-    if(changed)snap();
+    lastOk=Date.now();wantFinal=!!r.final;
+    if(!M){
+      if(r.guest){if(r.final)final=r.guest;if(!join)join=r.guest}
+      if(N.status==='wait'){if(join){N.status='lobby';until(N.T.lobbyMs);snap()}else if(Date.now()>r.joinBy)N.stop('error','expired')}
+      if(N.status==='lobby'&&r.ready===1&&final&&!ready[1]){ready[1]=1;if(!ready[0])until(N.T.setMs);snap()}
+    }else{
+      guestReady=r.ready;let changed=false;
+      for(const x of r.cmds.slice().sort((a,b)=>a.n-b.n))if(x.n>ack){ack=x.n;const z=N.status==='play'||N.status==='ht'?mpCmd(M,1,x.c):{ok:false,why:'belum'};res.push({n:x.n,ok:z.ok,why:z.why});changed=true}
+      if(changed)snap();
+    }
     const gone=r.peerLeft||(r.peerAge!==null&&r.peerAge>N.T.lostMs);N.peerGone=gone;
-    if(gone&&N.status==='pre'){mpApi(N.T,{action:'leave',code:N.code,rt});N.stop('cancelled','peer')}}
+    if(gone&&(N.status==='lobby'||N.status==='reveal')){bye();N.stop('cancelled','peer')}}
   let busy=false;
   const tick=async()=>{if(N.closed)return;try{const now=Date.now();
-      if((N.status==='pre'||N.status==='ht')&&((myReady===stage&&guestReady===stage)||now>=deadline)){N.status='play';mpStep(M);nextStep=now+N.T.stepMs;snap()}
-      else if(N.status==='play'&&now>=nextStep){nextStep=now+N.T.stepMs;mpStep(M);if(M.m.done)N.status='done';else if(M.m.phase==='HT')wait(2,'ht');snap();nextSync=0}
-      if(!busy&&now>=nextSync){busy=true;nextSync=now+N.T.pollMs;sync().then(()=>{if(!N.closed&&N.status==='done'&&!dirty)N.stop('done')}).catch(e=>logErr((e&&e.message)||e,'mp')).finally(()=>{busy=false})}
-      if(N.status!=='done'&&now-lastOk>N.T.lostMs)N.stop('cancelled','net');
+      if(N.status==='lobby'){
+        if(ready[0]&&ready[1])reveal();
+        else if(now>=deadline){
+          if(!ready[0]&&!ready[1]){bye();N.stop('cancelled','idle')}   // 10 minit, tiada siapa Sedia
+          else if(!ready[0])N.ready();                                   // masa habis: guna susunan terakhir
+          else if(now>=deadline+N.T.graceMs){ready[1]=1;snap()}}}        // kawan tak sempat hantar: guna pek semasa dia masuk
+      else if(N.status==='reveal'){if(now>=deadline)kick()}
+      else if(N.status==='ht'){if((myReady===stage&&guestReady===stage)||now>=deadline)kick()}
+      else if(N.status==='play'&&now>=nextStep){nextStep=now+N.T.stepMs;mpStep(M);if(M.m.done)N.status='done';else if(M.m.phase==='HT'){stage=2;N.status='ht';until(N.T.readyMs)}snap()}
+      if(!N.closed&&!busy&&now>=nextSync){busy=true;nextSync=now+N.T.pollMs;sync().then(()=>{if(!N.closed&&N.status==='done'&&!dirty)N.stop('done')}).catch(e=>logErr((e&&e.message)||e,'mp')).finally(()=>{busy=false})}
+      if(!N.closed&&N.status!=='done'&&now-lastOk>N.T.lostMs)N.stop('cancelled','net');
     }catch(e){logErr((e&&e.message)||e,'mp');N.stop('error','engine')}
     if(!N.closed)N.timer=setTimeout(tick,50)};
   tick();N.emit();return N}
 
-// o: {code, lic, on, timing} atau {resume:true} untuk sambung semula selepas app ditutup
-async function mpJoin(o){const N=mpBase(o);N.side=1;let rt,n=0;
+// o: {code, pack, lic, on, timing} atau {resume:true} untuk sambung semula selepas app ditutup
+async function mpJoin(o){const N=mpBase(o);N.side=1;let rt,n=0;N.draft=o.pack?mpClone(o.pack):(S&&S.user?mpPack(S.user):null);
   if(o.resume){let k=null;try{k=JSON.parse(localStorage.getItem(MP_STORE))}catch(e){}if(!k){N.stop('error','no_room');return N}N.code=k.code;rt=k.rt;n=k.n||0}
   else{const lic=o.lic||clLic();if(!lic){N.stop('error','key');return N}
-    const r=await mpApi(N.T,Object.assign({action:'join',code:o.code,v:mpVer(),pack:o.pack||mpPack(S.user)},lic));
+    const r=await mpApi(N.T,Object.assign({action:'join',code:o.code,v:mpVer(),pack:N.draft},lic));
     if(!r.ok){N.stop('error',r.error);return N}N.code=r.code;rt=r.rt}
   const keep=()=>{try{localStorage.setItem(MP_STORE,JSON.stringify({code:N.code,rt,n}))}catch(e){}};keep();
-  let queue=[],ready=0,since=-1,lastOk=Date.now();
-  N.ready=()=>{if(N.view&&(N.view.status==='pre'||N.view.status==='ht')){ready=N.view.stage;N.emit()}};
-  N.cmd=c=>{if(N.view&&N.view.done)return{ok:false,why:'tamat'};n=Math.max(n,N.view?N.view.ack:0)+1;queue.push({n,c});keep();return{ok:true,n}};
+  let queue=[],ready=0,got=false,final=null,since=-1,lastOk=Date.now();
+  const st=()=>N.view&&N.view.status;
+  N.ready=()=>{if(st()==='lobby'&&!ready&&N.draft){ready=1;final=mpClone(N.draft);N.emit()}else if(st()==='ht'){ready=N.view.stage;N.emit()}};
+  Object.defineProperty(N,'sentReady',{get:()=>ready>0});
+  N.cmd=c=>{if(st()!=='play'&&st()!=='ht')return{ok:false,why:'belum'};n=Math.max(n,N.view.ack||0)+1;queue.push({n,c});keep();return{ok:true,n}};
   N.leave=()=>{mpApi(N.T,{action:'leave',code:N.code,rt});N.stop('closed')};
   const tick=async()=>{if(N.closed)return;
-    const r=await mpApi(N.T,{action:'guest',code:N.code,rt,ready,since,cmds:queue});
+    if(st()==='lobby'&&!ready&&N.view.ready[0]&&Date.now()>=N.deadline)N.ready();   // masa habis: guna susunan terakhir
+    const body={action:'guest',code:N.code,rt,ready,since,cmds:queue};if(ready===1&&!got&&final)body.pack=final;
+    const r=await mpApi(N.T,body);
     if(N.closed)return;
-    if(!r.ok){if(MP_FATAL.includes(r.error))N.stop('error',r.error);else{N.offline=Date.now()-lastOk;if(N.offline>N.T.lostMs&&N.status!=='lost'){N.status='lost';N.emit()}}}
-    else{lastOk=Date.now();N.offline=0;
-      if(r.state){since=r.seq;N.view=r.state;queue=queue.filter(x=>x.n>N.view.ack)}
-      N.status=N.view?N.view.status:'pre';N.emit();
+    if(!r.ok){if(MP_FATAL.includes(r.error)||r.error==='pack')N.stop('error',r.error);else{N.offline=Date.now()-lastOk;if(N.offline>N.T.lostMs&&N.status!=='lost'){N.status='lost';N.emit()}}}
+    else{lastOk=Date.now();N.offline=0;if(r.got&&body.pack)got=true;
+      if(r.state){since=r.seq;N.view=r.state;N.deadline=Date.now()+(r.state.left||0);queue=queue.filter(x=>!(x.n<=N.view.ack));
+        if(N.view.status==='lobby'&&N.view.ready[1]&&!ready){ready=1;got=true}}   // sambung semula selepas sudah Sedia
+      N.status=st()||'wait';N.emit();
       if(N.view&&N.view.done){N.stop('done');return}
-      if(r.peerLeft||(r.peerAge!==null&&r.peerAge>N.T.lostMs)){N.stop('cancelled','peer');return}}
+      if(r.peerLeft||(r.peerAge!==null&&r.peerAge>N.T.lostMs)){const v=N.view;
+        N.stop('cancelled',v&&v.status==='lobby'&&!v.ready[0]&&!v.ready[1]&&Date.now()>=N.deadline-5000?'idle':'peer');return}}
     N.timer=setTimeout(tick,N.T.pollMs)};
   tick();return N}
 

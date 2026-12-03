@@ -64,7 +64,18 @@ export function cleanPack(k: any): any | null {
     if (Array.isArray(k.tac.rl)) tac.rl = k.tac.rl.slice(0, 11).map((r: unknown) => (typeof r === "string" && /^[a-z0-9]{2,4}$/.test(r) ? r : null))
   }
   const kit = Array.isArray(k.kit) ? k.kit : []
+  // data kad kelab (dilukis di peranti lawan)
+  const d = k.card && typeof k.card === "object" ? k.card : null
+  const hex = (x: unknown) => [colour(Array.isArray(x) ? x[0] : null, "#0f8fa8"), colour(Array.isArray(x) ? x[1] : null, "#ffffff")]
+  const rt = (x: unknown) => Math.round(num(x, 1, 99, 50))
+  const card = d && {
+    name: str(d.name, 40) || "Kelab", kit: hex(d.kit), mgr: str(d.mgr, 30), season: str(d.season, 12), tag: str(d.tag, 4), lg: str(d.lg, 30),
+    crest: { shape: ["bulat", "perisai", "segi"].includes(d.crest?.shape) ? d.crest.shape : "bulat", txt: str(d.crest?.txt, 3) },
+    ovr: rt(d.ovr), att: rt(d.att), def: rt(d.def), mid: rt(d.mid), gk: rt(d.gk), stars: num(d.stars, 0.5, 5, 3), form: FORMS.includes(d.form) ? d.form : form,
+    seasons: Math.round(num(d.seasons, 0, 99, 1)), tro: Math.round(num(d.tro, 0, 999, 0)), up: Math.round(num(d.up, 0, 99, 0)), val: num(d.val, 0, 1e12, 0),
+  }
   return {
+    card,
     name: str(k.name, 40) || "Kelab", mgr: str(k.mgr, 30), tier: num(k.tier, 0, 9, 3), stadium: str(k.stadium, 50), state: str(k.state, 30),
     kit: [colour(kit[0], "#0f8fa8"), colour(kit[1], "#ffffff")], form, lu, tac,
     sp: { pen: id(k.sp?.pen), fk: id(k.sp?.fk), crn: id(k.sp?.crn) }, cap: Array.isArray(k.cap) ? k.cap.slice(0, 3).map(id).filter(Boolean) : [], players,
@@ -142,18 +153,21 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
       state = b.state; seq = b.seq
     }
     await st.setJSON(mine, { at: now, seq, state, left: !!prev?.left })
+    // "final" = kawan sudah hantar susunan bersama Sedia; selagi belum, pek semasa dia masuk
     return ok({
-      guest: guest && b.needPack ? guest.pack : undefined, joined: !!guest, joinBy: room.at + CODE_MS,
+      guest: guest && b.needPack ? other?.pack ?? guest.pack : undefined, final: !!other?.pack, joined: !!guest, joinBy: room.at + CODE_MS,
       cmds: other?.cmds ?? [], ready: other?.ready ?? 0, peerAge, peerLeft: !!other?.left,
     })
   }
 
   if (b.action === "guest" && side === 1) {
     const ready = Number.isInteger(b.ready) && b.ready >= 0 ? b.ready : 0
-    await st.setJSON(mine, { at: now, cmds: cleanCmds(b.cmds), ready, left: false })
+    let pack = (await read(st, mine))?.pack
+    if (b.pack !== undefined) { pack = cleanPack(b.pack); if (!pack) return bad(400, "pack") }
+    await st.setJSON(mine, { at: now, cmds: cleanCmds(b.cmds), ready, left: false, pack })
     const since = Number.isInteger(b.since) ? b.since : -1
     return ok({
-      seq: other?.seq ?? 0, state: other && other.seq > since ? other.state : undefined,
+      got: !!pack, seq: other?.seq ?? 0, state: other && other.seq > since ? other.state : undefined,
       peerAge, peerLeft: !!other?.left,
     })
   }

@@ -100,3 +100,23 @@ test("bilik lama dibuang", async () => {
   assert.equal(await purgeRooms(st, T0 + 1000), 0)
   assert.equal(await purgeRooms(st, T0 + ROOM_MS + 1), 1); assert.equal(st.m.size, 0)
 })
+
+test("bilik: pek susunan akhir dihantar bersama Sedia, host ambil yang terkini; data kad dibersihkan", async () => {
+  const { auth, call } = await setup()
+  const c = (await call({ ...auth[0], action: "create" })).body
+  const j = (await call({ ...auth[1], action: "join", code: c.code })).body
+  const H = (o: any = {}) => call({ action: "host", code: c.code, rt: c.rt, needPack: true, ...o })
+  const G = (o: any = {}) => call({ action: "guest", code: c.code, rt: j.rt, ...o })
+  let h = (await H()).body
+  assert.equal(h.final, false); assert.equal(h.guest.form, "4-4-2")
+  assert.equal((await G({ ready: 0 })).body.got, false)
+  assert.equal((await G({ ready: 1, pack: { name: "x" } })).body.error, "pack")
+  const card = { name: "<b>K</b>", mgr: "A\u0000B", ovr: 500, stars: 9, crest: { shape: "<svg>", txt: "<img>" }, kit: ["red", "#000000"], val: -5, tag: "NEGERI-PANJANG", jahat: 1 }
+  assert.equal((await G({ ready: 1, pack: pack({ form: "4-3-3", card }) })).body.got, true)
+  assert.equal((await G({ ready: 1 })).body.got, true)               // pek kekal walau tak dihantar semula
+  h = (await H()).body
+  assert.equal(h.final, true); assert.equal(h.ready, 1); assert.equal(h.guest.form, "4-3-3")
+  const k = h.guest.card
+  assert.equal(k.name, "bK/b"); assert.equal(k.mgr, "AB"); assert.equal(k.ovr, 99); assert.equal(k.stars, 5); assert.equal(k.val, 0)
+  assert.equal(k.crest.shape, "bulat"); assert.equal(k.crest.txt, "img"); assert.equal(k.kit[0], "#0f8fa8"); assert.equal(k.tag.length, 4); assert.ok(!("jahat" in k))
+})
