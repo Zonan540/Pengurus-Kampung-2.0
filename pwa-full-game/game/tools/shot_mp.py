@@ -93,6 +93,17 @@ async def main():
             await tap(g, "mpmtab", "ulasan"); await g.evaluate("()=>document.getElementById('mpx').scrollTop=0"); await g.wait_for_timeout(900); await shot(g, "18-tamat")
             r = [await x.evaluate("()=>[MPU.N.view.sc,document.querySelector('.mpm-score').textContent,document.querySelector('#mpm-ban').textContent]") for x in (h, g)]
             ok(r[0][:2] == r[1][:2], f"keputusan sama di dua peranti {r[0][1]} | {r[0][2]} / {r[1][2]}")
+            # kad keputusan
+            for x in (h, g): await tap(x, "mpmtab", "kad"); await until(x, "!!(MPU.kad&&MPU.kad.url&&document.querySelector('.mpm-kad'))", 15)
+            ok(await g.evaluate("async()=>{const i=new Image();i.src=MPU.kad.url;await i.decode();return i.width===1080&&i.height===1350&&MPU.kad.file.type==='image/png'&&MP_TB.startsWith('data:image')}"), "kad PNG 1080x1350 dengan logo TBPM")
+            import base64
+            async def png(pg, n): (OUT / f"{n}.png").write_bytes(base64.b64decode((await pg.evaluate("()=>MPU.kad.url")).split(",")[1]))
+            await png(g, "kad-sebenar")
+            await g.locator(".mpm-kad").scroll_into_view_if_needed(); await shot(g, "18b-tab-kad")
+            async with g.expect_download() as dl: await tap(g, "mpkaddl")
+            ok((await dl.value).suggested_filename.startswith("kad-persahabatan-"), "muat turun kad")
+            await g.evaluate("()=>{window.SF=null;navigator.share=async d=>{window.SF=d.files[0].name};navigator.canShare=()=>true;MPU.html='';document.getElementById('mpm-body').mpHTML=null;mpUI()}"); await tap(g, "mpkadshare")
+            ok(await g.evaluate("()=>!!SF&&SF.endsWith('.png')"), "kongsi kad hantar fail PNG")
             await tap(h, "mpclose"); await tap(g, "mpclose")
             # keluar di tengah perlawanan
             await h.click('[data-act="mpopen"]'); await g.click('[data-act="mpopen"]'); await tap(h, "mpcreate"); await until(h, "MPU.N&&MPU.N.code")
@@ -116,6 +127,10 @@ async def main():
             await g.wait_for_timeout(400)
             ok(await g.evaluate("()=>{const x=document.querySelector('.mpm-gol').textContent;return x.includes(\"Ali Bakar 12'\")&&x.includes(\"Chong Wei 55' (pen)\")&&document.querySelectorAll('#mpm-body .smom circle').length===2}"), "penjaring di bawah skor dan pada momentum")
             await shot(g, "20-gol")
+            # kad paling penuh: nama panjang, ramai penjaring
+            await g.evaluate("""()=>{const on=[],mk=(n,kit,tier)=>({name:n,mgr:'Muhammad Faizal bin Abdullah',kit,tier,on,bench:[]});const ev=[];['Ahmad Syafiq Rahman','Ravi Kumar','Chong Wei Hong','Nik Hakimi','Daniel Lim','Faris Azman','Syazwan Idris','Amirul'].forEach((n,i)=>ev.push([(5+i*9)+"'",0,'goal',n,i==2?1:0,5+i*9]));ev.push(["45+2'",0,'goal','Ravi Kumar',0,47],["88'",1,'goal','Hafiz',1,88]);
+              mpMatchReset();MPU.mtab='kad';MPU.N={side:0,status:'done',T:MP_T,closed:true,deadline:0,view:{status:'done',done:true,phase:'FT',clock:"90'",mode:'seimbang',venue:'Stadium Nasional Bukit Jalil',sc:[9,1],sides:[mk('Persatuan Bola Sepak Kampung Sungai Buloh',['#c8102e','#ffffff'],1),mk('Seri Menanti United',['#c8102e','#101010'],4)],log:[],notes:[],mom:[],ev,st:{po:[61,39],sh:[24,5],ot:[15,2],xg:[5.43,.61]}}};MPU.html='';mpUI()}""")
+            await until(g, "!!(MPU.kad&&MPU.kad.url)", 15); await png(g, "kad-penuh")
             await h.evaluate("()=>{document.getElementById('modal').innerHTML='';const f=Object.values(S.fixtures).find(f=>(f.h===S.user||f.a===S.user)&&!f.played);startLive(f.id);LIVE.talk=null;LIVE.paused=false;LIVE.speed=80;tick()}")
             await h.wait_for_timeout(2500)
             ok(await h.evaluate("()=>LIVE.m.min>5&&Object.keys(VZ.pos).length===22&&document.getElementById('pitch2d').width>0"), "perlawanan kerjaya: padang 2D masih berfungsi")
