@@ -41,6 +41,7 @@ TESTI=[
 ('Fikri','Sebagai seorang yang tak pernah main football manager dekat mana-mana platform sebelum ni, saya enjoy main game ni, versi Malaysia pulak tu. Sesuai untuk orang lain main sama ada newbie macam saya atau orang yang dah berpengalaman dengan game macam ni.'),
 ('MRO','Saya enjoy gila main game ni. Jangan ingat mudah tau, tak pandai manage mahu kena pecat dalam 1st season'),
 ('Syazwan','Seronok main Pengurus Kampung—konsep dia fresh dan senang nak faham, tambah pula bila dapat bawa kelab naik sampai ke tahap liga tertinggi dan piala Asia. Moga ke depan boleh tambah lagi variasi event atau interaksi pemain/kelab supaya makin lama makin padu!'),
+('Amran','Best semua ada.. Terbaik.. Info tentang game terbaik. Setiap data game.. Pemain terbaik.'),
 ]
 testi=''.join(f'<figure class="tq frm"><blockquote><p>“{q}”</p></blockquote><figcaption>{n}</figcaption></figure>' for n,q in TESTI)
 

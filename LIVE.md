@@ -33,7 +33,7 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 - **Semakan 2 Dis (baca sahaja): `pwa-full-game/landing/` dalam repo LAPUK.** Ia ialah snapshot 26 Nov. Halaman `/privasi/` live ada seksyen Video (BM dan EN: video cara main dimainkan YouTube `youtube-nocookie.com`, tiada permintaan ke YouTube sebelum tekan main) yang tiada dalam repo. Repo juga tiada `youtube-nocookie` dalam `index.html` dan `home.js`, jadi bahagian video landing pun belum ada di sini.
 - `claude/landing-sumber/` dalam Project tiada fail privasi; halaman polisi dijana oleh `build.py` yang tak ada dalam Project. JANGAN deploy landing daripada repo atau `build_rd.py` sahaja: seksyen Video pada privasi akan hilang.
 - Sebelum deploy landing: Zonan muat turun zip source live (Netlify, Deploys, `6b0bffb7…`, Download files), Claude letak ke repo dan `claude/landing-sumber/`, baru bina dan deploy folder penuh.
-- Dalam sumber tetapi BELUM di-deploy (3 Dis): bahagian testimoni (tiga pembeli, semua "Setuju") dan pembaikan video "Cara main" yang tak boleh main di live. `landing/sumber/` kini lengkap; bina dengan `sh landing/sumber/bina.sh <folder>`.
+- Dalam sumber tetapi BELUM di-deploy (3 Dis): bahagian testimoni (empat testimoni; persetujuan Amran belum disahkan) dan pembaikan video "Cara main" yang tak boleh main di live. `landing/sumber/` kini lengkap; bina dengan `sh landing/sumber/bina.sh <folder>`.
 
 ## Admin (PK Admin)
 - Tapak Netlify: `pk-admin-zonan`, id `e760f8c9-07a8-47dc-8ec8-ff45d542c711`
