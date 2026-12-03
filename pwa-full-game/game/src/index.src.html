@@ -233,6 +233,10 @@ select.place.sub{border-color:var(--info);color:var(--info)}
 .mp-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mp-cards figure{margin:0;display:flex;flex-direction:column;gap:4px;text-align:center;min-width:0}
 .mpm-kad{width:100%;max-width:420px;height:auto;align-self:center;border-radius:8px;border:1px solid var(--line)}
+.tabs.seg.mpm-tb button{font-size:.8rem;padding-left:2px;padding-right:2px}
+.mpr-box{gap:0}.mpr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.mpr .n{overflow-wrap:anywhere;line-height:1.2}.mpr small{display:block;color:var(--mute);font-size:.72rem}.mpr b.hi{color:var(--win)}.mpr b.lo{color:var(--loss)}
+.mpr-s{color:var(--hot);font-style:normal}.mpr-best{margin:0;font-size:.88rem}
 .mp-cards canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
 .mp-day{border-radius:8px;padding:10px 12px;text-align:center;border:1px solid var(--line)}
 .mp-day.siang{background:linear-gradient(#2f6fc4,#1b4686)}.mp-day.malam{background:linear-gradient(#050a1c,#141f45)}
@@ -3753,12 +3757,18 @@ function mpCmd(M,s,c){if(s!==0&&s!==1)return{ok:false,why:'pihak'};if(M.m.done)r
 
 // ----- peringkat 2: sambungan (host kira, kawan terima). UI hanya baca N.view / N.status dan panggil N.ready(), N.cmd(), N.leave().
 // N.view datang daripada peranti lain di pihak kawan: UI WAJIB guna esc() untuk semua teks.
-const MP_T={stepMs:2000,pollMs:1500,readyMs:120000,lobbyMs:600000,setMs:180000,revealMs:15000,graceMs:10000,lostMs:60000,awayMs:600000,url:'/api/mp'};
+const MP_T={stepMs:2500,pollMs:1500,readyMs:120000,lobbyMs:600000,setMs:180000,revealMs:15000,graceMs:10000,lostMs:60000,awayMs:600000,url:'/api/mp'};
 const MP_STORE='pk3-mp';
 const mpVer=()=>VERSION+'|'+BUILD;
+// rating sama formula dengan finishMatch kerjaya, tanpa gauss() supaya stabil bila dipapar semasa main
+function mpRatings(m){return m.sides.map((sd,s)=>{const gf=m.sc[s],ga=m.sc[1-s],res=gf>ga?1:gf<ga?-1:0;
+  return sd.on.map(e=>{const p=S.players[e.id];let r=6.3+res*.35+e.g*1.0+e.as*.6;
+    if(e.pos==='GK')r+=e.sv*.28-e.ga*.35+(e.ga===0?.6:0);else if(DEFP.includes(e.pos))r+=-e.ga*.18+(e.ga===0?.4:0);else if(e.pos==='DM')r+=-e.ga*.08+(e.ga===0?.2:0);
+    r+=(roleRating(p,e.pos)-12)*.06;if(e.red)r-=1.5;const end=e.out!=null?e.out:90;if(end-e.in<20)r=6+(r-6.3)*.5;
+    return[p.no,p.name,e.pos,Math.round(clamp(r,3.5,10)*10)/10,e.g,e.as,e.in||0,e.out!=null?e.out:0,e.red?1:0]})})}
 function mpView(M,extra){return mpRun(M.W,()=>{const m=M.m;const pl=(id,e)=>{const p=S.players[id];return Object.assign({id,no:p.no,name:p.name,p:p.pos},e)};
   return Object.assign({phase:m.phase,clock:clockLabel(m),min:m.min,sc:m.sc.slice(),st:m.st,done:m.done,venue:m.venue,att:m.att,half:m.half||1,add:m.add,ti:m.ti?{pH:Math.round(m.ti.pH*100)/100,chs:m.ti.chs.slice(-1).map(c=>({s:c.s,k:c.k,p:c.p,pen:c.pen?1:0}))}:null,
-    mom:(m.mom||[]).map(x=>Math.round(x*100)/100),
+    mom:(m.mom||[]).map(x=>Math.round(x*100)/100),rt:mpRatings(m),
     ev:m.log.filter(l=>l.p&&(['goal','yc','rc','inj'].includes(l.k)||(l.pen&&(l.k==='save'||l.k==='miss')))).map(l=>[l.t,l.s,l.k,S.players[l.p]?S.players[l.p].name:'',l.pen?1:0,l.mi||0]),
     log:m.log.map(l=>[l.t,l.s,l.k,l.x,l.p||null]),notes:M.notes.slice(),
     sides:m.sides.map((sd,s)=>({name:cnm(m,s),mgr:M.info[s].mgr,tier:M.info[s].tier,kit:M.info[s].kit,form:sd.form,ment:sd.ment,tac:sd.tac,subs:sd.subs,
@@ -3893,7 +3903,7 @@ function mpBench(d,id){const lu=d.lu;if(lu.xi.includes(id))return;if(lu.bench.in
 function mpHasResume(){try{return !!localStorage.getItem(MP_STORE)}catch(e){return false}}
 function mpOpen(){if(!document.getElementById('mpx')){const el=document.createElement('div');el.id='mpx';el.className='mpx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Main dengan kawan');document.body.appendChild(el)}
   MPU.html='';MPU.ask=false;mpUI();clearInterval(MPU.timer);MPU.timer=setInterval(mpTick,250)}
-function mpClose(){if(MPU.N&&!MPU.N.closed)MPU.N.leave();MPU.N=null;clearInterval(MPU.timer);mpWake(false);const el=document.getElementById('mpx');if(el)el.remove();MPU.html='';MPU.code=''}
+function mpClose(){if(!LIVE)sndStop();if(MPU.N&&!MPU.N.closed)MPU.N.leave();MPU.N=null;clearInterval(MPU.timer);mpWake(false);const el=document.getElementById('mpx');if(el)el.remove();MPU.html='';MPU.code=''}
 function mpQuit(){const N=MPU.N;if(!N||N.closed){mpClose();return}if(!MPU.ask){MPU.ask=true;mpUI();setTimeout(()=>{MPU.ask=false;mpUI()},4000);return}mpClose()}
 async function mpWake(on){try{if(on&&!MPU.wake&&navigator.wakeLock&&document.visibilityState==='visible'){MPU.wake=await navigator.wakeLock.request('screen');MPU.wake.addEventListener('release',()=>{MPU.wake=null})}else if(!on&&MPU.wake){const w=MPU.wake;MPU.wake=null;await w.release()}}catch(e){}}
 function mpStarted(N){if(!document.getElementById('mpx')){N.leave();return}MPU.N=N;MPU.busy=false;mpMatchReset();if(N.draft)mpDraftPrep(N.draft);MPU.tab='xi';MPU.slot=null;N.on=()=>{if(MPU.N===N)mpUI()};mpUI()}
@@ -4027,9 +4037,33 @@ function mpKadDownload(){const K=MPU.kad;if(!K||!K.file)return;try{const url=URL
 async function mpKadShare(){const K=MPU.kad;if(!K||!K.file)return;
   try{if(navigator.canShare&&navigator.canShare({files:[K.file]}))await navigator.share({files:[K.file],title:'Keputusan Pengurus Kampung',text:'Perlawanan persahabatan dalam Pengurus Kampung. Dapatkan di https://pengurus-kampung.com/?utm_source=kad'});
     else{K.msg='Peranti ini tidak menyokong kongsi imej. Guna Muat turun PNG.';mpMatchUpdate()}}catch(e){}}
+// ---- rating pemain
+function mpRtList(v,s){return(Array.isArray(v.rt&&v.rt[s])?v.rt[s]:[]).slice(0,25).map(x=>({s,no:mpN(x[0]),name:String(x[1]).slice(0,30),pos:String(x[2]).slice(0,3),r:mpN(x[3]),g:mpN(x[4]),as:mpN(x[5]),in:mpN(x[6]),out:mpN(x[7]),red:!!x[8]}))}
+function mpMotm(v){return[...mpRtList(v,0),...mpRtList(v,1)].reduce((b,x)=>!b||x.r>b.r?x:b,null)}
+function mpTabRating(N,v){const best=mpMotm(v),me=N.side;
+  const star=x=>best&&x.s===best.s&&x.no===best.no&&x.name===best.name;
+  const row=x=>`<div class="mpr"><span class="mono mute">${x.no||''}</span><span class="n">${mpE(x.name)}${star(x)?' <i class="mpr-s">★</i>':''} <small>${mpE(x.pos)}${x.g?` · ${x.g} gol`:''}${x.as?` · ${x.as} bantuan`:''}${x.in?` · masuk ${x.in}'`:''}${x.red?' · kad merah':x.out?` · keluar ${x.out}'`:''}</small></span><b class="num ${x.r>=7.5?'hi':x.r<6?'lo':''}">${x.r.toFixed(1)}</b></div>`;
+  const panel=s=>`<section class="panel mpr-box"><h3>${mpE(mpSide(v,s).name)}${s===me?' (anda)':''}</h3>${mpRtList(v,s).sort((a,b)=>b.r-a.r).map(row).join('')}</section>`;
+  return(best?`<p class="mpr-best">★ ${v.done?'Pemain terbaik':'Terbaik setakat ini'}: <b>${mpE(best.name)}</b> (${best.r.toFixed(1)}), ${mpE(mpSide(v,best.s).name)}</p>`:'')+panel(me?1:0)+panel(me?0:1)}
+// ---- bunyi penonton: enjin kerjaya, dipacu oleh ulasan yang diterima. Math.random sahaja supaya RNG permainan tak terusik.
+function mpSndUnlock(){if(!sndOn())return;const c=sndCtx();if(c&&c.state==='suspended')try{c.resume()}catch(e){}}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mpx'))mpSndUnlock()},true);
+function mpSounds(N,v){const L=v.log||[];if(MPU.sndI==null)MPU.sndI=L.length>4?L.length:0;
+  if(!sndOn()){MPU.sndI=L.length;return}
+  if(!SND.amb){if(v.done){MPU.sndI=L.length;return}sndStart(.08);MPU.sndPh=null}
+  let i=MPU.sndI;if(L.length-i>6)i=L.length-2;MPU.sndI=L.length; // lepas putus talian, jangan bunyikan semua sekali
+  const ph=v.done?'end':v.phase==='HT'?'ht':'main';
+  if(sndOk()&&SND.ctx.state==='running'){
+    for(;i<L.length;i++){const s=L[i][1],k=L[i][2],x=String(L[i][3]||'');
+      if(k==='goal'){if(s===N.side){sndRoar(1);sndChant(.9)}else{sndGroan();sndRoar(.3)}}
+      else if(k==='pm')sndOoh();else if((k==='save'||k==='miss')&&/keemasan|tiang|penalti/i.test(x))sndOoh();
+      else if(k==='rc')sndBurst({f:300,f2:260,q:.7,peak:.12,att:.3,hold:.6,dec:1,type:'lowpass'});
+      else if(k==='info'){if(/^(Sepak mula|Separuh masa kedua bermula)/.test(x))sndWhistle(1,false);else if(/^Wisel separuh masa/.test(x))sndWhistle(2,false);else if(/^Wisel penamat/.test(x))sndWhistle(3,true)}}
+    const min=parseInt(v.clock,10)||0;if(ph==='main'){if(MPU.chantAt==null)MPU.chantAt=min+3+Math.floor(Math.random()*5);else if(min>=MPU.chantAt){MPU.chantAt=min+9+Math.floor(Math.random()*8);sndChant(.8)}}}
+  if(ph!==MPU.sndPh){MPU.sndPh=ph;if(ph==='end')sndEnd();else sndAmb(ph==='ht'?.45:.8)}}
 // ---- skrin perlawanan: rangka tetap, isi tiap bahagian dikemas kini bila berubah sahaja
 const MP_WHY={had:'Semua 5 pertukaran sudah digunakan.',keluar:'Pemain itu sudah tiada di padang.',masuk:'Pemain itu tidak boleh masuk.',formasi:'Formasi itu tidak boleh digunakan sekarang.',belum:'Belum boleh sekarang.',awal:'Tunggu sepak mula.',tamat:'Perlawanan sudah tamat.'};
-function mpMatchReset(){Object.assign(MPU,{mtab:'ulasan',out:null,inn:null,sent:[],seen:null,notice:null,htDone:false,vzSig:null,hold:0,kad:null});cancelAnimationFrame(MPU.raf||0);MPU.raf=0}
+function mpMatchReset(){Object.assign(MPU,{mtab:'ulasan',out:null,inn:null,sent:[],seen:null,notice:null,htDone:false,vzSig:null,hold:0,kad:null,sndI:null,sndPh:null,chantAt:null});cancelAnimationFrame(MPU.raf||0);MPU.raf=0}
 function mpSend(c){const N=MPU.N;if(!N)return;const r=N.cmd(c);if(!r.ok)showToast(MP_WHY[r.why]||'Tidak dapat dibuat.');else if(r.n)MPU.sent.push({n:r.n,c});mpUI()}
 function mpMatch(){return `<div class="mpm-sb" id="mpm-sb"></div><div id="mpm-ban"></div><canvas id="mpm-cv" role="img" aria-label="Kedudukan pemain dari pandangan atas"></canvas><div class="mpm-last" id="mpm-last" aria-live="polite"></div><div id="mpm-tabs"></div><div id="mpm-body"></div><div class="mpx-f" id="mpm-foot"></div>`}
 function mpSet(id,html){const el=document.getElementById(id);if(el&&el.mpHTML!==html){el.mpHTML=html;el.innerHTML=html}}
@@ -4074,7 +4108,7 @@ function mpTabTukar(N,v){const sd=mpSide(v,N.side);const wait=MPU.sent.some(x=>x
   return head+confirm+`<span class="lbl">Di padang (kondisi)</span><div class="splist">${on.map(e=>row(e,'mpout',e.id===MPU.out,`${e.yel?'<span style="color:var(--hot)">▮</span> ':''}${e.inj?'<span style="color:var(--loss)">✚</span> ':''}${mpN(e.cond)}%`)).join('')}</div>
    <span class="lbl">Simpanan (rating)</span><div class="splist">${bench.map(e=>row(e,'mpin',e.id===MPU.inn,mpN(e.ovr).toFixed(1))).join('')||'<p class="mute">Tiada.</p>'}</div>`}
 function mpMatchUpdate(){const N=MPU.N;if(!N||!N.view||!document.getElementById('mpm-sb'))return;const v=N.view,me=N.side,done=!!v.done;
-  if(N.status!=='ht')MPU.htDone=false;mpNotes(N,v);mpAcks(v);
+  if(N.status!=='ht')MPU.htDone=false;mpNotes(N,v);mpAcks(v);mpSounds(N,v);
   const nm=s=>`<div class="tm">${mpE(mpSide(v,s).name)}<small>${mpE(mpSide(v,s).mgr)}${s===me?' (anda)':''}</small></div>`;
   const gol=s=>(v.ev||[]).filter(e=>e[1]===s&&e[2]==='goal').map(e=>`${mpE(e[3])} ${mpE(e[0])}${e[4]?' (pen)':''}`).join('<br>');
   mpSet('mpm-sb',`<div class="mpm-line">${nm(0)}<div><div class="mpm-score">${mpN(v.sc&&v.sc[0])} – ${mpN(v.sc&&v.sc[1])}</div><div class="mono" style="font-size:.8rem;color:var(--hot)">${done?'Tamat':v.phase==='HT'?'Separuh masa':mpE(v.clock)}</div></div>${nm(1)}</div><div class="mpm-gol"><div>${gol(0)}</div><div>${gol(1)}</div></div>`);
@@ -4089,14 +4123,14 @@ function mpMatchUpdate(){const N=MPU.N;if(!N||!N.view||!document.getElementById(
   mpSet('mpm-last',last?`<b class="num">${mpE(last[0])}</b> ${mpE(last[3])}`:'');
   mpPitchSync(v);
   if(done&&!MPU.kad){MPU.mtab='kad';MPU.hold=0;mpKadMake(v)}
-  const tabs=done?[['kad','Kad'],['ulasan','Ulasan'],['stat','Statistik']]:[['ulasan','Ulasan'],['stat','Statistik'],['taktik','Taktik'],['tukar','Tukar']];
+  const tabs=done?[['kad','Kad'],['rating','Rating'],['ulasan','Ulasan'],['stat','Statistik']]:[['ulasan','Ulasan'],['stat','Statistik'],['rating','Rating'],['taktik','Taktik'],['tukar','Tukar']];
   if(!tabs.some(x=>x[0]===MPU.mtab))MPU.mtab='stat';
-  mpSet('mpm-tabs',`<div class="tabs seg">${tabs.map(([k,l])=>`<button class="${MPU.mtab===k?'on':''}" data-act="mpmtab" data-arg="${k}">${l}</button>`).join('')}</div>`);
+  mpSet('mpm-tabs',`<div class="tabs seg mpm-tb">${tabs.map(([k,l])=>`<button class="${MPU.mtab===k?'on':''}" data-act="mpmtab" data-arg="${k}">${l}</button>`).join('')}</div>`);
   // jangan ganti butang di bawah jari pemain
   const body=document.getElementById('mpm-body');const typing=body.contains(document.activeElement)&&document.activeElement.tagName==='SELECT';
-  if(!(MPU.hold>Date.now())&&!typing)mpSet('mpm-body',MPU.mtab==='stat'?mpTabStat(v):MPU.mtab==='taktik'?mpTabTaktik(N,v):MPU.mtab==='tukar'?mpTabTukar(N,v):MPU.mtab==='kad'?mpTabKad():mpTabUlasan(v));
+  if(!(MPU.hold>Date.now())&&!typing)mpSet('mpm-body',MPU.mtab==='stat'?mpTabStat(v):MPU.mtab==='taktik'?mpTabTaktik(N,v):MPU.mtab==='tukar'?mpTabTukar(N,v):MPU.mtab==='kad'?mpTabKad():MPU.mtab==='rating'?mpTabRating(N,v):mpTabUlasan(v));
   mpSet('mpm-foot',done?'<button class="btn primary" data-act="mpclose">Tutup</button>':
-    `<button class="btn sm bad" data-act="mpquit">${MPU.ask?'Sahkan keluar':'Keluar'}</button>`+(MPU.ask?`<span class="mute" style="font-size:.8rem">${me===0?'Perlawanan akan dibatalkan.':'Perlawanan diteruskan tanpa anda.'}</span>`:v.status==='ht'&&!MPU.htDone?'<button class="btn primary" data-act="mpready">Sedia babak kedua</button>':''));
+    `<button class="btn sm bad" data-act="mpquit">${MPU.ask?'Sahkan keluar':'Keluar'}</button>`+(MPU.ask?'':sndBtn())+(MPU.ask?`<span class="mute" style="font-size:.8rem">${me===0?'Perlawanan akan dibatalkan.':'Perlawanan diteruskan tanpa anda.'}</span>`:v.status==='ht'&&!MPU.htDone?'<button class="btn primary" data-act="mpready">Sedia babak kedua</button>':''));
   mpTick(true)}
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mpm-body'))MPU.hold=Date.now()+700},true);
 
@@ -4116,6 +4150,7 @@ function mpUI(){const el=document.getElementById('mpx');if(!el)return;const N=MP
   mpWake(!!N&&!N.closed);
   if(html!==MPU.html){MPU.html=html;const y=el.scrollTop;el.innerHTML=html;el.scrollTop=y;mpTick()}
   if(N&&N.view&&N.status==='reveal')mpDrawCards(N);
+  if(SND.amb&&!LIVE&&!document.getElementById('mpm-sb'))sndStop();
   mpMatchUpdate()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&MPU.N&&!MPU.N.closed)mpWake(true)});
 
@@ -5689,11 +5724,11 @@ function sndCtx(){if(SND.ctx)return SND.ctx;const AC=window.AudioContext||window
     SND.buf=b;return c}catch(e){SND.ctx=null;return null}}
 function sndNoise(){const s=SND.ctx.createBufferSource();s.buffer=SND.buf;s.loop=true;s.playbackRate.value=.9+Math.random()*.2;return s}
 function sndLevel(m){const hc=S.clubs[S.fixtures[m.fx].h];const fill=m.neutral?.7:clamp(m.att/Math.max(1,hc.cap||m.att),0,1);return(.035+.075*fill)*(m.derby?1.3:1)*(.85+(S.fans==null?60:S.fans)/400)}
-function sndStart(){if(!sndOn()||!LIVE)return;const c=sndCtx();if(!c)return;try{if(c.state==='suspended')c.resume()}catch(e){}
+function sndStart(lvl){if(!sndOn()||(!LIVE&&lvl==null))return;const c=sndCtx();if(!c)return;try{if(c.state==='suspended')c.resume()}catch(e){}
   try{sndStopAmb();const n=sndNoise();const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=600;bp.Q.value=.55;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
     const g=c.createGain();g.gain.value=0;n.connect(bp);bp.connect(lp);lp.connect(g);g.connect(SND.master);
     const lfo=c.createOscillator();lfo.frequency.value=.11;const lg2=c.createGain();lg2.gain.value=0;lfo.connect(lg2);lg2.connect(g.gain);
-    n.start();lfo.start();SND.amb={n,lfo,g,lg2};SND.lvl=sndLevel(LIVE.m);sndAmb(LIVE.paused?.55:.8)}catch(e){}}
+    n.start();lfo.start();SND.amb={n,lfo,g,lg2};SND.lvl=lvl!=null?lvl:sndLevel(LIVE.m);sndAmb(lvl==null&&LIVE.paused?.55:.8)}catch(e){}}
 function sndAmb(f){const a=SND.amb,c=SND.ctx;if(!a||!c)return;try{const t=c.currentTime;const v=SND.lvl*f;a.g.gain.cancelScheduledValues(t);a.g.gain.setTargetAtTime(v,t,.6);a.lg2.gain.setTargetAtTime(v*.35,t,.6)}catch(e){}}
 function sndStopAmb(){const a=SND.amb;if(!a)return;SND.amb=null;try{a.n.stop();a.lfo.stop()}catch(e){}try{a.g.disconnect()}catch(e){}}
 function sndEnd(){const a=SND.amb,c=SND.ctx;if(!a||!c)return;try{a.g.gain.setTargetAtTime(SND.lvl*.3,c.currentTime,1.5)}catch(e){}}
@@ -5928,7 +5963,7 @@ const ACT={
     const act=activeOn(m,s);const F=formsFor(act.length);const f=LIVE.pform&&F[LIVE.pform]?LIVE.pform:(act.length===10?'4-4-1':Object.keys(F)[0]);changeFormation(m,s,f);updateCaptain(m,s);
     LIVE.prompt=null;LIVE.pform=null;LIVE.paused=false;vzTargets();updateMatch(true);LIVE.timer=setTimeout(tick,LIVE.speed)},
   skip:()=>{if(!LIVE)return;clearTimeout(LIVE.timer);const m=LIVE.m;if(LIVE.prompt){aiAfterRed(m,m.userSide);LIVE.prompt=null}m.liveUser=false;let g=0;while(!m.done&&g++<400){stepMinute(m);m.pauseReq=false}vzTargets();matchDone()},
-  endlive:()=>{if(LIVE&&LIVE.talk)return;endLive()},talk:a=>{if(!LIVE||!LIVE.talk||LIVE.talk.res)return;talkRun(a);updateMatch(true)},talkgo:()=>talkGo(),snd:()=>{const on=!sndOn();try{localStorage.setItem('pk3-sound',on?'1':'0')}catch(e){}if(on){if(LIVE&&!LIVE.m.done)sndStart()}else sndStop();if(LIVE)updateMatch(true)},press:a=>{const[f,st]=a.split('|');pressOpen(f,st)},pans:a=>pressAnswer(+a),pressdone:()=>pressClose(),
+  endlive:()=>{if(LIVE&&LIVE.talk)return;endLive()},talk:a=>{if(!LIVE||!LIVE.talk||LIVE.talk.res)return;talkRun(a);updateMatch(true)},talkgo:()=>talkGo(),snd:()=>{const on=!sndOn();try{localStorage.setItem('pk3-sound',on?'1':'0')}catch(e){}if(on){if(LIVE&&!LIVE.m.done)sndStart()}else sndStop();if(LIVE)updateMatch(true);if(MPU.N)mpMatchUpdate()},press:a=>{const[f,st]=a.split('|');pressOpen(f,st)},pans:a=>pressAnswer(+a),pressdone:()=>pressClose(),
   
   tacuse:a=>{applyTactic(+a);save();render()},
   tacset:a=>{const[i,k,v]=a.split('|');const t=S.tac.list[+i];t[k]=v;if(k==='form')t.rl=[];if(+i===S.tac.act&&S.lu){if(k==='form')remapXI(v);if(k==='ment')S.lu.ment=v}save();render()},
