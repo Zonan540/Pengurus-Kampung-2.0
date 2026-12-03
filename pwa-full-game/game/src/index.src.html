@@ -3748,9 +3748,109 @@ function saveWarnClear(){SAVEWARN.mute=0;const el=document.getElementById('savew
 // saveFlush() menulis serta-merta; dipanggil sebelum membaca slot, ketika tab disembunyikan atau ditutup, dan oleh ujian.
 const SAVE_DELAY=400;const SV={timer:0,dirty:false};
 function saveFlush(){if(SV.timer){clearTimeout(SV.timer);SV.timer=0}if(!SV.dirty)return;SV.dirty=false;
-  const err=saveSlot('auto');if(!S||!S.user)return;if(err)saveWarn(err);else saveWarnClear()}
+  const err=saveSlot('auto');if(!S||!S.user)return;if(err)saveWarn(err);else{saveWarnClear();clSaved()}}
 function save(){if(!S||!S.user)return;SV.dirty=true;if(!SV.timer)SV.timer=setTimeout(saveFlush,SAVE_DELAY)}
 try{addEventListener('pagehide',saveFlush);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveFlush()})}catch(e){}
+// ===== Simpanan awan (3.0) =====
+// Hanya untuk PWA berkunci. Mati sehingga pemain tekan Aktifkan. Kegagalan automatik senyap dan tak pernah menyekat permainan.
+// Keadaan peranti (localStorage 'pk-cloud'): on, careerId + rev yang terakhir disamakan, dirty, tanda akhir musim.
+const CL={busy:false,msg:null,info:null,conflict:null,gone:false,ask:null,vers:false};
+const CL_MSG={net:'Tiada sambungan internet. Save game anda di peranti selamat.',server:'Server tidak dapat dihubungi. Save game anda di peranti selamat.',
+  key:'Key ini tidak boleh guna simpanan server.',version:'Save game di server tidak sepadan dengan versi game. Mulakan semula game ini.',
+  rate:'Tunggu seminit dan cuba lagi.',big:'Saiz save game terlalu besar untuk server. Guna eksport .pksave.',
+  empty:'Tiada save game di server.',store:'Storan pelayar penuh, jadi sandaran tidak dapat dibuat. Eksport .pksave dan padam satu slot dahulu.'};
+const CL_CONSENT='Simpanan awan menghantar kerjaya semasa anda ke server kami, termasuk nama pengurus. Ia diikat pada key anda dan tidak disulitkan hujung ke hujung. Anda boleh padam bila-bila masa. Jika key dibatalkan, data awan dipadam selepas 30 hari.';
+function clGet(){try{return JSON.parse(localStorage.getItem('pk-cloud'))||{}}catch(e){return{}}}
+function clSet(o){try{localStorage.setItem('pk-cloud',JSON.stringify(Object.assign(clGet(),o)))}catch(e){}}
+function clLic(){try{const l=JSON.parse(localStorage.getItem('pk-lic')),d=localStorage.getItem('pk-did');return l&&l.key&&l.token&&d?{key:l.key,token:l.token,deviceId:d}:null}catch(e){return null}}
+function clAvail(){return /^https?:$/.test(location.protocol)&&!!window.fflate&&!!clLic()&&!(typeof DEMO!=='undefined'&&DEMO)}
+function clOn(){return clAvail()&&!!clGet().on}
+function clId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'c-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}
+function clB64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+function clUnb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function clErr(status,error){if(status===401||status===403)return 'key';if(error==='schema_old')return 'version';if(status===429)return 'rate';if(status===413)return 'big';if(error==='empty'||error==='no_version')return 'empty';return 'server'}
+async function clCall(action,extra){
+  const L=clLic();if(!L)return{ok:false,code:'key'};
+  let r;try{r=await fetch('/api/cloud',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({action,schema:SCHEMA},L,extra||{}))})}catch(e){return{ok:false,code:'net'}}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.ok&&j)return{ok:true,body:j};
+  return{ok:false,code:clErr(r.status,j&&j.error),error:j&&j.error,body:j}}
+function clSay(code,okText){CL.msg=code?{ok:false,msg:CL_MSG[code]||CL_MSG.server}:okText?{ok:true,msg:okText}:null}
+function clRefresh(){if(UI.screen==='title')renderTitle();else if(S&&(!S.user&&!(S.job&&(S.job.jobless||S.ended))||S.user&&UI.view==='saves'))render()}
+// Muat naik. manual=pemain tekan butang. force=pemain sudah pilih untuk ganti isi awan.
+async function clUpload(manual,force){
+  if(!clOn()||CL.busy||!S||!S.user||LIVE)return;
+  if(!manual&&!force&&(CL.conflict||CL.gone||!clGet().dirty))return;
+  CL.busy=true;if(manual){CL.msg=null;clRefresh()}
+  try{
+    if(!S.cloudId){S.cloudId=clId();save();saveFlush()}
+    const st=clGet(),careerId=S.cloudId,c=S.clubs[S.user],mark=careerId+':'+S.seasonNo+':'+(S.over?1:0);
+    S.sv=SCHEMA;S.bld=VERSION+' '+BUILD;
+    const gz=fflate.gzipSync(fflate.strToU8(JSON.stringify(S)),{level:6});
+    if(gz.length>2*1024*1024){if(manual)clSay('big');return}
+    clSet({dirty:false});
+    const r=await clCall('put',{careerId,baseRev:st.rev||0,data:clB64(gz),club:c.name,season:S.seasonNo,force:!!force});
+    if(r.ok){clSet({careerId,rev:r.body.rev,at:Date.now(),mark,club:c.name,season:S.seasonNo});CL.info=r.body;CL.conflict=null;CL.gone=false;if(manual||force)clSay(null,'Berjaya disimpan ke awan.');return}
+    clSet({dirty:true});
+    if(r.error==='conflict'){CL.conflict=r.body.cloud;CL.msg=null;if(!manual)showToast('Simpanan awan tak sepadan. Buka Save / Load untuk pilih.')}
+    else if(r.error==='cloud_deleted'){CL.gone=true;CL.msg=null;if(!manual)showToast('Simpanan awan sudah dipadam. Buka Save / Load.')}
+    else if(manual||force)clSay(r.code)
+  }catch(e){logErr((e&&e.message)||e,'cloudup');if(manual)clSay('server')}
+  finally{CL.busy=false;if(manual||force||CL.conflict||CL.gone)clRefresh()}}
+async function clCheck(){
+  if(!clOn()||CL.busy)return;CL.busy=true;CL.msg=null;clRefresh();
+  const r=await clCall('meta');CL.busy=false;
+  if(r.ok){CL.info=r.body;if(!r.body.exists)clSay('empty')}else clSay(r.code);
+  clRefresh()}
+// Ambil dari awan. Simpanan peranti disandarkan dahulu; kalau sandaran gagal, tiada apa ditimpa.
+async function clDownload(rev){
+  if(!clOn()||CL.busy||LIVE)return;CL.busy=true;CL.msg=null;clRefresh();
+  try{
+    const r=await clCall('get',rev?{rev}:{});
+    if(!r.ok){clSay(r.code);return}
+    let s=null,err=null;
+    try{const p=parseSave(new TextDecoder().decode(fflate.gunzipSync(clUnb64(r.body.data))));s=p.s;err=p.err}catch(e){err='Simpanan awan tidak dapat dibaca.'}
+    if(!s){CL.msg={ok:false,msg:err||'Simpanan awan tidak dapat dibaca.'};return}
+    saveFlush();
+    try{const a=localStorage.getItem(skey('auto'));if(a)localStorage.setItem('pk3-backup-precloud',a)}catch(e){clSay('store');return}
+    const m=await clCall('meta');if(m.ok)CL.info=m.body;
+    CL.busy=false;CL.conflict=null;CL.gone=false;
+    try{loadState(s)}catch(e){logErr((e&&e.message)||e,'cloudload');CL.msg={ok:false,msg:'Simpanan awan gagal dimuatkan. Permainan semasa tidak diubah.'};return}
+    save();saveFlush();
+    // Rev semasa di awan (bukan rev versi lama yang diambil), supaya muat naik seterusnya tak jadi konflik palsu.
+    const cur=m.ok&&m.body.exists?m.body.rev:r.body.rev;
+    clSet({careerId:r.body.careerId,rev:cur,at:Date.now(),dirty:!!(rev&&rev!==cur),mark:S.cloudId+':'+S.seasonNo+':'+(S.over?1:0),club:S.clubs[S.user].name,season:S.seasonNo});
+    UI.view='saves';clSay(null,'Save game dari awan dimuatkan.');render()
+  }finally{CL.busy=false;clRefresh()}}
+function clRestoreLocal(){let s=null;try{s=unpack(localStorage.getItem('pk3-backup-precloud'))}catch(e){}
+  if(!s){alertMsg('Sandaran tidak dapat dibaca.');return}
+  try{loadState(s)}catch(e){logErr((e&&e.message)||e,'cloudrestore');alertMsg('Sandaran gagal dimuatkan.');return}
+  save();UI.view='saves';clSay(null,'Simpanan peranti sebelum ambil dari awan dipulihkan.');render()}
+async function clDelete(){
+  if(!clOn()||CL.busy)return;CL.busy=true;CL.ask=null;clRefresh();
+  const r=await clCall('delete');CL.busy=false;
+  if(r.ok){clSet({on:false,rev:0,careerId:null,at:0,dirty:false,mark:null});CL.info=null;CL.conflict=null;CL.gone=false;clSay(null,'Data awan dipadam. Simpanan awan dimatikan pada peranti ini.')}else clSay(r.code);
+  clRefresh()}
+// Dipanggil selepas autosave berjaya: tanda ada perubahan, dan muat naik sekali pada penghujung musim.
+function clSaved(){if(!clOn()||!S||!S.user)return;clSet({dirty:true});
+  if(S.over&&clGet().mark!==S.cloudId+':'+S.seasonNo+':1')setTimeout(()=>clUpload(false),0)}
+try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveFlush();clUpload(false)}})}catch(e){}
+function clLine(v){return `<b>${esc(v.club)}</b> · Musim ${v.season} · <span class="mute">${new Date(v.at).toLocaleString('ms-MY')}</span>`}
+function cloudPanel(inGame){
+  if(!clAvail())return '';
+  const st=clGet(),dis=CL.busy?' disabled':'';
+  const msg=CL.msg?`<div class="msg ${CL.msg.ok?'ok':'no'}">${esc(CL.msg.msg)}</div>`:'';
+  const head=`<section class="panel" id="cloudpanel"><h3>Simpanan Awan</h3>${msg}`;
+  if(!st.on)return head+`<p class="mute" style="font-size:.88rem;max-width:72ch">${CL_CONSENT}</p>${CL.ask==='no'?'':`<div class="row"><button class="btn sm primary" data-act="clon">Aktifkan</button><button class="btn sm" data-act="clno">Tak nak</button></div>`}${CL.ask==='no'?'<p class="mute" style="font-size:.84rem">Simpanan awan kekal mati. <button class="btn sm" data-act="claskreset">Tunjuk pilihan semula</button></p>':''}</section>`;
+  let body=`<p class="mute" style="font-size:.86rem;max-width:72ch">Satu slot untuk key anda, dikongsi antara peranti. Muat naik pada penghujung musim, bila game disembunyikan, atau bila anda tekan butang.${st.at?' Kali terakhir disamakan: '+new Date(st.at).toLocaleString('ms-MY')+'.':''}</p>`;
+  if(CL.conflict&&inGame&&S&&S.user){const v=CL.conflict.current;
+    body+=`<div class="box"><span class="lbl">Dua save game tak sama</span><div>Di server: ${clLine(v)}</div><div>Di peranti ini: <b>${esc(S.clubs[S.user].name)}</b> · Musim ${S.seasonNo}</div><p class="mute" style="font-size:.84rem">Yang tak dipilih disimpan sebagai sandaran.</p><div class="row"><button class="btn sm primary" data-act="clget"${dis}>Guna yang di server</button><button class="btn sm bad" data-act="clforce"${dis}>Guna yang di peranti ini</button></div></div>`}
+  else if(CL.gone&&inGame){body+=`<div class="box"><span class="lbl">Data awan sudah dipadam</span><p class="mute" style="font-size:.86rem">Ia dipadam dari peranti lain. Muat naik semula save game di peranti ini?</p><div class="row"><button class="btn sm primary" data-act="clforce"${dis}>Muat naik semula</button><button class="btn sm" data-act="cloff">Matikan di peranti ini</button></div></div>`}
+  if(CL.info&&CL.info.exists){const v=CL.info.current;
+    body+=`<div class="box"><span class="lbl">Di server sekarang</span><div>${clLine(v)}</div><div class="row">${CL.ask==='get'?`<button class="btn sm bad" data-act="clget"${dis}>Sahkan ambil</button><button class="btn sm" data-act="claskreset">Batal</button>`:`<button class="btn sm primary" data-act="clask" data-arg="get"${dis}>Ambil dari awan</button>`}${CL.info.versions.length?`<button class="btn sm" data-act="clvers">${CL.vers?'Tutup versi lama':'Versi lama'}</button>`:''}</div>${CL.ask==='get'&&inGame?'<p class="mute" style="font-size:.84rem">Permainan semasa diganti. Salinannya disimpan sebagai sandaran.</p>':''}${CL.vers?CL.info.versions.map(o=>`<div class="row sp"><span>${clLine(o)}</span><button class="btn sm" data-act="clgetold" data-arg="${o.rev}"${dis}>Ambil</button></div>`).join(''):''}</div>`}
+  let bk=false;try{bk=!!localStorage.getItem('pk3-backup-precloud')}catch(e){}
+  body+=`<div class="row">${inGame?`<button class="btn sm good" data-act="clup"${dis}>Simpan ke awan sekarang</button>`:''}<button class="btn sm" data-act="clcheck"${dis}>Semak awan</button>${bk?'<button class="btn sm" data-act="clrestore">Pulihkan simpanan sebelum ambil dari awan</button>':''}<button class="btn sm" data-act="cloff">Matikan</button>${CL.ask==='del'?`<button class="btn sm bad" data-act="cldel"${dis}>Sahkan padam data awan</button><button class="btn sm" data-act="claskreset">Batal</button>`:`<button class="btn sm" data-act="clask" data-arg="del"${dis}>Padam data awan</button>`}${CL.busy?'<span class="mute" style="font-size:.84rem">Sekejap…</span>':''}</div>`;
+  return head+body+'</section>'}
 function loadSlot(slot){saveFlush();try{return unpack(backupPre2(slot,localStorage.getItem(skey(slot))))}catch(e){return null}}
 function loadSlotR(slot){saveFlush();try{return parseSave(backupPre2(slot,localStorage.getItem(skey(slot))))}catch(e){return{err:'Simpanan tidak dapat dibaca.'}}}
 // Sandaran sekali sahaja sebelum simpanan format lama (sv<2) dibuka dan dinaikkan oleh 2.0.
@@ -4045,6 +4145,7 @@ function renderStart(){const sel=UI.selClub;
     <p class="mute" style="font-size:.88rem">${UI.chal==='escape'?'Kau tak pilih kelab. Game jalankan 20 pusingan '+LG_NAME[1]+', kemudian kau ambil alih kelab di tangga terbawah dengan 18 perlawanan berbaki. Tamat musim di kedudukan '+escSafe()+' ke atas untuk berjaya. '+escDown()+' terbawah turun. Lembaga Pengarah beri bajet kecemasan sekali sahaja. Kerjaya sambung biasa selepas cabaran tamat.':UI.chal==='local'?(WORLD===6?'Naik ke '+LG_NAME[1]+' dan bertahan '+LOC_SUP+' musim berturut-turut dengan skuad 100% pemain kelahiran negeri kelab kau. Kalau turun taraf, kiraan bermula semula. ':'Menangi Liga Kebangsaan dengan skuad 100% pemain kelahiran negeri kelab kau. ')+'Pada hari pertama, semua pemain yang bukan warganegara Malaysia kelahiran negeri itu diganti dengan pemain tempatan baharu yang setara. Selepas itu kau hanya boleh beli, pinjam atau tandatangan anak tempatan, dan pelapis akademi pun tempatan. Hanya negeri yang ada sekurang-kurangnya 3 kelab liga dalam dunia ini boleh dipilih. Kelab negeri lain dikunci. Tiada had masa. Kau boleh lepaskan sekatan bila-bila masa, tetapi keputusan itu tidak boleh diundur dan tiada lencana.':UI.chal==='asia'?'Layakkan kelab pilihan kau ke Liga Juara Asia dalam 7 musim, bermula dari '+LG_NAME[3]+'. Empat teratas '+LG_NAME[1]+' atau juara Piala FA dapat tempat itu. Kerjaya sambung biasa selepas cabaran tamat.':'Kerjaya biasa, tanpa sasaran khas. Atau pilih satu cabaran.'}</p></section>
    ${UI.chal==='escape'?'':ownClubBox()}
    ${csPicker()}
+   ${cloudPanel(false)}
    <p class="mute" style="font-size:.85rem">Semua pemain, pengurus dan kelab adalah rekaan. ${WORLD===6?'Kelab '+LG_NAME[1]+' boleh daftar maksimum 6 import: 3 dari Asia dan 3 dari benua lain. Kelab lain maksimum 5: 3 dari Asia dan 2 dari benua lain.':'Setiap kelab boleh daftar maksimum 5 import: 3 dari Asia dan 2 dari benua lain.'}</p></div>`}
 
 function slotRow(slot,inGame){const m=getMeta()[slot];const ask=UI.delAsk===slot;
@@ -4059,12 +4160,12 @@ function renderTitle(){const meta=getMeta();
   document.getElementById('app').innerHTML=`<div class="start"><div class="masthead"><div class="lbl">The Blue Podcast Malaysia · ${VERSION}</div><h1>Pengurus <span>Kampung</span></h1><p>Dari padang kampung ke Liga Super. Sambung kerjaya kau atau mulakan yang baharu.</p></div>
    ${UI.saveMsg?`<div class="msg ${UI.saveMsg.ok?'ok':'no'}">${esc(UI.saveMsg.msg)}</div>`:''}
    <div class="row">${meta.auto?'<button class="btn primary" data-act="loadslot" data-arg="auto">Sambung permainan terakhir</button>':''}<button class="btn ${meta.auto?'':'primary'}" data-act="newfromtitle">Permainan baharu</button></div>
-   <section class="panel"><h3>Load permainan</h3>${SLOTS.map(s=>slotRow(s,false)).join('')}</section>${importBox()}</div>`}
+   <section class="panel"><h3>Load permainan</h3>${SLOTS.map(s=>slotRow(s,false)).join('')}</section>${cloudPanel(false)}${importBox()}</div>`}
 function vSaves(){return `<div class="view"><div class="row sp"><h2>Save & Load</h2><span class="mono mute" style="font-size:.8rem">${VERSION} · storan digunakan ${storageKB()} KB</span></div>
    ${UI.saveMsg?`<div class="msg ${UI.saveMsg.ok?'ok':'no'}">${esc(UI.saveMsg.msg)}</div>`:''}
-   <p class="mute" style="max-width:70ch">Game di-save secara automatik selepas setiap langkah (Auto-save). Guna Slot 1 hingga 3 untuk save titik tertentu, contohnya sebelum final atau sebelum jendela pindahan ditutup. Simpanan disimpan dalam pelayar peranti ini sahaja. Buka game dari tempat yang sama setiap kali (jangan dari dalam zip), dan eksport simpanan selalu.</p>
+   <p class="mute" style="max-width:70ch">Game di-save secara automatik selepas setiap langkah (Auto-save). Guna Slot 1 hingga 3 untuk save titik tertentu, contohnya sebelum final atau sebelum jendela pindahan ditutup. Simpanan disimpan dalam pelayar peranti ini${clAvail()?', dan di server hanya jika Simpanan Awan diaktifkan':' sahaja'}. Buka game dari tempat yang sama setiap kali (jangan dari dalam zip), dan eksport simpanan selalu.</p>
    <section class="panel"><h3>Skrin loading</h3><div class="row"><button class="btn sm" data-act="loadfast">Loading pantas: ${speedFast()?'HIDUP':'MATI'}</button><span class="mute" style="font-size:.85rem">Hidup melangkau skrin loading 1.5 saat selepas laporan perlawanan dan musim baharu. Untuk kerjaya panjang.</span></div></section>
-   ${modSwitch()}<section class="panel"><h3>Slot save</h3><p class="mute" style="font-size:.86rem;margin:0 0 8px">Auto-save sentiasa menyimpan permainan semasa kau, dan hanya ke slot Auto-save. Slot 1 hingga 3 tidak berubah melainkan kau tekan Save. Kalau slot sudah ada kelab lain, game minta kau sahkan dahulu.</p>${SLOTS.map(s=>slotRow(s,true)).join('')}</section>
+   ${modSwitch()}${cloudPanel(true)}<section class="panel"><h3>Slot save</h3><p class="mute" style="font-size:.86rem;margin:0 0 8px">Auto-save sentiasa menyimpan permainan semasa kau, dan hanya ke slot Auto-save. Slot 1 hingga 3 tidak berubah melainkan kau tekan Save. Kalau slot sudah ada kelab lain, game minta kau sahkan dahulu.</p>${SLOTS.map(s=>slotRow(s,true)).join('')}</section>
    <div class="grid2"><div class="box"><span class="lbl">Eksport simpanan</span><p class="mute" style="font-size:.86rem">Simpan ke fail untuk sandaran, pindah ke peranti lain, atau lampirkan dalam laporan bug.</p>
      <div class="row"><button class="btn sm" data-act="exportfile">Muat turun fail .pksave</button><button class="btn sm" data-act="copycode">Salin kod simpanan</button><button class="btn sm" data-act="copyreport">Salin laporan masalah</button></div><span id="expmsg" class="mute" style="font-size:.82rem"></span></div>${importBox()}</div>
    <section class="panel"><h3>Permainan baharu</h3><p class="mute" style="font-size:.88rem">Dunia baharu akan dijana. Auto-save akan ditulis ganti sebaik kau memilih kelab, jadi save permainan semasa ke slot dahulu jika mahu kembali kepadanya.</p><div class="row"><button class="btn bad" data-act="newgame">Mulakan permainan baharu</button></div></section></div>`}
@@ -5284,6 +5385,12 @@ const ACT={
   loadslot:a=>{const r=loadSlotR(a);if(!r.s){UI.saveMsg={ok:false,msg:r.err||'Simpanan tidak dapat dibaca. Fail mungkin rosak atau dari versi lama.'};render();return}UI.saveMsg=null;
     try{loadState(r.s)}catch(e){logErr((e&&e.message)||e,'loadslot');UI.saveMsg={ok:false,msg:'Simpanan gagal dimuatkan kerana data tidak serasi. Permainan semasa tidak diubah.'};render();return}if(a!=='auto')save()},
   savewarnopen:()=>{saveWarnClear();try{if(S&&S.user){UI.screen='game';ACT.nav('saves')}else ACT.totitle()}catch(e){}},
+  clon:()=>{CL.ask=null;CL.msg=null;clSet({on:true,dirty:true});clRefresh();clCheck()},
+  clno:()=>{CL.ask='no';clRefresh()},
+  cloff:()=>{clSet({on:false});CL.info=null;CL.conflict=null;CL.gone=false;CL.ask=null;CL.msg={ok:true,msg:'Simpanan awan dimatikan pada peranti ini. Data di server kekal sehingga anda padam.'};clRefresh()},
+  clup:()=>{saveFlush();clUpload(true)},clforce:()=>{saveFlush();clUpload(true,true)},clcheck:()=>{CL.ask=null;clCheck()},
+  clget:()=>{CL.ask=null;clDownload()},clgetold:a=>{CL.ask=null;CL.vers=false;clDownload(+a)},clrestore:()=>clRestoreLocal(),cldel:()=>clDelete(),
+  clask:a=>{CL.ask=a;CL.msg=null;clRefresh()},claskreset:()=>{CL.ask=null;clRefresh()},clvers:()=>{CL.vers=!CL.vers;clRefresh()},
   savewarnx:()=>{const el=document.getElementById('savewarn');if(el)el.className='';SAVEWARN.mute=Date.now()+120000},
   delask:a=>{UI.delAsk=a;render()},delno:()=>{UI.delAsk=null;render()},delok:a=>{delSlot(a);UI.delAsk=null;UI.saveMsg={ok:true,msg:`${SLOT_NAME[a]} dipadam.`};render()},
   exportfile:()=>{try{const txt=packS(true);const c=S.clubs[S.user];const blob=new Blob([txt],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
