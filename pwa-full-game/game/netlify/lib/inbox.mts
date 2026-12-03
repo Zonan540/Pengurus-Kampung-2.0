@@ -11,6 +11,9 @@ export type Kind = "pay" | "refund" | "fail" | "itch"
 export interface Entry { id: string; t: Kind; at: number; read: boolean; amt?: number | null; cur?: string; label?: string; test?: boolean; why?: string; st?: "open" | "done" | "auto"; old?: boolean; item?: string }
 export const KEEP_MS = 90 * 864e5, SHOW = 100
 const IMPORT_MARK = "x/inbox-import"
+// 2 Dis 2026: deploy README menimpa kod Inbox, jadi peristiwa selepas masa ini tak direkod. Diisi semula sekali sahaja.
+export const GAP_FROM = Date.UTC(2026, 11, 2, 4, 55, 0)
+const GAP_MARK = "x/inbox-isi-semula-2dis"
 const safeWhy = (e: unknown) => String((e as Error)?.message ?? e ?? "ralat").replace(/\S+@\S+/g, "…").slice(0, 80)
 
 async function put(st: Pick<InboxStore, "setJSON">, key: string, e: Omit<Entry, "id">) {
@@ -38,22 +41,32 @@ export async function inboxResolve(st: InboxStore, ref: string) {
 }
 
 // Import sekali sahaja: jualan Stripe sedia ada (rekod o/) dan aktivasi itch sejak `since`, ditanda sudah dibaca.
-export async function inboxImport(st: InboxStore, since: number, force = false): Promise<{ imported: number; already?: boolean }> {
+export async function inboxImport(st: InboxStore, since: number, force = false, unreadFrom = Infinity): Promise<{ imported: number; already?: boolean }> {
   if (!(await st.setJSON(IMPORT_MARK, { at: Date.now() }, { onlyIfNew: true })).modified && !force) return { imported: 0, already: true }
   let n = 0
   for (const b of (await st.list({ prefix: "o/" })).blobs) {
     const c = await st.getWithMetadata(b.key, { type: "json" }); if (!c || !c.data.key) continue
     const sid = b.key.slice(2), at = Number(c.data.at) || Date.now()
-    if ((await st.setJSON("n/pay:" + sid, { t: "pay", at, read: true, amt: null, cur: "myr", label: "stripe " + sid.slice(-8), test: false, old: true }, { onlyIfNew: true })).modified) n++
-    if (c.data.refunded && (await st.setJSON("n/ref:" + sid, { t: "refund", at: Number(c.data.refundedAt) || at, read: true, amt: null, cur: "myr", label: "stripe " + sid.slice(-8), test: false, old: true }, { onlyIfNew: true })).modified) n++
+    if ((await st.setJSON("n/pay:" + sid, { t: "pay", at, read: at < unreadFrom, amt: null, cur: "myr", label: "stripe " + sid.slice(-8), test: false, old: at < unreadFrom }, { onlyIfNew: true })).modified) n++
+    const rat = Number(c.data.refundedAt) || at
+    if (c.data.refunded && (await st.setJSON("n/ref:" + sid, { t: "refund", at: rat, read: rat < unreadFrom, amt: null, cur: "myr", label: "stripe " + sid.slice(-8), test: false, old: rat < unreadFrom }, { onlyIfNew: true })).modified) n++
   }
   for (const b of (await st.list({ prefix: "r/" })).blobs) {
     const c = await st.getWithMetadata(b.key, { type: "json" }); if (!c || c.data.src !== "itch" || !(c.data.devices ?? []).length) continue
     const first = Math.min(...c.data.devices.map((d: any) => Number(d.at))); if (first < since) continue
     const id = b.key.slice(2, 14)
-    if ((await st.setJSON("n/itch:" + id, { t: "itch", at: first, read: true, item: id, old: true }, { onlyIfNew: true })).modified) n++
+    if ((await st.setJSON("n/itch:" + id, { t: "itch", at: first, read: first < unreadFrom, item: id, old: first < unreadFrom }, { onlyIfNew: true })).modified) n++
   }
   return { imported: n }
+}
+
+// Isi semula tempoh tertimpa: yang berlaku sejak GAP_FROM ditanda belum dibaca. Penanda ditulis selepas siap
+// (kalau gagal separuh jalan, cuba lagi; onlyIfNew elak pendua).
+export async function inboxBackfill(st: InboxStore, since: number): Promise<number> {
+  if (await st.getWithMetadata(GAP_MARK, { type: "json" })) return 0
+  const r = await inboxImport(st, since, true, GAP_FROM)
+  await st.setJSON(GAP_MARK, { at: Date.now(), n: r.imported }, { onlyIfNew: true })
+  return r.imported
 }
 
 // Senarai (terkini dahulu, 90 hari, 100 paparan). testIds = kunci itch yang Zonan tanda Ujian: tak dipapar.

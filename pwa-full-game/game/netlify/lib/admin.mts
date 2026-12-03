@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto"
 import { newLicenseKey, parseKey, type Store } from "./lic.mts"
 import { readStats, readVisits, dayOf } from "./stats.mts"
-import { inboxList, inboxMark, inboxImport } from "./inbox.mts"
+import { inboxList, inboxMark, inboxImport, inboxBackfill } from "./inbox.mts"
 
 export interface AdminStore extends Store { list(o: { prefix: string }): Promise<{ blobs: { key: string }[] }> }
 const sha = (s: string) => createHash("sha256").update(s).digest("hex")
@@ -196,6 +196,7 @@ export async function adminAction(st: AdminStore, b: any): Promise<{ status: num
       return bad("cuba lagi", 409)
     }
     case "inbox": {
+      await inboxBackfill(st as any, ACTIVE_SINCE).catch(() => null)   // tempoh tertimpa 2-3 Dis, mesti sebelum import biasa
       await inboxImport(st as any, ACTIVE_SINCE).catch(() => null)   // sekali sahaja (penanda x/inbox-import)
       return { status: 200, body: await inboxList(st as any, await testIds(st)) }
     }

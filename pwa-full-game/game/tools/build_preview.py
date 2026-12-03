@@ -10,7 +10,7 @@ def sub1(s, old, new):
     assert s.count(old) == 1, f"mesti 1 padanan: {old[:70]!r} ({s.count(old)})"
     return s.replace(old, new)
 
-html = sub1(html, "const VERSION='Versi 2.13.1';const BUILD='b2B05';", "const VERSION='Versi 3.0 Pratonton (dalaman)';const BUILD='pv1';")
+html = sub1(html, "const VERSION='Versi 2.13.2';const BUILD='b2B06';", "const VERSION='Versi 3.0 Pratonton (dalaman)';const BUILD='pv1';")
 
 # kad 'dalam pembangunan' di skrin mula dan skrin kerjaya baharu
 html = sub1(html, "function renderTitle(){",

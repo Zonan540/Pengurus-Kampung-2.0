@@ -1,15 +1,18 @@
 # LIVE.md: apa yang sedang live (kemas kini setiap kali deploy)
 
-Kemas kini terakhir: 2 Dis 2026, 20:05 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
+Kemas kini terakhir: 3 Dis 2026, 10:20 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
 Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di bawah dalam komit yang sama atau sebaik selepasnya.
 
 ## Game (PWA + fungsi lesen, bayaran, admin API)
 - Tapak Netlify: `pengurus-kampung-full-game`, id `55686e93-4cdc-449c-962e-c200abf1c4aa`
-- Deploy semasa: `6b0fa51f292eb864c791dac8` (2 Dis 2026, ~12:58 MYT)
-- Versi: Versi 2.13.1, build b2B05, cap PWA `6b4c34b16b36` (semak `/version.json`)
-- Sumber: cawangan `main` repo ini (diimport dari `hotfix-2.13.1` lama, komit `d14d6a1`, kemudian disusun; bina semula memberi cap PWA sama, disahkan 2 Dis).
-- Yang berubah pada 2 Dis: `/readme/` sahaja (README mesra pemula, tiada itch.io). Cap PWA kekal sama dengan sebelum itu.
-- Rollback sebelum README baharu: deploy sebelumnya ada cap PWA sama; ambil dari Netlify, Deploys.
+- Deploy semasa: `6b10d16a96fdf9619ccfc0e4` (3 Dis 2026, 10:18 MYT)
+- Versi: Versi 2.13.2, build b2B06, cap PWA `18acddca7498` (semak `/version.json`)
+- Sumber: cawangan `main` repo ini, komit `46c455c`.
+- Yang berubah: kad ulasan selepas satu musim dan butang Tulis ulasan (`tools/patch_2132.py`). Fungsi server tidak diubah. Rollback: `6b10babd311682093f315441` (2.13.1).
+- **Sebelum deploy game, pastikan sumber masih ada `netlify/lib/inbox.mts`.** Cap PWA tak mengesan perubahan fungsi server, jadi bandingkan juga `netlify/` dengan `main`.
+
+## Dalam `main` tetapi BELUM di-deploy
+- 3 Dis: tukar harga automatik RM15 (00:00 MYT, 1 Jan 2027) dan semakan jumlah bayaran dalam `netlify/lib/pay.mts`, dipindah dari `work-3.0`. Yang live sekarang masih caj RM9 tetap. Mesti di-deploy sebelum 31 Dis 2026. Cap PWA tak berubah. 61 ujian unit lulus.
 
 ## Cara deploy game (disahkan 2 Dis)
 1. `git worktree add /tmp/hf origin/main`
@@ -34,7 +37,7 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 ## Admin (PK Admin)
 - Tapak Netlify: `pk-admin-zonan`, id `e760f8c9-07a8-47dc-8ec8-ff45d542c711`
 - Deploy semasa (disemak 2 Dis): `6b0bf521756246da887e8ed6`, 29 Nov 17:49 MYT. Satu halaman berubah: `index.html`.
-- Sumber: `pwa-full-game/game/tools/admin.html` dibina oleh `tools/build_admin.py`. Repo lama ada cawangan `admin-inbox` dengan kerja admin yang belum diimport ke sini; semak sebelum ubah admin.
+- Sumber: `pwa-full-game/game/tools/admin.html` dibina oleh `tools/build_admin.py`. Kerja `admin-inbox` (tab Inbox, live sejak 29 Nov) sudah digabung ke `main` pada 3 Dis.
 
 ## Tapak Netlify lain (bukan Pengurus Kampung utama)
 - `pk-sales-1qzpv9wg` (id `14b2af1a-8d5b-42a0-acc7-ae0db29f8b00`): tapak jualan lama, deploy `6b0642af…`. Tak disentuh.
@@ -42,7 +45,7 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 
 ## Belum live (3.0)
 - Cawangan `work-3.0` dalam repo ini (dipindah dari repo lama pada 2 Dis 2026, komit asal `4ca22fc`; `pwa-full-game/game`, `admin` dan `itch` sama bit demi bit): dunia 120 kelab, Lembaga Pengarah, tiga mod cabaran, backend simpanan awan, inbox admin, pratonton dalaman. Tiada deploy 3.0. Deploy hanya dengan kebenaran Zonan, selepas regresi 27 hingga 30 Dis.
-- Disahkan selepas dipindah: 73 ujian unit lulus; `test_30a` dan `test_preview` lulus (selepas `python3 tools/build.py` dan `tools/build_preview.py`). Cap PWA binaan `work-3.0` semasa ialah `184e0177ea06`, BUKAN cap live `6b4c34b16b36`. Kalau cap ini muncul semasa deploy game, berhenti.
+- Disahkan selepas dipindah: 73 ujian unit lulus; `test_30a` dan `test_preview` lulus (selepas `python3 tools/build.py` dan `tools/build_preview.py`). Cap PWA binaan `work-3.0` semasa ialah `184e0177ea06`, BUKAN cap live `18acddca7498`. Kalau cap ini muncul semasa deploy game, berhenti.
 - `public/` yang dikomit pada `work-3.0` ketinggalan daripada sumber (bina semula mengubah `index.html`, `readme/index.html`, `sw.js`, `version.json`). Bina semula sebelum pratonton atau deploy; jangan percaya `public/` yang dikomit.
 - Pada `work-3.0`, `pwa-full-game/landing/` dinamakan semula `landing-lama-JANGAN-DEPLOY/` (lihat `pwa-full-game/LANDING-BACA-DULU.md`). Sumber landing sebenar: `landing/sumber/` pada `main`.
 - Sisa dijadualkan buang bersama 3.0: teks itch.io dalam `tools/pwa-gate.html` dan zip itch.

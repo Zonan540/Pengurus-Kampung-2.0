@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { fulfil } from "../netlify/lib/pay.mts"
 import { adminAction, ACTIVE_SINCE } from "../netlify/lib/admin.mts"
 import { activate } from "../netlify/lib/lic.mts"
-import { inboxImport } from "../netlify/lib/inbox.mts"
+import { inboxImport, GAP_FROM } from "../netlify/lib/inbox.mts"
 
 function fakeStore() {
   const m = new Map<string, { v: any; e: number }>(); let n = 0
@@ -76,11 +76,26 @@ test("inbox: aktivasi pertama itch sahaja; peranti kedua tak; kunci ditanda Ujia
 })
 test("inbox: import sekali sahaja, ditanda sudah dibaca; sebelum 22 Nov tak diimport", async () => {
   const s = fakeStore()
-  s.m.set("o/cs_old_1", { v: { status: "sent", at: Date.now() - 864e5, key: "PK-X", emailed: true }, e: 1 })
-  s.m.set("o/cs_old_2", { v: { status: "sent", at: Date.now() - 2 * 864e5, key: "PK-Y", emailed: true, refunded: true, refundedAt: Date.now() - 864e5 }, e: 1 })
+  s.m.set("o/cs_old_1", { v: { status: "sent", at: GAP_FROM - 864e5, key: "PK-X", emailed: true }, e: 1 })
+  s.m.set("o/cs_old_2", { v: { status: "sent", at: GAP_FROM - 2 * 864e5, key: "PK-Y", emailed: true, refunded: true, refundedAt: GAP_FROM - 864e5 }, e: 1 })
   s.m.set("o/cs_pending", { v: { status: "pending", at: 1 }, e: 1 })
   s.m.set("r/" + "a".repeat(64), { v: { src: "itch", status: "active", devices: [{ at: ACTIVE_SINCE + 5 }] }, e: 1 })
   s.m.set("r/" + "b".repeat(64), { v: { src: "itch", status: "active", devices: [{ at: ACTIVE_SINCE - 5 }] }, e: 1 })
   const b = await inbox(s); assert.equal(b.entries.length, 4, "2 pay + 1 refund + 1 itch"); assert.equal(b.unread, 0); assert.ok(b.entries.every((e: any) => e.read))
   assert.equal((await inboxImport(s, ACTIVE_SINCE)).already, true); assert.equal((await inbox(s)).entries.length, 4)
+})
+
+test("inbox: tempoh tertimpa diisi semula sekali sebagai belum dibaca, walaupun import lama dah jalan", async () => {
+  const s = fakeStore()
+  s.m.set("x/inbox-import", { v: { at: 1 }, e: 1 })
+  s.m.set("n/pay:cs_live_ada", { v: { t: "pay", at: GAP_FROM - 5000, read: true, amt: 900, label: "stripe live_ada", test: false }, e: 1 })
+  s.m.set("o/cs_live_ada", { v: { status: "sent", at: GAP_FROM - 5000, key: "PK-A" }, e: 1 })
+  s.m.set("o/cs_live_gap", { v: { status: "sent", at: GAP_FROM + 5000, key: "PK-B" }, e: 1 })
+  s.m.set("o/cs_live_rfd", { v: { status: "sent", at: GAP_FROM - 864e5, key: "PK-C", refunded: true, refundedAt: GAP_FROM + 9000 }, e: 1 })
+  const b = await inbox(s)
+  const get = (id: string) => b.entries.find((e: any) => e.id === id)
+  assert.equal(get("pay:cs_live_gap").read, false); assert.equal(get("ref:cs_live_rfd").read, false)
+  assert.equal(get("pay:cs_live_rfd").read, true); assert.equal(get("pay:cs_live_ada").amt, 900, "entri asal tak ditimpa")
+  assert.equal(b.unread, 2); assert.equal(b.entries.length, 4)
+  await adminAction(s, { action: "inbox_read", all: true }); assert.equal((await inbox(s)).unread, 0, "tak jadi belum dibaca semula")
 })
