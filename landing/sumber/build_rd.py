@@ -36,6 +36,14 @@ stats=[('60','kelab daerah rekaan','fictional district clubs'),('3','lapisan lig
 SI=["<path d='M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z'/>", "<path d='M4 18h16M6 14h12M8 10h8M10 6h4'/>", "<rect x='4' y='4' width='16' height='16' rx='2'/><path d='M12 4v16M4 12h16'/>", "<circle cx='12' cy='8' r='3.2'/><path d='M5 20c0-4 3-6 7-6s7 2 7 6'/>", "<rect x='4' y='5' width='16' height='15' rx='2'/><path d='M4 10h16M9 3v4M15 3v4'/>"]
 statshtml='<div class="sf frm">'+''.join(f'<div><svg class="si" viewBox="0 0 24 24" aria-hidden="true">{SI[k]}</svg><b>{n}</b>{T(m,e)}</div>' for k,(n,m,e) in enumerate(stats))+'</div>'
 pitch="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Cg fill='none' stroke='%23ffc947' stroke-width='2' opacity='.5'%3E%3Ccircle cx='400' cy='250' r='90'/%3E%3Cpath d='M400 0v500M0 130h110v240H0M800 130H690v240h800'/%3E%3C/g%3E%3C/svg%3E\")"
+# Testimoni pembeli. Ayat asal; ejaan sahaja dibetulkan (keputusan Zonan 3 Dis). Tiada purata bintang, tiada ayat rekaan, tak diterjemah.
+TESTI=[
+('Fikri','Sebagai seorang yang tak pernah main football manager dekat mana-mana platform sebelum ni, saya enjoy main game ni, versi Malaysia pulak tu. Sesuai untuk orang lain main sama ada newbie macam saya atau orang yang dah berpengalaman dengan game macam ni.'),
+('MRO','Saya enjoy gila main game ni. Jangan ingat mudah tau, tak pandai manage mahu kena pecat dalam 1st season'),
+('Syazwan','Seronok main Pengurus Kampung—konsep dia fresh dan senang nak faham, tambah pula bila dapat bawa kelab naik sampai ke tahap liga tertinggi dan piala Asia. Moga ke depan boleh tambah lagi variasi event atau interaksi pemain/kelab supaya makin lama makin padu!'),
+]
+testi=''.join(f'<figure class="tq frm"><blockquote><p>{q}</p></blockquote><figcaption>{n}</figcaption></figure>' for n,q in TESTI)
+
 html=f'''<!doctype html>
 <html lang="ms"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -86,6 +94,8 @@ html=f'''<!doctype html>
 <section class="sec feats"><div class="wrap"><div class="fgrid">{rows}</div></div></section>
 
 <section class="sec shots"><div class="wrap"><h2>{T("Skrin dari game sebenar","Screens from the real game")}</h2><div class="rail">{allshots}</div></div></section>
+
+<section class="sec testi" id="testimoni"><div class="wrap"><h2>{T("Kata pemain","What players say")}</h2><div class="tgrid">{testi}</div><p class="mono c"><span lang="en">Reviews are shown in the original Malay.</span></p></div></section>
 
 <section class="sec" id="beli"><div class="wrap"><h2>{T("Cara mendapatkan game","How to get the game")}</h2>
 <ol class="flow">{steps}</ol>
