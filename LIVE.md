@@ -60,9 +60,9 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 - Sisa dijadualkan buang bersama 3.0: teks itch.io dalam `tools/pwa-gate.html` dan zip itch.
 
 ## Tapak ujian 3.0 (bukan live)
-- Tapak Netlify: `pk-ujian-3-0`, id `e3ce9e42-fc70-45ef-b416-61946c3b3e13`, deploy `6b10e1f3d030be7008b1d64e` (3 Dis). Dibuka kepada umum; game masih perlukan kunci.
+- Tapak Netlify: `pk-ujian-3-0`, id `e3ce9e42-fc70-45ef-b416-61946c3b3e13`, deploy `6b11ec1483b3c1605708a917` (4 Dis 2026, 06:24 MYT; komit `ccf2f72`, cap PWA `bd94eff74791`). Dibuka kepada umum; game masih perlukan kunci.
 - Deploy semula (perlu izin, 15 kredit): pada `work-3.0`, `python3 tools/build.py && python3 tools/build_ujian.py`, deploy folder `dist/ujian`.
-- Tapak ini masih guna had awan 2 MB sehingga deploy semula.
+- Had simpanan server di tapak ini ikut kod semasa (4 MB).
 
 ## Repo lama `Zonan540/pengurus-kampung`
 `work-3.0` dan `admin-inbox` sudah dipindah ke repo ini (2 Dis 2026). Cawangan `v2.11` lama (versi 2.11 sebelum PWA) tidak dipindah; baki cawangan lama sudah disahkan terkandung dalam cawangan yang dipindah atau dalam `main`. Repo lama boleh di-archive oleh Zonan (Settings, Archive) selepas `LIVE.md` ini disahkan.
