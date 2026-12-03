@@ -1,6 +1,7 @@
 // Bayaran Stripe dan penghantaran kunci. Tiada akses env atau rangkaian terus di sini: semuanya disuntik supaya boleh diuji.
 // E-mel pembeli TIDAK disimpan. Stor hanya pegang id sesi Stripe + kunci.
 import { createHmac, timingSafeEqual } from "node:crypto"
+import { inboxPay, inboxRefund, inboxFail, inboxResolve } from "./inbox.mts"
 import { adminAction, type AdminStore } from "./admin.mts"
 
 export const PRICE_SEN = 900
@@ -110,6 +111,22 @@ export async function sendKeyEmail(f: Fetch, env: Env, to: string, lang: "ms" | 
 // ---- Penunaian ----
 // Idempotent mengikut id sesi Stripe. Lempar ralat bila gagal supaya Stripe cuba semula.
 export async function fulfil(st: AdminStore, f: Fetch, env: Env, event: any): Promise<"done" | "ignored" | "revoked"> {
+  const s = event?.data?.object
+  const paid = ["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event?.type) && typeof s?.id === "string" && /^cs_[A-Za-z0-9_]+$/.test(s.id) && s.payment_status === "paid"
+  const pi = event?.type === "charge.refunded" && typeof s?.payment_intent === "string" && PI_RE.test(s.payment_intent) ? s.payment_intent : null
+  if (paid) await inboxPay(st as any, s, event.livemode !== false)
+  try {
+    const r = await fulfilCore(st, f, env, event)
+    if (paid && r === "done") await inboxResolve(st as any, s.id)
+    if (pi && r === "revoked") await inboxResolve(st as any, pi)
+    return r
+  } catch (e) {
+    if (paid) await inboxFail(st as any, s.id, event.livemode === false, "stripe " + s.id.slice(-8), e)
+    else if (pi) await inboxFail(st as any, pi, s?.livemode === false, "refund", e)
+    throw e
+  }
+}
+async function fulfilCore(st: AdminStore, f: Fetch, env: Env, event: any): Promise<"done" | "ignored" | "revoked"> {
   if (event?.type === "charge.refunded") return refunded(st, f, env, event)
   if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event?.type)) return "ignored"
   const s = event.data?.object
@@ -171,5 +188,6 @@ async function refunded(st: AdminStore, f: Fetch, env: Env, event: any): Promise
   const r = await adminAction(st, { action: "revoke", key })
   if (r.status !== 200) throw new Error("gagal matikan kunci " + r.status)
   if (!cur.data.refunded) await st.setJSON("o/" + sid, { ...cur.data, refunded: true, refundedAt: Date.now() }, { onlyIfMatch: cur.etag })
+  await inboxRefund(st as any, sid, c)
   return "revoked"
 }
