@@ -40,7 +40,7 @@ sub1("render();window.__pkStarted=1;", "render();if(UI.screen==='title')mKad30()
 sub1("  newfromtitle:()=>{UI.hist=[];UI.lastKey=null;newWorld();UI.selClub=null;UI.screen='game';UI.saveMsg=null;render()},",
      "  newfromtitle:()=>{saveFlush();if(lsGet(skey('auto')))return mJaga();baruGo()},\n"
      "  jagapilih:()=>mJagaSlot(),jagaterus:()=>baruGo(),jagadl:()=>jagaDl(),\n"
-     "  jagaslot:n=>{if(!lsGet(skey(n)))return jagaSalin(n);const m=getMeta()[n];jagaModal(`${JAGA_H}<p>${SLOT_NAME[n]} sudah ada kerjaya${m?' '+esc(m.club):''}. Tindih dengan kerjaya dalam auto-save?</p><div class=\"row\"><button class=\"btn bad\" data-act=\"jagatindih\" data-arg=\"${n}\">Tindih</button><button class=\"btn\" data-act=\"jagapilih\">Pilih slot lain</button></div>`)},\n"
+     "  jagaslot:n=>{if(!lsGet(skey(n)))return jagaSalin(n);const m=getMeta()[n];jagaModal(`${JAGA_H}<p>${SLOT_NAME[n]} sudah ada kerjaya${m?' '+esc(m.club):''}. Overwrite dengan kerjaya dalam auto-save?</p><div class=\"row\"><button class=\"btn bad\" data-act=\"jagatindih\" data-arg=\"${n}\">Overwrite</button><button class=\"btn\" data-act=\"jagapilih\">Pilih slot lain</button></div>`)},\n"
      "  jagatindih:n=>jagaSalin(n),\n"
      "  bk30dl:()=>dl30(),kad30ok:()=>{lsSet('pk3-kad30','1');closeModal()},bk30del:()=>{if(UI.bk30Ask){try{localStorage.removeItem(BK30)}catch(e){}UI.bk30Ask=0}else UI.bk30Ask=1;render()},")
 # Save & Load dan skrin tajuk: muat turun / padam sandaran

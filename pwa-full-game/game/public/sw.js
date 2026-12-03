@@ -1,6 +1,6 @@
 // Service worker Pengurus Kampung. Cap binaan diganti oleh tools/build.py.
 // Tiada skipWaiting automatik: versi baru menunggu sampai pemain tekan butang atau tutup dan buka semula.
-const BUILD = '6671f9d9b564';
+const BUILD = '2f798cf11168';
 const CACHE = 'pk-' + BUILD;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

@@ -4257,10 +4257,20 @@ function importBox(){return `<div class="box"><span class="lbl">Import simpanan<
 function renderTitle(){const meta=getMeta();
   document.getElementById('app').innerHTML=`<div class="start"><div class="masthead"><div class="lbl">The Blue Podcast Malaysia · ${VERSION}</div><h1>Pengurus <span>Kampung</span></h1><p>Dari padang kampung ke Liga Super. Sambung kerjaya kau atau mulakan yang baharu.</p></div>
    ${UI.saveMsg?`<div class="msg ${UI.saveMsg.ok?'ok':'no'}">${esc(UI.saveMsg.msg)}</div>`:''}
-   <div class="row">${meta.auto?'<button class="btn primary" data-act="loadslot" data-arg="auto">Sambung permainan terakhir</button>':''}<button class="btn ${meta.auto?'':'primary'}" data-act="newfromtitle">Permainan baharu</button></div>
+   <div class="row">${meta.auto?'<button class="btn primary" data-act="loadslot" data-arg="auto">Sambung permainan terakhir</button>':''}<button class="btn ${meta.auto?'':'primary'}" data-act="newfromtitle">Permainan baharu</button>${panduanBtn()}</div>
    <section class="panel"><h3>Load permainan</h3>${SLOTS.map(s=>slotRow(s,false)).join('')}</section>${bk30Panel()}${cloudPanel(false)}${importBox()}</div>`}
+// ===== Panduan simpan (3.0) =====
+function mPanduan(){const sec=(h,items,ol)=>`<h3>${h}</h3><${ol?'ol':'ul'} style="margin:0;padding-left:20px;line-height:1.6">${items.map(i=>`<li>${i}</li>`).join('')}</${ol?'ol':'ul'}>`;
+  openModal(`<header><h2>Panduan: jaga save anda</h2><button class="btn sm" data-act="close">Tutup</button></header>
+  ${sec('A. Hidupkan Simpanan Awan (sekali sahaja)',['Buka <b>Save / Load</b>.','Di bahagian <b>Simpanan Awan</b>, baca notis dan tekan <b>Aktifkan</b>.','Tekan <b>Simpan ke awan sekarang</b>.','Pastikan keluar mesej <b>Berjaya disimpan ke awan.</b>'],1)}
+  ${sec('B. Bila game simpan sendiri ke awan',['Pada penghujung musim.','Bila anda tukar app, kecilkan atau tutup game, jika ada perubahan.','<b>Bukan</b> selepas setiap langkah, dan perlu internet.','Kalau simpanan automatik gagal, mungkin tiada mesej. Semak <b>Kali terakhir disamakan</b>, atau tekan butang itu sendiri.'])}
+  ${sec('C. Sebelum mula game baharu (dari skrin tajuk)',['Tekan <b>Permainan baharu</b>.','Tekan <b>Simpan ke slot dahulu</b>.','Pilih Slot 1, 2 atau 3. Baca dahulu sebelum tekan <b>Overwrite</b>.'],1)}
+  ${sec('D. Sebelum mula game baharu (semasa dalam game)',['Buka <b>Save / Load</b>.','Pada slot kosong, tekan <b>Save di sini</b>. Kalau slot sudah terisi, tekan <b>Save ganti</b> dan <b>Sahkan ganti</b>.','Tekan <b>Muat turun fail .pksave</b> dan simpan fail itu di tempat selamat, contohnya Google Drive.','Barulah tekan <b>Mulakan permainan baharu</b>.'],1)}
+  ${sec('E. Ingat',['Awan ada <b>satu slot sahaja</b> bagi setiap key.','Jika kerjaya di peranti dan di awan tak sama, game suruh anda pilih. <b>Guna yang di peranti ini</b> akan mengganti isi awan.','Awan simpan 3 versi sebelumnya sahaja. Kerjaya lama akhirnya hilang dari awan, jadi simpan fail .pksave.','Slot 1 hingga 3 ada dalam peranti. Ia hilang jika data pelayar dipadam.'])}
+  ${sec('F. Dapatkan semula save',['<b>Dari slot:</b> tekan <b>Load</b>.','<b>Dari awan (contohnya telefon baharu):</b> masukkan key yang sama, tekan <b>Aktifkan</b>, kemudian <b>Ambil dari awan</b> dan <b>Sahkan ambil</b>.','<b>Dari fail:</b> di <b>Import simpanan</b>, pilih fail .pksave.','<b>Tersilap ambil dari awan:</b> tekan <b>Pulihkan simpanan sebelum ambil dari awan</b>.'])}`)}
+function panduanBtn(){return '<button class="btn sm" data-act="panduan">Panduan simpan</button>'}
 function bk30Panel(){return lsGet(BK30)?`<section class="panel jaga"><h3>Sandaran sebelum 3.0</h3><p class="mute" style="font-size:.88rem">Salinan auto-save anda sebelum naik taraf.</p><div class="row"><button class="btn sm" data-act="bk30dl">Muat turun sandaran</button><button class="btn sm bad" data-act="bk30del">${UI.bk30Ask?'Sahkan padam':'Padam sandaran'}</button></div></section>`:''}
-function vSaves(){return `<div class="view"><div class="row sp"><h2>Save & Load</h2><span class="mono mute" style="font-size:.8rem">${VERSION} · storan digunakan ${storageKB()} KB</span></div>
+function vSaves(){return `<div class="view"><div class="row sp"><h2>Save & Load</h2>${panduanBtn()}<span class="mono mute" style="font-size:.8rem">${VERSION} · storan digunakan ${storageKB()} KB</span></div>
    ${UI.saveMsg?`<div class="msg ${UI.saveMsg.ok?'ok':'no'}">${esc(UI.saveMsg.msg)}</div>`:''}
    <p class="mute" style="max-width:70ch">Game di-save secara automatik selepas setiap langkah (Auto-save). Guna Slot 1 hingga 3 untuk save titik tertentu, contohnya sebelum final atau sebelum jendela pindahan ditutup. Simpanan disimpan dalam pelayar peranti ini${clAvail()?', dan di server hanya jika Simpanan Awan diaktifkan':' sahaja'}. Buka game dari tempat yang sama setiap kali (jangan dari dalam zip), dan eksport simpanan selalu.</p>
    <section class="panel"><h3>Skrin loading</h3><div class="row"><button class="btn sm" data-act="loadfast">Loading pantas: ${speedFast()?'HIDUP':'MATI'}</button><span class="mute" style="font-size:.85rem">Hidup melangkau skrin loading 1.5 saat selepas laporan perlawanan dan musim baharu. Untuk kerjaya panjang.</span></div></section>
@@ -5478,8 +5488,8 @@ const ACT={
   hidehelp:()=>{try{localStorage.setItem('pk3-hidehelp','1')}catch(e){}render()},
   showhelp:()=>{try{localStorage.removeItem('pk3-hidehelp')}catch(e){}render()},
   newfromtitle:()=>{saveFlush();if(lsGet(skey('auto')))return mJaga();baruGo()},
-  jagapilih:()=>mJagaSlot(),jagaterus:()=>baruGo(),jagadl:()=>jagaDl(),
-  jagaslot:n=>{if(!lsGet(skey(n)))return jagaSalin(n);const m=getMeta()[n];jagaModal(`${JAGA_H}<p>${SLOT_NAME[n]} sudah ada kerjaya${m?' '+esc(m.club):''}. Tindih dengan kerjaya dalam auto-save?</p><div class="row"><button class="btn bad" data-act="jagatindih" data-arg="${n}">Tindih</button><button class="btn" data-act="jagapilih">Pilih slot lain</button></div>`)},
+  panduan:()=>mPanduan(),jagapilih:()=>mJagaSlot(),jagaterus:()=>baruGo(),jagadl:()=>jagaDl(),
+  jagaslot:n=>{if(!lsGet(skey(n)))return jagaSalin(n);const m=getMeta()[n];jagaModal(`${JAGA_H}<p>${SLOT_NAME[n]} sudah ada kerjaya${m?' '+esc(m.club):''}. Overwrite dengan kerjaya dalam auto-save?</p><div class="row"><button class="btn bad" data-act="jagatindih" data-arg="${n}">Overwrite</button><button class="btn" data-act="jagapilih">Pilih slot lain</button></div>`)},
   jagatindih:n=>jagaSalin(n),
   bk30dl:()=>dl30(),kad30ok:()=>{lsSet('pk3-kad30','1');closeModal()},bk30del:()=>{if(UI.bk30Ask){try{localStorage.removeItem(BK30)}catch(e){}UI.bk30Ask=0}else UI.bk30Ask=1;render()},
   totitle:()=>{UI.screen='title';UI.saveMsg=null;render()},
@@ -5682,7 +5692,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 </script>
 <script>
 (function(){
-  var BUILD="6671f9d9b564",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
+  var BUILD="2f798cf11168",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
   var act=null,deferred=null,dismissedInstall=false;
   function show(m,label,fn){msg.textContent=m;go.textContent=label;act=fn;bar.className='on'}
   function hide(){bar.className=''}

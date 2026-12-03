@@ -61,7 +61,7 @@ async def main():
         ok(await pg.evaluate("localStorage.getItem(skey('1'))") == raw and await pg.evaluate("UI.screen") == "game", "disalin ke Slot 1, terus ke pilih kelab")
         await go(pg); await pg.evaluate("()=>localStorage.setItem(skey('2'),'LAIN')")
         await pg.click("[data-act=newfromtitle]"); await pg.click("#modal [data-act=jagapilih]"); await pg.click("#modal [data-act=jagaslot][data-arg='2']")
-        ok("Tindih" in await modal(pg) and await pg.evaluate("localStorage.getItem(skey('2'))") == "LAIN", "slot terisi: tanya dulu, belum ditindih")
+        ok("Overwrite" in await modal(pg) and await pg.evaluate("localStorage.getItem(skey('2'))") == "LAIN", "slot terisi: tanya dulu, belum ditindih")
         await pg.click("#modal [data-act=jagatindih]"); ok(await pg.evaluate("localStorage.getItem(skey('2'))") == raw, "tindih selepas sahkan")
         await go(pg); await pg.click("[data-act=newfromtitle]"); await pg.click("#modal [data-act=jagaterus]")
         ok(await pg.evaluate("UI.screen") == "game" and await modal(pg) == "", "teruskan tanpa simpan")
@@ -89,6 +89,19 @@ async def main():
         await ctx.add_init_script("const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='pk3-backup-pra30')throw new DOMException('x','QuotaExceededError');return o.call(this,k,v)}")
         await pg.evaluate(LIC); await go(pg)
         ok("sandaran automatik tidak dibuat" in await modal(pg), "storan penuh: kad minta muat turun"); await ctx.close()
+        # panduan simpan: boleh dibuka dari skrin tajuk dan Save / Load, setiap nama butang wujud dalam game
+        ctx, pg, errs = await page(); await go(pg); await pg.evaluate(LIC); await go(pg); await pg.evaluate(NEWGAME); await go(pg)
+        await pg.click("[data-act=panduan]"); g = await modal(pg); ok("jaga save anda" in g.lower(), "panduan dibuka dari skrin tajuk")
+        await pg.screenshot(path="/tmp/panduan.png")
+        labels = await pg.evaluate("()=>[...new Set([...document.querySelectorAll('#modal li b')].map(e=>e.textContent))]")
+        src = (R / "src/index.src.html").read_text(encoding="utf-8")
+        skip = ("Bukan", "Dari ", "Tersilap", "satu slot", "Save / Load")
+        for x in labels:
+            if x.startswith(skip): continue
+            n = src.count(x); ok(n >= 2, f"label panduan wujud dalam game: {x} ({n})")
+        await pg.click("#modal [data-act=close]"); await pg.evaluate("()=>{ACT.loadslot('auto');UI.view='saves';render()}")
+        await pg.click("[data-act=panduan]"); ok("jaga save anda" in (await modal(pg)).lower(), "panduan dibuka dari Save / Load")
+        ok(not errs, f"panduan tanpa ralat {errs[:1]}"); await ctx.close()
         await b.close()
     print("JUMLAH GAGAL:", len(fails))
 asyncio.run(main())
