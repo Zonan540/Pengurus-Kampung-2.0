@@ -204,3 +204,8 @@ html.reg p.xr{display:block}
 .tq{margin:0;padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .tq blockquote{margin:0}.tq blockquote p{margin:0;font-size:17px;line-height:1.6}
 .tq figcaption{color:var(--hot);font-weight:700}.tq figcaption:before{content:"\2014  "}
+
+/* petikan pendek bawah hero */
+.hq{display:block;text-decoration:none;color:inherit;border-top:1px solid var(--line);background:var(--card);padding:16px 0;text-align:center}
+.hq span{display:block}.hq q{font-size:18px;line-height:1.55;quotes:"\201C" "\201D"}
+.hq b{display:inline-block;margin-left:10px;color:var(--hot);white-space:nowrap}.hq b:before{content:"\2014  "}

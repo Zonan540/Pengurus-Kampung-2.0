@@ -76,6 +76,8 @@ html=f'''<!doctype html>
 <div class="hv"><img class="mc" src="img/pengurus.webp" width="760" height="695" alt="Pengurus kelab kampung dengan wisel dan jaket latihan"><img class="s1" src="img/02-hari-perlawanan.webp" width="412" height="820" alt="Match day screen"><img class="s2" src="img/03-taktik.webp" width="412" height="820" alt="Tactics screen"></div>
 </div></section>
 
+<a class="hq" href="#testimoni"><span class="wrap"><q>{TESTI[1][1]}</q><b>{TESTI[1][0]}</b></span></a>
+
 <section class="stats"><div class="wrap">{statshtml}</div><img class="notch" src="img/pk-emblem-sm.webp" width="44" height="42" alt=""></section>
 
 <section class="sec vids" id="cara-main"><div class="wrap"><h2>{T("Tonton cara main (kurang 2 minit)","Watch how to play (under 2 minutes)")}</h2>
