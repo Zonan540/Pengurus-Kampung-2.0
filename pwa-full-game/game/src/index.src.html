@@ -4172,12 +4172,13 @@ function renderTitle(){const meta=getMeta();
   document.getElementById('app').innerHTML=`<div class="start"><div class="masthead"><div class="lbl">The Blue Podcast Malaysia · ${VERSION}</div><h1>Pengurus <span>Kampung</span></h1><p>Dari padang kampung ke Liga Super. Sambung kerjaya kau atau mulakan yang baharu.</p></div>
    ${UI.saveMsg?`<div class="msg ${UI.saveMsg.ok?'ok':'no'}">${esc(UI.saveMsg.msg)}</div>`:''}
    <div class="row">${meta.auto?'<button class="btn primary" data-act="loadslot" data-arg="auto">Sambung permainan terakhir</button>':''}<button class="btn ${meta.auto?'':'primary'}" data-act="newfromtitle">Permainan baharu</button></div>
-   <section class="panel"><h3>Load permainan</h3>${SLOTS.map(s=>slotRow(s,false)).join('')}</section>${cloudPanel(false)}${importBox()}</div>`}
+   <section class="panel"><h3>Load permainan</h3>${SLOTS.map(s=>slotRow(s,false)).join('')}</section>${bk30Panel()}${cloudPanel(false)}${importBox()}</div>`}
+function bk30Panel(){return lsGet(BK30)?`<section class="panel"><h3>Sandaran sebelum 3.0</h3><p class="mute" style="font-size:.88rem">Salinan auto-save anda sebelum naik taraf.</p><div class="row"><button class="btn sm" data-act="bk30dl">Muat turun sandaran</button><button class="btn sm bad" data-act="bk30del">${UI.bk30Ask?'Sahkan padam':'Padam sandaran'}</button></div></section>`:''}
 function vSaves(){return `<div class="view"><div class="row sp"><h2>Save & Load</h2><span class="mono mute" style="font-size:.8rem">${VERSION} · storan digunakan ${storageKB()} KB</span></div>
    ${UI.saveMsg?`<div class="msg ${UI.saveMsg.ok?'ok':'no'}">${esc(UI.saveMsg.msg)}</div>`:''}
    <p class="mute" style="max-width:70ch">Game di-save secara automatik selepas setiap langkah (Auto-save). Guna Slot 1 hingga 3 untuk save titik tertentu, contohnya sebelum final atau sebelum jendela pindahan ditutup. Simpanan disimpan dalam pelayar peranti ini${clAvail()?', dan di server hanya jika Simpanan Awan diaktifkan':' sahaja'}. Buka game dari tempat yang sama setiap kali (jangan dari dalam zip), dan eksport simpanan selalu.</p>
    <section class="panel"><h3>Skrin loading</h3><div class="row"><button class="btn sm" data-act="loadfast">Loading pantas: ${speedFast()?'HIDUP':'MATI'}</button><span class="mute" style="font-size:.85rem">Hidup melangkau skrin loading 1.5 saat selepas laporan perlawanan dan musim baharu. Untuk kerjaya panjang.</span></div></section>
-   ${modSwitch()}${cloudPanel(true)}<section class="panel"><h3>Slot save</h3><p class="mute" style="font-size:.86rem;margin:0 0 8px">Auto-save sentiasa menyimpan permainan semasa kau, dan hanya ke slot Auto-save. Slot 1 hingga 3 tidak berubah melainkan kau tekan Save. Kalau slot sudah ada kelab lain, game minta kau sahkan dahulu.</p>${SLOTS.map(s=>slotRow(s,true)).join('')}</section>
+   ${modSwitch()}${bk30Panel()}${cloudPanel(true)}<section class="panel"><h3>Slot save</h3><p class="mute" style="font-size:.86rem;margin:0 0 8px">Auto-save sentiasa menyimpan permainan semasa kau, dan hanya ke slot Auto-save. Slot 1 hingga 3 tidak berubah melainkan kau tekan Save. Kalau slot sudah ada kelab lain, game minta kau sahkan dahulu.</p>${SLOTS.map(s=>slotRow(s,true)).join('')}</section>
    <div class="grid2"><div class="box"><span class="lbl">Eksport simpanan</span><p class="mute" style="font-size:.86rem">Simpan ke fail untuk sandaran, pindah ke peranti lain, atau lampirkan dalam laporan bug.</p>
      <div class="row"><button class="btn sm" data-act="exportfile">Muat turun fail .pksave</button><button class="btn sm" data-act="copycode">Salin kod simpanan</button><button class="btn sm" data-act="copyreport">Salin laporan masalah</button></div><span id="expmsg" class="mute" style="font-size:.82rem"></span></div>${importBox()}</div>
    <section class="panel"><h3>Permainan baharu</h3><p class="mute" style="font-size:.88rem">Dunia baharu akan dijana. Auto-save akan ditulis ganti sebaik kau memilih kelab, jadi save permainan semasa ke slot dahulu jika mahu kembali kepadanya.</p><div class="row"><button class="btn bad" data-act="newgame">Mulakan permainan baharu</button></div></section></div>`}
@@ -5390,7 +5391,11 @@ const ACT={
   ulasantutup:()=>{ulasanMark();render()},
   hidehelp:()=>{try{localStorage.setItem('pk3-hidehelp','1')}catch(e){}render()},
   showhelp:()=>{try{localStorage.removeItem('pk3-hidehelp')}catch(e){}render()},
-  newfromtitle:()=>{UI.hist=[];UI.lastKey=null;newWorld();UI.selClub=null;UI.screen='game';UI.saveMsg=null;render()},
+  newfromtitle:()=>{saveFlush();if(lsGet(skey('auto')))return mJaga();baruGo()},
+  jagapilih:()=>mJagaSlot(),jagaterus:()=>baruGo(),jagadl:()=>jagaDl(),
+  jagaslot:n=>{if(!lsGet(skey(n)))return jagaSalin(n);const m=getMeta()[n];openModal(`${JAGA_H}<p>${SLOT_NAME[n]} sudah ada kerjaya${m?' '+esc(m.club):''}. Tindih dengan kerjaya dalam auto-save?</p><div class="row"><button class="btn bad" data-act="jagatindih" data-arg="${n}">Tindih</button><button class="btn" data-act="jagapilih">Pilih slot lain</button></div>`)},
+  jagatindih:n=>jagaSalin(n),
+  bk30dl:()=>dl30(),kad30ok:()=>{lsSet('pk3-kad30','1');closeModal()},bk30del:()=>{if(UI.bk30Ask){try{localStorage.removeItem(BK30)}catch(e){}UI.bk30Ask=0}else UI.bk30Ask=1;render()},
   totitle:()=>{UI.screen='title';UI.saveMsg=null;render()},
   saveslot:a=>{const old=getMeta()[a],cur=S&&S.user&&S.clubs[S.user];if(old&&cur&&(old.club!==cur.name||old.mgr!==S.manager)&&UI.ovAsk!==a){UI.ovAsk=a;UI.saveMsg=null;render();return}UI.ovAsk=null;const err=saveSlot(a);UI.saveMsg=err?{ok:false,msg:err}:{ok:true,msg:`Berjaya save ke ${SLOT_NAME[a]}.`};render()},
   ovno:()=>{UI.ovAsk=null;render()},
@@ -5526,7 +5531,33 @@ function pkExportModal(){openModal(`<header><h2>Simpan salinan dulu?</h2><button
     var ok=function(){if(el)el.textContent='Laporan masalah disalin. Tampal ke WhatsApp.'},no=function(){if(el)el.textContent='Pelayar menghalang salinan.'};
     try{navigator.clipboard.writeText(t).then(ok).catch(no)}catch(e){no()}}})();
 if(/\.netlify\.app$/i.test(location.hostname))document.documentElement.classList.add('nlbadge');
-function start(data){migrateLegacy();if(data&&data.S){S=data.S;ensureState();UI.screen='game'}else{S=null;if(Object.keys(getMeta()).length)UI.screen='title';else{newWorld();UI.screen='game'}}render();window.__pkStarted=1;try{pkCheckDone()}catch(e){}}
+// ===== Jaga save lama (3.0) =====
+// 'pk3-backup-pra30': salinan mentah auto-save sebelum 3.0 menyentuhnya. 'pk3-kad30': '0' kad belum dibaca, '1' selesai.
+const BK30='pk3-backup-pra30';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function isPra30(raw){try{const s=raw&&parseSave(raw).s;return !!s&&(s.sv||1)<22}catch(e){return false}}
+function boot30(){if(lsGet('pk3-kad30')!==null)return;const auto=lsGet(skey('auto'));const lama=isPra30(auto);
+  if(lama&&!lsGet(BK30))lsSet(BK30,auto);
+  lsSet('pk3-kad30',lama||['1','2','3'].some(n=>isPra30(lsGet(skey(n))))?'0':'1')}
+// Fail .pksave daripada simpanan mentah, tanpa memuatkannya ke dalam game (sv asal kekal).
+function dl30(){try{const raw=lsGet(BK30)||lsGet(skey('auto'))||['1','2','3'].map(n=>lsGet(skey(n))).find(Boolean);const s=parseSave(raw).s;if(!s)throw 0;
+    const j=JSON.stringify(s),txt=window.LZString?'B'+LZString.compressToBase64(j):j;const url=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+    const a=document.createElement('a');a.href=url;a.download='pengurus-kampung-sandaran-sebelum-3.0.pksave';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+  catch(e){alertMsg('Sandaran tidak dapat dibaca.')}}
+function mKad30(){if(lsGet('pk3-kad30')!=='0')return;const tiada=isPra30(lsGet(skey('auto')))&&!lsGet(BK30);
+  openModal(`<header><h2>Save lama anda berharga</h2></header><p>Kerjaya lama kekal dengan susunan liga asal. Susunan liga baharu hanya untuk kerjaya baharu.</p><p>Simpanan Awan ada satu slot sahaja bagi setiap key. Untuk simpan lebih daripada satu kerjaya, guna Slot 1 hingga 3 atau muat turun fail .pksave.</p>${tiada?'<p><b>Storan pelayar penuh, jadi sandaran automatik tidak dibuat. Muat turun fail sekarang.</b></p>':''}<div class="row"><button class="btn primary" data-act="bk30dl">Muat turun sandaran</button><button class="btn" data-act="kad30ok">Faham</button></div>`)}
+function baruGo(){closeModal();UI.hist=[];UI.lastKey=null;newWorld();UI.selClub=null;UI.screen='game';UI.saveMsg=null;render()}
+const JAGA_H='<header><h2>Jaga kerjaya lama anda</h2><button class="btn sm" data-act="close">Batal</button></header>';
+function mJaga(){openModal(`${JAGA_H}<p>Kerjaya dalam auto-save akan ditulis ganti sebaik anda memilih kelab baharu. Simpan dahulu jika mahu kembali kepadanya.</p><div class="row"><button class="btn primary" data-act="jagapilih">Simpan ke slot dahulu</button><button class="btn" data-act="jagaterus">Teruskan tanpa simpan</button></div>`)}
+function mJagaSlot(){const m=getMeta();openModal(`${JAGA_H}<p>Pilih slot untuk kerjaya dalam auto-save.</p><div class="row">${['1','2','3'].map(n=>`<button class="btn" data-act="jagaslot" data-arg="${n}">${SLOT_NAME[n]} · ${lsGet(skey(n))?esc(m[n]?m[n].club:'terisi'):'kosong'}</button>`).join('')}</div>`)}
+function jagaSalin(n){const raw=lsGet(skey('auto'));
+  if(!raw||!lsSet(skey(n),raw)){openModal(`${JAGA_H}<p>Storan pelayar penuh, jadi kerjaya tidak dapat disimpan ke ${SLOT_NAME[n]}. Muat turun fail .pksave dahulu.</p><div class="row"><button class="btn primary" data-act="jagadl">Muat turun fail .pksave</button><button class="btn" data-act="jagaterus">Teruskan</button></div>`);return}
+  const m=getMeta();m[n]=Object.assign({},m.auto);setMeta(m);baruGo();showToast(`Kerjaya lama disimpan ke ${SLOT_NAME[n]}.`)}
+function jagaDl(){try{const s=parseSave(lsGet(skey('auto'))).s,j=JSON.stringify(s),txt=window.LZString?'B'+LZString.compressToBase64(j):j;const url=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+    const a=document.createElement('a');a.href=url;a.download='pengurus-kampung-kerjaya-lama.pksave';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+  catch(e){alertMsg('Sandaran tidak dapat dibaca.')}}
+function start(data){migrateLegacy();boot30();if(data&&data.S){S=data.S;ensureState();UI.screen='game'}else{S=null;if(Object.keys(getMeta()).length)UI.screen='title';else{newWorld();UI.screen='game'}}render();if(UI.screen==='title')mKad30();window.__pkStarted=1;try{pkCheckDone()}catch(e){}}
 try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
 
 // ---- hook peristiwa (dilumpuhkan dalam versi ini)

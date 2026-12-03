@@ -7,7 +7,7 @@ fails = []
 def ok(c, m):
     print(("LULUS " if c else "GAGAL ") + m)
     if not c: fails.append(m)
-START = """(k)=>{ACT.newfromtitle();document.getElementById('mgr').value='Zonan';window.sackUser=function(){};UI.chal=k;const id=S.lg[3].filter(i=>k!=='local'||locOK(S.clubs[i].state))[0];ACT.selclub(id);ACT.startgame();return S.user}"""
+START = """(k)=>{baruGo();document.getElementById('mgr').value='Zonan';window.sackUser=function(){};UI.chal=k;const id=S.lg[3].filter(i=>k!=='local'||locOK(S.clubs[i].state))[0];ACT.selclub(id);ACT.startgame();return S.user}"""
 async def world(b, extra, w6):
     pg = await b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:150]))
     await pg.goto(URL + "?seed=4" + extra); await pg.wait_for_timeout(900)
@@ -38,7 +38,7 @@ async def world(b, extra, w6):
     ok(await pg.evaluate("locCount('Brunei')===0&&!locOK('Brunei')"), tag + "local: Brunei tak boleh dipilih")
     # Great Escape (guna pembantu)
     ok(await pg.evaluate("escSafe()") == (18 if w6 else 17), tag + "escape: kedudukan selamat")
-    await pg.evaluate("()=>{ACT.newfromtitle();document.getElementById('mgr').value='Z';UI.chal='escape';escapeRun('Z',35,'4-4-2')}")
+    await pg.evaluate("()=>{baruGo();document.getElementById('mgr').value='Z';UI.chal='escape';escapeRun('Z',35,'4-4-2')}")
     ok(await pg.evaluate("S.chal&&S.chal.k==='escape'&&S.clubs[S.user].tier===1"), tag + "escape: kelab tahap 1")
     await pg.evaluate("()=>{window.sackUser=function(){};const C=S.chal;chalSeasonEnd({user:{pos:escSafe()+1,l:1}})}")
     ok(await pg.evaluate("S.chal.st==='lost'"), tag + "escape: satu tempat di bawah selamat gagal")

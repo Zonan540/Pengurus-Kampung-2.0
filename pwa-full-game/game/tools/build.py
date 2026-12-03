@@ -6,8 +6,8 @@ from PIL import Image
 
 R = Path(__file__).resolve().parent.parent
 SRC = (R / "src/index.src.html").read_text(encoding="utf-8")
-# 2.11.1 asal: d13748f2...7642. arkib/patch_2112.py (2.11.2), arkib/patch_212a/b/c (2.12), arkib/patch_213a/b/c (2.13), patch_30a (3.0, Jalan ke Asia), patch_30b (3.0, Great Escape), patch_30c (3.0, Anak Tempatan), patch_30d (pembaikan pra-perjanjian tersangkut), patch_30e (biar dia pergi) mengubah sumber. 2.13.2 (patch_2132) digabung dari main. patch_30t (3.0, simpanan awan klien).
-SRC_SHA = "3305f4d03e6131aaf61c553a87a3fd12878c6cab83cb4ab5b9a2670833ec251e"
+# 2.11.1 asal: d13748f2...7642. arkib/patch_2112.py (2.11.2), arkib/patch_212a/b/c (2.12), arkib/patch_213a/b/c (2.13), patch_30a (3.0, Jalan ke Asia), patch_30b (3.0, Great Escape), patch_30c (3.0, Anak Tempatan), patch_30d (pembaikan pra-perjanjian tersangkut), patch_30e (biar dia pergi) mengubah sumber. 2.13.2 (patch_2132) digabung dari main. patch_30t (3.0, simpanan awan klien). patch_30u (3.0, jaga save lama).
+SRC_SHA = "ea4125848e322d6f4e649a5b4a6a5cf136dc30fa018b6d90b85e4af0bc73b482"
 import os
 assert os.environ.get("PK_DEV") or hashlib.sha256(SRC.encode()).hexdigest() == SRC_SHA, "index.src.html bukan versi yang diaudit"
 GAME = re.search(r"const VERSION='([^']+)';const BUILD='([^']+)'", SRC)

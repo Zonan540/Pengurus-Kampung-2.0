@@ -12,7 +12,7 @@ async def main():
         b = await p.chromium.launch(); pg = await b.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:150]))
         await pg.goto(URL + "?seed=6"); await pg.wait_for_timeout(900)
-        await pg.evaluate("()=>ACT.newfromtitle()")
+        await pg.evaluate("()=>baruGo()")
         cnt = lambda: pg.evaluate("document.querySelectorAll('#cslist .ccard').length")
         ok(await pg.evaluate("document.querySelectorAll('[role=tab]').length") == 6, "W6: enam tab")
         ok(await cnt() == 20, "W6: tab lalai 20 kelab")
@@ -37,16 +37,16 @@ async def main():
         await pg.evaluate("()=>{ACT.cstab(6);UI.selClub=S.lg[6][0];document.getElementById('mgr').value='Z';ACT.startgame()}")
         ok(await pg.evaluate("S.user&&S.clubs[S.user].tier===6"), "W6: mula dari kelab Liga Amatur")
         # cabaran
-        await pg.evaluate("()=>{ACT.newfromtitle();ACT.chalsel('asia')}")
+        await pg.evaluate("()=>{baruGo();ACT.chalsel('asia')}")
         ok(await pg.evaluate("document.querySelectorAll('[role=tab]').length")==1 and await cnt()==20, "W6: cabaran Asia hanya tab Negeri")
         await pg.evaluate("()=>ACT.chalsel('local')")
         ok(await pg.evaluate("document.querySelectorAll('[role=tab]').length")==1, "W6: Anak Tempatan hanya tab Negeri")
         # kelab sendiri
-        await pg.evaluate("()=>{ACT.newfromtitle()}")
+        await pg.evaluate("()=>{baruGo()}")
         ok(await pg.evaluate("S.clubs[ownWeakest()].tier")==5 and 'Liga Kampung' in await pg.evaluate("document.body.innerText"), "W6: kelab sendiri ganti kelab Liga Kampung")
         # dunia lama
         await pg.goto(URL + "?seed=6&world=3"); await pg.wait_for_timeout(900)
-        await pg.evaluate("()=>ACT.newfromtitle()")
+        await pg.evaluate("()=>baruGo()")
         ok(await pg.evaluate("document.querySelectorAll('[role=tab]').length")==0 and await pg.evaluate("document.querySelectorAll('.ccard').length")==20, "W3: senarai asal 20 kelab tanpa tab")
         ok(not errs, f"tiada pageerror {errs}")
         await b.close()
