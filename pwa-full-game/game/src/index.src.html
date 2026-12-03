@@ -3760,7 +3760,7 @@ const CL_MSG={net:'Tiada sambungan internet. Save game anda di peranti selamat.'
   key:'Key ini tidak boleh guna simpanan server.',version:'Save game di server tidak sepadan dengan versi game. Mulakan semula game ini.',
   rate:'Tunggu seminit dan cuba lagi.',big:'Saiz save game terlalu besar untuk server. Guna eksport .pksave.',
   empty:'Tiada save game di server.',store:'Storan pelayar penuh, jadi sandaran tidak dapat dibuat. Eksport .pksave dan padam satu slot dahulu.'};
-const CL_CONSENT='Simpanan server menghantar kerjaya semasa anda ke server kami, termasuk nama pengurus. Ia diikat pada key anda dan tidak disulitkan hujung ke hujung. Anda boleh padam bila-bila masa. Jika key dibatalkan, data server dipadam selepas 30 hari.';
+const CL_CONSENT='Ciri ini menghantar kerjaya semasa anda ke server kami, termasuk nama pengurus. Ia diikat pada key anda dan tidak disulitkan hujung ke hujung. Anda boleh padam bila-bila masa. Jika key dibatalkan, data server dipadam selepas 30 hari.';
 function clGet(){try{return JSON.parse(localStorage.getItem('pk-cloud'))||{}}catch(e){return{}}}
 function clSet(o){try{localStorage.setItem('pk-cloud',JSON.stringify(Object.assign(clGet(),o)))}catch(e){}}
 function clLic(){try{const l=JSON.parse(localStorage.getItem('pk-lic')),d=localStorage.getItem('pk-did');return l&&l.key&&l.token&&d?{key:l.key,token:l.token,deviceId:d}:null}catch(e){return null}}
