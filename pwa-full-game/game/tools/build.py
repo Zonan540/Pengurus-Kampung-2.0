@@ -6,8 +6,8 @@ from PIL import Image
 
 R = Path(__file__).resolve().parent.parent
 SRC = (R / "src/index.src.html").read_text(encoding="utf-8")
-# 2.11.1 asal: d13748f2...7642. patch_2112.py (2.11.2), kemudian patch_212a, patch_212b, patch_212c (2.12) mengubah sumber. Hotfix 2.13.1: patch_30d, patch_30e, patch_2131 (selepas patch_213a/b/c).
-SRC_SHA = "397e326ca0c5ad86459b741814ea13c395f486827d02cc73d7ef474460cfe507"
+# 2.11.1 asal: d13748f2...7642. patch_2112.py (2.11.2), kemudian patch_212a, patch_212b, patch_212c (2.12) mengubah sumber. Hotfix 2.13.1: patch_30d, patch_30e, patch_2131 (selepas patch_213a/b/c). 2.13.2: patch_2132.
+SRC_SHA = "32512dbd83c23155adda2150d0297c5bcd0ca90afe0077d0bf3249bbb2116fcf"
 import os
 assert os.environ.get("PK_DEV") or hashlib.sha256(SRC.encode()).hexdigest() == SRC_SHA, "index.src.html bukan versi yang diaudit"
 GAME = re.search(r"const VERSION='([^']+)';const BUILD='([^']+)'", SRC)
