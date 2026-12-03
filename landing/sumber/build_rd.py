@@ -42,7 +42,7 @@ TESTI=[
 ('MRO','Saya enjoy gila main game ni. Jangan ingat mudah tau, tak pandai manage mahu kena pecat dalam 1st season'),
 ('Syazwan','Seronok main Pengurus Kampung—konsep dia fresh dan senang nak faham, tambah pula bila dapat bawa kelab naik sampai ke tahap liga tertinggi dan piala Asia. Moga ke depan boleh tambah lagi variasi event atau interaksi pemain/kelab supaya makin lama makin padu!'),
 ]
-testi=''.join(f'<figure class="tq frm"><blockquote><p>{q}</p></blockquote><figcaption>{n}</figcaption></figure>' for n,q in TESTI)
+testi=''.join(f'<figure class="tq frm"><blockquote><p>“{q}”</p></blockquote><figcaption>{n}</figcaption></figure>' for n,q in TESTI)
 
 html=f'''<!doctype html>
 <html lang="ms"><head><meta charset="utf-8">
