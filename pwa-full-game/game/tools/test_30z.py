@@ -12,7 +12,7 @@ def ok(c, m):
     if not c: fails.append(m)
 START = """async(a)=>{ACT.newfromtitle();const id=Object.keys(S.clubs).filter(k=>S.clubs[k].tier==3)[a.i];ACT.chalsel('');ACT.selclub(id);document.getElementById('mgr').value=a.mgr;ACT.startgame();
   const r=await (await fetch('/api/activate',{method:'POST',body:JSON.stringify({key:a.key,deviceId:a.dev})})).json();window.LIC={key:a.key,deviceId:a.dev,token:r.token};return r.ok}"""
-FAST = "{stepMs:120,pollMs:60,readyMs:6000,lobbyMs:9000,setMs:5000,revealMs:1500,graceMs:1500,lostMs:2500}"
+FAST = "{stepMs:120,pollMs:60,readyMs:6000,lobbyMs:9000,setMs:5000,revealMs:1500,graceMs:1500,lostMs:2500,awayMs:12000}"
 
 async def main():
     srv = subprocess.Popen(["node", "--experimental-strip-types", str(ROOT / "tools/cloud_server.mts")], env={**os.environ, "PORT": str(PORT)}, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
@@ -107,6 +107,20 @@ async def main():
             code = await host(); await join(code); await until(h, "N.status==='lobby'"); t = time.time()
             ok(await until(h, "N.status==='cancelled'&&N.error==='idle'", 14) and time.time() - t > 7, f"tiada siapa Sedia: bilik tutup ({time.time()-t:.1f}s)")
             ok(await until(g, "N.status==='cancelled'&&N.error==='idle'"), "kawan dimaklumkan bilik tutup kerana tiada Sedia")
+            # host keluar ke WhatsApp (app digantung lebih lama daripada had perlawanan): bilik mesti hidup
+            nap = lambda pg, ms: asyncio.create_task(pg.evaluate("ms=>{const e=Date.now()+ms;while(Date.now()<e){}}", ms))
+            await h.evaluate("async()=>{window.N=await mpHost({lic:LIC,timing:Object.assign(%s,{lobbyMs:40000})})}" % FAST); code = await h.evaluate("()=>N.code"); await h.wait_for_timeout(300)   # bilik lebih panjang daripada jumlah rehat dalam ujian
+            z = nap(h, 6000); await asyncio.sleep(3.5); await join(code); await g.wait_for_timeout(600)
+            ok(await g.evaluate("()=>N.status==='wait'&&!N.closed"), "kawan masuk semasa host di luar: menunggu, tak dibatalkan")
+            await z
+            ok(await until(h, "N.status==='lobby'", 5) and await until(g, "N.status==='lobby'", 5), "host kembali: dua-dua masuk bilik")
+            z = nap(h, 4000); await z; await h.wait_for_timeout(500)
+            ok(await h.evaluate("()=>N.status==='lobby'") and await g.evaluate("()=>N.status==='lobby'"), "host keluar sekejap dari bilik: bilik kekal")
+            z = nap(g, 4000); await z; await h.wait_for_timeout(500)
+            ok(await h.evaluate("()=>N.status==='lobby'") and await g.evaluate("()=>N.status==='lobby'"), "kawan keluar sekejap dari bilik: bilik kekal")
+            await g.evaluate("()=>{N.draft.lu.form='3-5-2';N.draft.tac.form='3-5-2';N.ready()}"); await h.evaluate("()=>N.ready()")
+            ok(await until(h, "N.status==='reveal'", 6) and await h.evaluate("()=>N.view.cards[1].form==='3-5-2'&&N.view.sides[1].form==='3-5-2'"), "kad kelab ikut formasi yang dipilih dalam bilik")
+            await h.evaluate("()=>N.leave()"); await until(g, "N.status==='cancelled'")
             # 5. kod salah
             await join("ZZZZZZ"); ok(await g.evaluate("()=>N.status==='error'&&N.error==='no_room'"), "kod salah ditolak")
             ok(not errs, f"tiada pageerror {errs[:2]}")

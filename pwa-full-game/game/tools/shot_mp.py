@@ -39,6 +39,8 @@ async def main():
             await shot(h, "1-masuk")
             await tap(h, "mpcreate"); await until(h, "MPU.N&&MPU.N.code"); await h.wait_for_timeout(400)
             await shot(h, "2-kod")
+            await h.evaluate("()=>{window.SHARED=null;navigator.share=async d=>{window.SHARED=d.text}}"); await tap(h, "mpshare")
+            ok(await h.evaluate("()=>!!SHARED&&SHARED.includes(MPU.N.code)"), "butang Kongsi kod hantar teks berserta kod")
             code = await h.evaluate("()=>MPU.N.code")
             await g.fill("#mpcode", code.lower()); await tap(g, "mpjoin")
             await until(h, "MPU.N.status==='lobby'"); await until(g, "MPU.N&&MPU.N.status==='lobby'"); await h.wait_for_timeout(500)
