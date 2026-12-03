@@ -236,7 +236,7 @@ select.place.sub{border-color:var(--info);color:var(--info)}
 .tabs.seg.mpm-tb button{font-size:.8rem;padding-left:2px;padding-right:2px}
 .mpr-box{gap:0}.mpr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
 .mpr .n{overflow-wrap:anywhere;line-height:1.2}.mpr small{display:block;color:var(--mute);font-size:.72rem}.mpr b.hi{color:var(--win)}.mpr b.lo{color:var(--loss)}
-.mpr-s{color:var(--hot);font-style:normal}.mpr-best{margin:0;font-size:.88rem}
+.mp-siri{margin:6px 0 0;text-align:center;font-size:.9rem}.mpr-s{color:var(--hot);font-style:normal}.mpr-best{margin:0;font-size:.88rem}
 .mp-cards canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
 .mp-day{border-radius:8px;padding:10px 12px;text-align:center;border:1px solid var(--line)}
 .mp-day.siang{background:linear-gradient(#2f6fc4,#1b4686)}.mp-day.malam{background:linear-gradient(#050a1c,#141f45)}
@@ -3758,7 +3758,7 @@ function mpCmd(M,s,c){if(s!==0&&s!==1)return{ok:false,why:'pihak'};if(M.m.done)r
 
 // ----- peringkat 2: sambungan (host kira, kawan terima). UI hanya baca N.view / N.status dan panggil N.ready(), N.cmd(), N.leave().
 // N.view datang daripada peranti lain di pihak kawan: UI WAJIB guna esc() untuk semua teks.
-const MP_T={stepMs:1500,pollMs:1500,readyMs:120000,lobbyMs:600000,setMs:180000,revealMs:15000,graceMs:10000,lostMs:60000,awayMs:600000,url:'/api/mp'};
+const MP_T={stepMs:1500,pollMs:1500,readyMs:120000,lobbyMs:600000,setMs:180000,revealMs:15000,graceMs:10000,lostMs:60000,awayMs:600000,doneMs:600000,url:'/api/mp'};
 const MP_STORE='pk3-mp';
 const mpVer=()=>VERSION+'|'+BUILD;
 // rating sama formula dengan finishMatch kerjaya, tanpa gauss() supaya stabil bila dipapar semasa main
@@ -3783,7 +3783,9 @@ function mpBase(o){const T=Object.assign({},MP_T,o.timing||{});const N={T,status
   return N}
 const MP_FATAL=['no_room','unknown','format'];
 
-// Aliran: wait (tunggu kawan) > lobby (atur pasukan, tekan Sedia) > reveal (paparan 15 saat) > play / ht > done.
+// Aliran: wait (tunggu kawan) > lobby (atur pasukan, tekan Sedia) > reveal (paparan 15 saat) > play / ht > done > lobby (Main lagi).
+// Medan ready kawan: base=(pusingan-1)*10; base+1 Sedia di bilik, base+2 Sedia babak kedua, base+9 mahu Main lagi.
+const mpBaseR=rd=>(rd-1)*10;
 // N.draft = susunan yang sedang diatur (salinan; simpanan kerjaya tak disentuh). N.deadline = bila kira detik semasa tamat.
 const mpClone=o=>o?JSON.parse(JSON.stringify(o)):o;
 const mpSideInfo=k=>({name:k.name,mgr:k.mgr,tier:k.tier,kit:k.kit});
@@ -3793,36 +3795,40 @@ async function mpHost(o){const N=mpBase(o);N.side=0;N.mode=o.mode==='asal'?'asal
   if(!r.ok){N.stop('error',r.error);return N}
   N.code=r.code;N.joinBy=r.joinBy;const rt=r.rt;let M=null,join=null,final=null,wantFinal=false,mine=null,night=false,cards=null;
   let stage=1,myReady=0,guestReady=0,deadline=0,nextStep=0,nextSync=0,lastOk=Date.now(),ack=0,seq=0,dirty=false,res=[];
+  let rd=1,myAgain=0;const ser=[0,0,0];   // siri: [host menang, seri, kawan menang]
   const ready=[0,0];const left=()=>Math.max(0,deadline-Date.now());
   const until=ms=>{deadline=Date.now()+ms;N.deadline=deadline};
   const snap=()=>{
-    if(N.status==='lobby')N.view={status:'lobby',stage:1,mode:N.mode,sides:[mpSideInfo(pack),mpSideInfo(join)],ready:ready.slice(),left:left()};
-    else if(M)N.view=mpView(M,{stage,ack,res:res.slice(-6),ready:[myReady,guestReady],left:left(),status:N.status,mode:N.mode,night,cards});
+    if(N.status==='lobby')N.view={status:'lobby',stage:1,rd,ser:ser.slice(),mode:N.mode,sides:[mpSideInfo(pack),mpSideInfo(join)],ready:ready.slice(),left:left()};
+    else if(M)N.view=mpView(M,{stage,ack,res:res.slice(-6),ready:[myReady,guestReady],left:left(),status:N.status,mode:N.mode,night,cards,rd,ser:ser.slice(),again:[myAgain,guestReady===mpBaseR(rd)+9?1:0]});
     else return N.emit();
     dirty=true;nextSync=0;N.emit()};
   N.setMode=v=>{if((N.status!=='wait'&&N.status!=='lobby')||ready[0]||ready[1]||(v!=='asal'&&v!=='seimbang'))return false;N.mode=v;snap();return true};
   N.ready=()=>{if(N.status==='lobby'&&!ready[0]){mine=mpClone(N.draft);ready[0]=1;if(!ready[1])until(N.T.setMs);snap()}else if(M&&N.status==='ht'){myReady=stage;snap()}};
+  N.again=()=>{if(N.closed||N.status!=='done'||myAgain)return;myAgain=1;snap()};
+  const rematch=()=>{rd++;M=null;stage=1;myReady=0;guestReady=0;myAgain=0;res=[];ready[0]=ready[1]=0;mine=null;cards=null;join=final||join;final=null;wantFinal=false;N.status='lobby';lastOk=Date.now();until(N.T.lobbyMs);snap()};
   N.cmd=c=>{if(!M||(N.status!=='play'&&N.status!=='ht'))return{ok:false,why:'belum'};const x=mpCmd(M,0,c);snap();return x};
   const bye=()=>mpApi(N.T,{action:'leave',code:N.code,rt});
   N.leave=()=>{bye();N.stop('closed')};
   const reveal=()=>{const g=final||join;M=mpNew(mine,g,N.mode);M.info=[mine,g];cards=[mine,g].map((k,s)=>k.card?Object.assign({},k.card,{form:M.m.sides[s].form}):null);night=Math.random()<.5;N.status='reveal';until(N.T.revealMs);snap()};
   const kick=()=>{N.status='play';mpStep(M);nextStep=Date.now()+N.T.stepMs;snap()};
   async function sync(){const sent=dirty&&N.view;if(sent){dirty=false;seq++}
-    const r=await mpApi(N.T,Object.assign({action:'host',code:N.code,rt,needPack:!join||(wantFinal&&!final)},sent?{seq,state:N.view}:{}));
+    const r=await mpApi(N.T,Object.assign({action:'host',code:N.code,rt,needPack:!join||(wantFinal&&!final),kick:M?rd:rd-1},sent?{seq,state:N.view}:{}));
     if(N.closed)return;
     if(!r.ok){if(sent)dirty=true;if(MP_FATAL.includes(r.error))N.stop('error',r.error);return}
-    lastOk=Date.now();wantFinal=!!r.final;
+    lastOk=Date.now();const sedia=r.ready===mpBaseR(rd)+1;wantFinal=!!r.final&&sedia;   // pek pusingan lama tak dikira
     if(!M){
-      if(r.guest){if(r.final)final=r.guest;if(!join)join=r.guest}
+      if(r.guest){if(r.final&&sedia)final=r.guest;if(!join)join=r.guest}
       if(N.status==='wait'){if(join){N.status='lobby';until(N.T.lobbyMs);snap()}else if(Date.now()>r.joinBy)N.stop('error','expired')}
-      if(N.status==='lobby'&&r.ready===1&&final&&!ready[1]){ready[1]=1;if(!ready[0])until(N.T.setMs);snap()}
+      if(N.status==='lobby'&&sedia&&final&&!ready[1]){ready[1]=1;if(!ready[0])until(N.T.setMs);snap()}
     }else{
-      guestReady=r.ready;let changed=false;
+      let changed=N.status==='done'&&(r.ready===mpBaseR(rd)+9)!==(guestReady===mpBaseR(rd)+9);guestReady=r.ready;
       for(const x of r.cmds.slice().sort((a,b)=>a.n-b.n))if(x.n>ack){ack=x.n;const z=N.status==='play'||N.status==='ht'?mpCmd(M,1,x.c):{ok:false,why:'belum'};res.push({n:x.n,ok:z.ok,why:z.why});changed=true}
       if(changed)snap();
     }
     const gone=r.peerLeft||(r.peerAge!==null&&r.peerAge>(N.status==='wait'||N.status==='lobby'?N.T.awayMs:N.T.lostMs));N.peerGone=gone;
-    if(gone&&(N.status==='lobby'||N.status==='reveal')){bye();N.stop('cancelled','peer')}}
+    if(gone&&(N.status==='lobby'||N.status==='reveal')){bye();N.stop('cancelled','peer')}
+    else if(r.peerLeft&&N.status==='done'){bye();N.stop('done','left')}}
   let busy=false,beat=Date.now();
   const tick=async()=>{if(N.closed)return;try{const now=Date.now();
       if(now-beat>Math.min(4000,N.T.lostMs/2)&&(N.status==='wait'||N.status==='lobby'))lastOk=now;beat=now;
@@ -3833,9 +3839,10 @@ async function mpHost(o){const N=mpBase(o);N.side=0;N.mode=o.mode==='asal'?'asal
           else if(!ready[0])N.ready();                                   // masa habis: guna susunan terakhir
           else if(now>=deadline+N.T.graceMs){ready[1]=1;snap()}}}        // kawan tak sempat hantar: guna pek semasa dia masuk
       else if(N.status==='reveal'){if(now>=deadline)kick()}
-      else if(N.status==='ht'){if((myReady===stage&&guestReady===stage)||now>=deadline)kick()}
-      else if(N.status==='play'&&now>=nextStep){nextStep=now+N.T.stepMs;mpStep(M);if(M.m.done)N.status='done';else if(M.m.phase==='HT'){stage=2;N.status='ht';until(N.T.readyMs)}snap()}
-      if(!N.closed&&!busy&&now>=nextSync){busy=true;nextSync=now+N.T.pollMs;sync().then(()=>{if(!N.closed&&N.status==='done'&&!dirty)N.stop('done')}).catch(e=>logErr((e&&e.message)||e,'mp')).finally(()=>{busy=false})}
+      else if(N.status==='ht'){if((myReady===stage&&guestReady===mpBaseR(rd)+stage)||now>=deadline)kick()}
+      else if(N.status==='done'){if(myAgain&&guestReady===mpBaseR(rd)+9)rematch();else if(now>=deadline){bye();N.stop('done','timeout')}}
+      else if(N.status==='play'&&now>=nextStep){nextStep=now+N.T.stepMs;mpStep(M);if(M.m.done){const[a,b]=M.m.sc;ser[a>b?0:a<b?2:1]++;N.status='done';until(N.T.doneMs)}else if(M.m.phase==='HT'){stage=2;N.status='ht';until(N.T.readyMs)}snap()}
+      if(!N.closed&&!busy&&now>=nextSync){busy=true;nextSync=now+N.T.pollMs;sync().catch(e=>logErr((e&&e.message)||e,'mp')).finally(()=>{busy=false})}
       if(!N.closed&&N.status!=='done'&&now-lastOk>N.T.lostMs)N.stop('cancelled','net');
     }catch(e){logErr((e&&e.message)||e,'mp');N.stop('error','engine')}
     if(!N.closed)N.timer=setTimeout(tick,50)};
@@ -3848,30 +3855,33 @@ async function mpJoin(o){const N=mpBase(o);N.side=1;let rt,n=0;N.draft=o.pack?mp
     const r=await mpApi(N.T,Object.assign({action:'join',code:o.code,v:mpVer(),pack:N.draft},lic));
     if(!r.ok){N.stop('error',r.error);return N}N.code=r.code;rt=r.rt}
   const keep=()=>{try{localStorage.setItem(MP_STORE,JSON.stringify({code:N.code,rt,n}))}catch(e){}};keep();
-  let queue=[],ready=0,got=false,final=null,since=-1,lastOk=Date.now();
+  let queue=[],ready=0,got=false,final=null,since=-1,lastOk=Date.now(),rd=1;const base=()=>mpBaseR(rd);
   const st=()=>N.view&&N.view.status;
-  N.ready=()=>{if(st()==='lobby'&&!ready&&N.draft){ready=1;final=mpClone(N.draft);N.emit()}else if(st()==='ht'){ready=N.view.stage;N.emit()}};
-  Object.defineProperty(N,'sentReady',{get:()=>ready>0});
+  N.ready=()=>{if(st()==='lobby'&&ready<=base()&&N.draft){ready=base()+1;final=mpClone(N.draft);N.emit()}else if(st()==='ht'){ready=base()+N.view.stage;N.emit()}};
+  N.again=()=>{if(!N.closed&&st()==='done'){ready=base()+9;N.emit()}};
+  Object.defineProperty(N,'sentReady',{get:()=>ready>base()});Object.defineProperty(N,'sentAgain',{get:()=>ready===base()+9});
   N.cmd=c=>{if(st()!=='play'&&st()!=='ht')return{ok:false,why:'belum'};n=Math.max(n,N.view.ack||0)+1;queue.push({n,c});keep();return{ok:true,n}};
   N.leave=()=>{mpApi(N.T,{action:'leave',code:N.code,rt});N.stop('closed')};
   const tick=async()=>{if(N.closed)return;const began=Date.now();
-    if(st()==='lobby'&&!ready&&N.view.ready[0]&&Date.now()>=N.deadline)N.ready();   // masa habis: guna susunan terakhir
-    const body={action:'guest',code:N.code,rt,ready,since,cmds:queue};if(ready===1&&!got&&final)body.pack=final;
+    if(st()==='lobby'&&ready<=base()&&N.view.ready[0]&&Date.now()>=N.deadline)N.ready();   // masa habis: guna susunan terakhir
+    const body={action:'guest',code:N.code,rt,ready,since,cmds:queue};if(ready===base()+1&&!got&&final)body.pack=final;
     const r=await mpApi(N.T,body);
     if(N.closed)return;
-    if(!r.ok){if(MP_FATAL.includes(r.error)||r.error==='pack')N.stop('error',r.error);else{N.offline=Date.now()-lastOk;if(N.offline>N.T.lostMs&&N.status!=='lost'){N.status='lost';N.emit()}}}
-    else{lastOk=Date.now();N.offline=0;if(r.got&&body.pack)got=true;
+    if(!r.ok){if(N.view&&N.view.done&&(MP_FATAL.includes(r.error)||Date.now()>N.deadline+N.T.graceMs)){N.stop('done','left');return}
+      if(MP_FATAL.includes(r.error)||r.error==='pack')N.stop('error',r.error);else{N.offline=Date.now()-lastOk;if(N.offline>N.T.lostMs&&N.status!=='lost'){N.status='lost';N.emit()}}}
+    else{lastOk=Date.now();N.offline=0;if(r.got&&body.pack&&body.ready===base()+1)got=true;
       if(r.state){since=r.seq;N.view=r.state;N.deadline=Date.now()+(r.state.left||0);queue=queue.filter(x=>!(x.n<=N.view.ack));
-        if(N.view.status==='lobby'&&N.view.ready[1]&&!ready){ready=1;got=true}}   // sambung semula selepas sudah Sedia
+        const vr=N.view.rd|0||1;if(vr!==rd){rd=vr;got=false;final=null;queue=[];if(ready<=base())ready=0}   // pusingan baharu (atau sambung semula)
+        if(N.view.status==='lobby'&&N.view.ready[1]&&ready<=base()){ready=base()+1;got=true}}   // sambung semula selepas sudah Sedia
       N.status=st()||'wait';N.emit();
-      if(N.view&&N.view.done){N.stop('done');return}
-      if(r.peerLeft||(r.peerAge!==null&&r.peerAge>(!N.view||N.view.status==='lobby'?N.T.awayMs:N.T.lostMs))){const v=N.view;
+      if(N.view&&N.view.done){if(r.peerLeft||Date.now()>N.deadline+N.T.graceMs){N.stop('done',Date.now()>=N.deadline-3000?'timeout':'left');return}}
+      else if(r.peerLeft||(r.peerAge!==null&&r.peerAge>(!N.view||N.view.status==='lobby'?N.T.awayMs:N.T.lostMs))){const v=N.view;
         N.stop('cancelled',v&&v.status==='lobby'&&!v.ready[0]&&!v.ready[1]&&Date.now()>=N.deadline-5000?'idle':'peer');return}}
     N.timer=setTimeout(tick,Math.max(Math.min(300,N.T.pollMs),N.T.pollMs-(Date.now()-began)))};
   tick();return N}
 
 // ----- peringkat 3: skrin. Semua teks daripada N.view ialah data peranti lain: wajib mpE() / mpC() / mpN().
-const MPU={N:null,tab:'xi',slot:null,code:'',html:'',timer:null,busy:false,test:null,wake:null,cardKey:''};
+const MPU={N:null,tab:'xi',slot:null,code:'',html:'',rd:null,timer:null,busy:false,test:null,wake:null,cardKey:''};
 const mpE=v=>esc(String(v==null?'':v)).replace(/'/g,'&#39;');
 const mpN=(v,d)=>Number.isFinite(+v)?+v:(d||0);
 const mpC=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d;
@@ -3912,7 +3922,7 @@ function mpAsk(){mpAskClose();const d=document.createElement('div');d.id='mpask'
   d.innerHTML=`<div class="panel"><h3>Keluar bilik?</h3><p>${mpAskText(MPU.N)}</p><button class="btn primary" data-act="mpstay">Kekal</button><button class="btn sm bad" data-act="mpleave">Keluar</button></div>`;document.body.appendChild(d);d.querySelector('button').focus()}
 function mpAskClose(){const d=document.getElementById('mpask');if(d)d.remove()}
 async function mpWake(on){try{if(on&&!MPU.wake&&navigator.wakeLock&&document.visibilityState==='visible'){MPU.wake=await navigator.wakeLock.request('screen');MPU.wake.addEventListener('release',()=>{MPU.wake=null})}else if(!on&&MPU.wake){const w=MPU.wake;MPU.wake=null;await w.release()}}catch(e){}}
-function mpStarted(N){if(!document.getElementById('mpx')){N.leave();return}MPU.N=N;MPU.busy=false;mpMatchReset();if(N.draft)mpDraftPrep(N.draft);MPU.tab='xi';MPU.slot=null;N.on=()=>{if(MPU.N===N)mpUI()};mpUI()}
+function mpStarted(N){if(!document.getElementById('mpx')){N.leave();return}MPU.N=N;MPU.rd=null;MPU.busy=false;mpMatchReset();if(N.draft)mpDraftPrep(N.draft);MPU.tab='xi';MPU.slot=null;N.on=()=>{if(MPU.N===N)mpUI()};mpUI()}
 async function mpGoHost(){if(MPU.busy)return;MPU.busy=true;mpUI();const p=mpPack(S.user);mpDraftPrep(p);mpStarted(await mpHost(Object.assign({pack:p},MPU.test||{})))}
 async function mpGoJoin(resume){if(MPU.busy)return;const el=document.getElementById('mpcode');if(el)MPU.code=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   if(!resume&&MPU.code.length!==6){showToast('Kod bilik ada 6 aksara.');return}MPU.busy=true;mpUI();let o=resume?{resume:true}:{code:MPU.code};
@@ -3932,6 +3942,8 @@ function mpTick(inner){const N=MPU.N;if(!N)return;if(inner!==true&&document.getE
 function mpPitch(marks,kit,act){const[k1,k2]=mpKit(kit);return `<div class="mpp">${marks.map((m,i)=>{const x=clamp(mpN(m.x,50),8,92),y=clamp(100-mpN(m.y,50),7,93);
   const tag=act?'button':'div';return `<${tag} class="mpm ${act&&MPU.slot===i?'on':''}" style="left:${x}%;top:${y}%" ${act?`data-act="mpslot" data-arg="${i}"`:''}><i style="background:${k1};border-color:${k2}">${mpE(m.pos)}</i><span>${mpE(mpShort(m.name))}</span></${tag}>`}).join('')}</div>`}
 function mpHead(title,sub,right){return `<div class="mpx-h"><div><div class="lbl">${title}</div><h2>${sub}</h2></div>${right||''}</div>`}
+function mpSeries(v){const s=v&&v.ser;if(!Array.isArray(s)||!(mpN(s[0])+mpN(s[1])+mpN(s[2])))return'';
+  const nm=i=>mpE(((v.sides&&v.sides[i])||{}).mgr||((v.sides&&v.sides[i])||{}).name);return `<p class="mp-siri">Siri: <b>${nm(0)} ${mpN(s[0])}</b> · Seri ${mpN(s[1])} · <b>${nm(1)} ${mpN(s[2])}</b></p>`}
 function mpFoot(main){return `<div class="mpx-f"><button class="btn sm bad" data-act="mpquit">Keluar</button>${main||''}</div>`}
 const mpNet='<p class="mute" style="font-size:.82rem">Perlu talian internet yang stabil. Biarkan game terbuka dan skrin menyala sehingga tamat.</p>';
 function mpMenu(){const have=S&&S.user&&S.lu;return mpHead('Perlawanan persahabatan','Main dengan kawan','<button class="btn sm" data-act="mpclose">Tutup</button>')+
@@ -3961,7 +3973,7 @@ function mpSetupSP(d){const xi=d.lu.xi.map(id=>d.players.find(p=>p.id===id)).fil
   const row=(k,label,val)=>`<label class="mp-sel"><span>${label}</span><select data-chg="mpsp" data-arg="${k}"><option value="">Automatik</option>${xi.map(p=>`<option value="${mpE(p.id)}" ${val===p.id?'selected':''}>${mpE(p.name)}</option>`).join('')}</select></label>`;
   return `<section class="panel">${row('cap','Kapten',(d.cap||[])[0])}${Object.entries(SPK).map(([k,l])=>row(k,l,d.sp[k])).join('')}</section>`}
 function mpLobby(N){const v=N.view,me=N.side,opp=v.sides[1-me]||{},d=N.draft,locked=!!(v.ready[0]||v.ready[1]),mine=!!v.ready[me]||(me===1&&N.sentReady),theirs=!!v.ready[1-me];
-  const head=mpHead('Lawan anda',mpE(opp.name),`<div style="text-align:right"><div class="lbl">${theirs?'Lawan sudah Sedia':mine?'Masa lawan':'Bilik'}</div><div class="mp-clock" data-mpclock></div></div>`)+`<p class="mute" style="margin-top:-8px">Pengurus ${mpE(opp.mgr)}</p>`;
+  const head=mpHead('Lawan anda',mpE(opp.name),`<div style="text-align:right"><div class="lbl">${theirs?'Lawan sudah Sedia':mine?'Masa lawan':'Bilik'}</div><div class="mp-clock" data-mpclock></div></div>`)+`<p class="mute" style="margin-top:-8px">Pengurus ${mpE(opp.mgr)}</p>`+mpSeries(v);
   if(mine)return head+`<section class="panel" style="text-align:center"><h2>Menunggu lawan…</h2><p class="mute">${theirs?'Kedua-dua sudah Sedia.':'Susunan anda sudah dihantar. Perlawanan bermula selepas lawan tekan Sedia atau masanya habis.'}</p></section>${mpModeBox(N,v.mode,true)}${mpNet}`+mpFoot();
   if(!d)return head+'<section class="panel"><p>Muatkan kerjaya untuk menyusun pasukan.</p></section>'+mpFoot();
   const tabs=[['xi','Pasukan'],['tac','Taktik'],['sp','Set piece']];
@@ -4152,7 +4164,9 @@ function mpMatchUpdate(){const N=MPU.N;if(!N||!N.view||!document.getElementById(
   if(!done&&N.side===0&&N.peerGone)ban.push('<div class="banner warn">Lawan terputus. Perlawanan diteruskan dengan taktik terakhirnya.</div>');
   if(!done&&v.status==='ht')ban.push(`<div class="banner">Separuh masa. Babak kedua dalam <b data-mpclock></b>${MPU.htDone?'. Menunggu lawan…':', atau sebaik dua-dua tekan Sedia.'}</div>`);
   if(!done&&MPU.notice){const n=MPU.notice;ban.push(`<div class="banner off">Lawan (${mpE(n.t)}): <b>${mpE(n.in)}</b> masuk, ${mpE(n.out)} keluar.</div>`)}
-  if(done){const mine=mpN(v.sc&&v.sc[me]),theirs=mpN(v.sc&&v.sc[1-me]);ban.push(`<div class="banner ${mine<theirs?'warn':''}"><b>${mine>theirs?'Anda menang!':mine<theirs?'Anda kalah.':'Seri.'}</b> Perlawanan persahabatan: simpanan kerjaya anda tidak berubah.</div>`)}
+  if(done){const mine=mpN(v.sc&&v.sc[me]),theirs=mpN(v.sc&&v.sc[1-me]);ban.push(`<div class="banner ${mine<theirs?'warn':''}"><b>${mine>theirs?'Anda menang!':mine<theirs?'Anda kalah.':'Seri.'}</b> Perlawanan persahabatan: simpanan kerjaya anda tidak berubah.</div>`+mpSeries(v));
+    const ag=v.again||[],want=me===1?N.sentAgain:!!ag[0];
+    ban.push(N.closed?'<div class="banner off">Bilik sudah ditutup.</div>':`<div class="banner off">${ag[1-me]&&!want?'<b>Lawan mahu main lagi!</b> ':want?'Menunggu lawan… ':''}Bilik ditutup dalam <b data-mpclock></b> jika tidak disambung.</div>`)}
   mpSet('mpm-ban',ban.join(''));
   const last=(v.log||[])[(v.log||[]).length-1];const lb=document.getElementById('mpm-last');if(lb)lb.className='mpm-last'+(last&&last[2]==='goal'?' goal':'');
   mpSet('mpm-last',last?`<b class="num">${mpE(last[0])}</b> ${mpE(last[3])}`:'');
@@ -4164,7 +4178,7 @@ function mpMatchUpdate(){const N=MPU.N;if(!N||!N.view||!document.getElementById(
   // jangan ganti butang di bawah jari pemain
   const body=document.getElementById('mpm-body');const typing=body.contains(document.activeElement)&&document.activeElement.tagName==='SELECT';
   if(!(MPU.hold>Date.now())&&!typing)mpSet('mpm-body',MPU.mtab==='stat'?mpTabStat(v):MPU.mtab==='taktik'?mpTabTaktik(N,v):MPU.mtab==='tukar'?(done?mpTabRating(N,v):mpTabTukar(N,v)):MPU.mtab==='kad'?mpTabKad():mpTabUlasan(v));
-  mpSet('mpm-foot',done?'<button class="btn primary" data-act="mpclose">Tutup</button>':
+  mpSet('mpm-foot',done?(N.closed?'<button class="btn primary" data-act="mpclose">Tutup</button>':`<button class="btn sm bad" data-act="mpquit">Keluar</button><button class="btn primary" data-act="mpagain" ${(me===1?N.sentAgain:(v.again||[])[0])?'disabled':''}>Main lagi</button>`):
     `<button class="btn sm bad" data-act="mpquit">Keluar</button>`+sndBtn()+(v.status==='ht'&&!MPU.htDone?'<button class="btn primary" data-act="mpready">Sedia babak kedua</button>':''));
   mpTick(true)}
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mpm-body'))MPU.hold=Date.now()+700},true);
@@ -4183,6 +4197,8 @@ function mpScreen(){const N=MPU.N;if(!N)return mpMenu();
   return mpMatch()}
 function mpUI(){const el=document.getElementById('mpx');if(!el)return;const N=MPU.N;const html=`<div class="mpx-w">${mpScreen()}</div>`;
   mpWake(!!N&&!N.closed);if(!N||N.closed)mpAskClose();
+  // pusingan baharu: buang keadaan perlawanan lepas
+  const vr=N&&N.view?mpN(N.view.rd,1):1;if(vr!==MPU.rd){const first=MPU.rd==null;MPU.rd=vr;if(!first){mpMatchReset();MPU.tab='xi';MPU.slot=null;el.scrollTop=0}}
   if(html!==MPU.html){MPU.html=html;const y=el.scrollTop;el.innerHTML=html;el.scrollTop=y;mpTick()}
   if(N&&N.view&&N.status==='reveal')mpDrawCards(N);
   if(SND.amb&&!LIVE&&!document.getElementById('mpm-sb'))sndStop();
@@ -5887,7 +5903,7 @@ function go(){const slow=UI.viaBtn;UI.viaBtn=0;if(LIVE||S.over)return;if(!S.user
 function val(id){const el=document.getElementById(id);return el?el.value:''}
 function rerenderModalPlayer(pid,r){save();render();mPlayer(pid,r)}
 const ACT={
-  mpopen:()=>mpOpen(),mpclose:()=>mpClose(),mpcreate:()=>mpGoHost(),mpjoin:()=>mpGoJoin(),mpresume:()=>mpGoJoin(true),mpquit:()=>mpQuit(),mpcopy:()=>mpCopy(),mpshare:()=>mpShare(),mpkaddl:()=>mpKadDownload(),mpkadshare:()=>mpKadShare(),mpready:()=>{if(MPU.N){if(MPU.N.status==='ht')MPU.htDone=true;MPU.N.ready();mpUI()}},
+  mpopen:()=>mpOpen(),mpclose:()=>mpClose(),mpcreate:()=>mpGoHost(),mpjoin:()=>mpGoJoin(),mpresume:()=>mpGoJoin(true),mpquit:()=>mpQuit(),mpagain:()=>{if(MPU.N){MPU.N.again();mpUI()}},mpcopy:()=>mpCopy(),mpshare:()=>mpShare(),mpkaddl:()=>mpKadDownload(),mpkadshare:()=>mpKadShare(),mpready:()=>{if(MPU.N){if(MPU.N.status==='ht')MPU.htDone=true;MPU.N.ready();mpUI()}},
   mpmode:a=>{if(MPU.N&&MPU.N.setMode){MPU.N.setMode(a);mpUI()}},mptab:a=>{MPU.tab=a;mpUI()},mpslot:a=>{MPU.slot=MPU.slot===+a?null:+a;mpUI()},mppick:a=>{mpPick(MPU.N.draft,MPU.slot,a);MPU.slot=null;mpUI()},
   mpbench:a=>{mpBench(MPU.N.draft,a);mpUI()},
   mpopp:()=>{MPU.opp=!MPU.opp;MPU.hold=0;mpUI()},mpstay:()=>mpAskClose(),mpleave:()=>mpClose(),

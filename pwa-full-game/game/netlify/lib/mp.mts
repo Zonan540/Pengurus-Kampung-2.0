@@ -14,7 +14,7 @@ const bad = (status: number, error: string): Out => ({ status, body: { error } }
 const ok = (body: object = {}): Out => ({ status: 200, body: { ok: true, ...body } })
 
 export const CODE_MS = 10 * 60 * 1000          // kod hidup 10 minit
-export const ROOM_MS = 60 * 60 * 1000          // bilik dibuang selepas ini
+export const ROOM_MS = 60 * 60 * 1000          // bilik dibuang selepas ini, dikira semula setiap sepak mula
 export const MAX_BODY = 256 * 1024
 export const MAX_STATE = 96 * 1024
 export const MAX_CMDS = 40
@@ -87,6 +87,8 @@ const cleanCmds = (v: unknown) => !Array.isArray(v) ? [] : v.slice(0, MAX_CMDS)
   .map((x: any) => ({ n: x.n, c: x.c }))
 
 const read = async (st: MpStore, k: string) => (await st.getWithMetadata(k, { type: "json" }))?.data as any
+// masa terakhir bilik dianggap segar: dibuat, atau sepak mula terkini (disimpan dalam blob host)
+const fresh = async (st: MpStore, code: string, room: any) => Math.max(room.at, (await read(st, code + "/h"))?.kickAt ?? 0)
 const drop = async (st: MpStore, code: string) => { for (const x of ["r", "g", "h", "i"]) await st.delete(code + "/" + x).catch(() => null) }
 
 export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()): Promise<Out> {
@@ -107,7 +109,7 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
       for (let i = 0; i < 5; i++) {
         const code = newCode()
         const old = await read(st, code + "/r")
-        if (old) { if (now - old.at < ROOM_MS) continue; await drop(st, code) }
+        if (old) { if (now - (await fresh(st, code, old)) < ROOM_MS) continue; await drop(st, code) }
         const w = await st.setJSON(code + "/r", { at: now, v, h: sha(rt), kh, pack }, { onlyIfNew: true })
         if (w.modified) return ok({ code, rt, joinBy: now + CODE_MS })
       }
@@ -130,7 +132,7 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
   const code = cleanCode(b.code)
   if (!code || typeof b.rt !== "string" || b.rt.length > 100) return bad(400, "format")
   const room = await read(st, code + "/r")
-  if (!room || now - room.at > ROOM_MS) return bad(404, "no_room")
+  if (!room || now - (await fresh(st, code, room)) > ROOM_MS) return bad(404, "no_room")
   const h = sha(b.rt)
   const guest = await read(st, code + "/g")
   const side = h === room.h ? 0 : guest && h === guest.h ? 1 : -1
@@ -152,7 +154,10 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
       if (!Number.isInteger(b.seq) || b.seq < 0 || JSON.stringify(b.state).length > MAX_STATE) return bad(413, "too_big")
       state = b.state; seq = b.seq
     }
-    await st.setJSON(mine, { at: now, seq, state, left: !!prev?.left })
+    // kick = bilangan perlawanan yang sudah disepak mula; naik = had bilik dikira semula
+    let kick = prev?.kick ?? 0, kickAt = prev?.kickAt
+    if (Number.isInteger(b.kick) && b.kick > kick && b.kick < 1000 && guest) { kick = b.kick; kickAt = now }
+    await st.setJSON(mine, { at: now, seq, state, left: !!prev?.left, kick, kickAt })
     // "final" = kawan sudah hantar susunan bersama Sedia; selagi belum, pek semasa dia masuk
     return ok({
       guest: guest && b.needPack ? other?.pack ?? guest.pack : undefined, final: !!other?.pack, joined: !!guest, joinBy: room.at + CODE_MS,
@@ -180,7 +185,8 @@ export async function purgeRooms(st: MpStore, now = Date.now()): Promise<number>
   for (const x of (await st.list()).blobs) {
     if (!x.key.endsWith("/r")) continue
     const r = await read(st, x.key)
-    if (r && now - r.at > ROOM_MS) { await drop(st, x.key.slice(0, -2)); n++ }
+    const code = x.key.slice(0, -2)
+    if (r && now - (await fresh(st, code, r)) > ROOM_MS) { await drop(st, code); n++ }
   }
   return n
 }

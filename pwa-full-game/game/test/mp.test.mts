@@ -120,3 +120,19 @@ test("bilik: pek susunan akhir dihantar bersama Sedia, host ambil yang terkini; 
   assert.equal(k.name, "bK/b"); assert.equal(k.mgr, "AB"); assert.equal(k.ovr, 99); assert.equal(k.stars, 5); assert.equal(k.val, 0)
   assert.equal(k.crest.shape, "bulat"); assert.equal(k.crest.txt, "img"); assert.equal(k.kit[0], "#0f8fa8"); assert.equal(k.tag.length, 4); assert.ok(!("jahat" in k))
 })
+test("had 1 jam dikira semula setiap sepak mula, bukan setiap tinjauan", async () => {
+  const { st, auth, call } = await setup()
+  const c = (await call({ ...auth[0], action: "create" })).body
+  const j = (await call({ ...auth[1], action: "join", code: c.code })).body
+  const H = (o: any, t: number) => call({ action: "host", code: c.code, rt: c.rt, ...o }, t)
+  const min = 60 * 1000
+  assert.equal((await H({ kick: 1 }, T0 + 50 * min)).status, 200)
+  assert.equal((await H({ kick: 1 }, T0 + 100 * min)).status, 200)          // masih dalam 1 jam dari sepak mula pertama
+  assert.equal((await H({ kick: 1 }, T0 + 111 * min)).body.error, "no_room")  // kick sama tak segarkan
+  assert.equal(await purgeRooms(st, T0 + 100 * min), 0)
+  assert.equal((await H({ kick: 2 }, T0 + 105 * min)).status, 200)
+  assert.equal((await call({ action: "guest", code: c.code, rt: j.rt }, T0 + 160 * min)).status, 200)
+  await call({ action: "leave", code: c.code, rt: c.rt }, T0 + 160 * min)    // leave tak padam kickAt
+  assert.equal(await purgeRooms(st, T0 + 164 * min), 0)
+  assert.equal(await purgeRooms(st, T0 + 166 * min), 1)
+})
