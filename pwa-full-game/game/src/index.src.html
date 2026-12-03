@@ -238,7 +238,19 @@ select.place.sub{border-color:var(--info);color:var(--info)}
 .mp-slide{overflow:hidden}.mp-track{display:flex;width:200%;transition:transform .7s ease}.mp-track.two{transform:translateX(-50%)}
 .mp-track>div{width:50%;display:flex;flex-direction:column;gap:6px;padding-inline:1px}
 .mp-slide .mpp{aspect-ratio:68/60}.mp-slide .mpm i{width:22px;height:22px;font-size:.55rem}.mp-slide .mpm span{font-size:.6rem}
-.mp-log{font-size:.88rem;display:flex;flex-direction:column;gap:6px}
+.mpx{--hm:#4f8cff;--aw:#ffc947}
+.mpm-sb{position:sticky;top:0;z-index:4;background:var(--board);margin:calc(-12px - env(safe-area-inset-top,0px)) -14px 0;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom:1px solid var(--line);text-align:center}
+.mpm-line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.mpm-line .tm{font-weight:700;line-height:1.15;overflow-wrap:anywhere}.mpm-line .tm small{display:block;font-weight:500;color:var(--mute);font-size:.72rem}
+.mpm-score{font-family:var(--f-display);font-size:2.1rem;font-weight:800;line-height:1}
+.mpm-gol{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.74rem;color:var(--mute);margin-top:4px}
+#mpm-cv{width:100%;aspect-ratio:105/68;border-radius:8px;display:block}
+.mpm-last{font-size:.9rem;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:3.6em}
+.mpm-last.goal{background:var(--hot);color:var(--hot-ink);font-weight:700}
+#mpm-ban{display:flex;flex-direction:column;gap:6px}#mpm-ban:empty{display:none}
+.mpm-feed{display:flex;flex-direction:column;gap:2px}.mpm-feed .ln{grid-template-columns:44px 1fr;font-size:.88rem}
+.mpm-pl{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;cursor:pointer;width:100%}
+.mpm-pl.on{border-color:var(--hot)}.mpm-pl span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* start */
 .start{max-width:1100px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
 .masthead{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--accent);padding-bottom:14px}
@@ -3744,7 +3756,9 @@ const MP_T={stepMs:2000,pollMs:1500,readyMs:120000,lobbyMs:600000,setMs:180000,r
 const MP_STORE='pk3-mp';
 const mpVer=()=>VERSION+'|'+BUILD;
 function mpView(M,extra){return mpRun(M.W,()=>{const m=M.m;const pl=(id,e)=>{const p=S.players[id];return Object.assign({id,no:p.no,name:p.name,p:p.pos},e)};
-  return Object.assign({phase:m.phase,clock:clockLabel(m),min:m.min,sc:m.sc.slice(),st:m.st,done:m.done,venue:m.venue,att:m.att,
+  return Object.assign({phase:m.phase,clock:clockLabel(m),min:m.min,sc:m.sc.slice(),st:m.st,done:m.done,venue:m.venue,att:m.att,half:m.half||1,add:m.add,ti:m.ti?{pH:Math.round(m.ti.pH*100)/100,chs:m.ti.chs.slice(-1).map(c=>({s:c.s,k:c.k,p:c.p,pen:c.pen?1:0}))}:null,
+    mom:(m.mom||[]).map(x=>Math.round(x*100)/100),
+    ev:m.log.filter(l=>l.p&&(['goal','yc','rc','inj'].includes(l.k)||(l.pen&&(l.k==='save'||l.k==='miss')))).map(l=>[l.t,l.s,l.k,S.players[l.p]?S.players[l.p].name:'',l.pen?1:0,l.mi||0]),
     log:m.log.map(l=>[l.t,l.s,l.k,l.x,l.p||null]),notes:M.notes.slice(),
     sides:m.sides.map((sd,s)=>({name:cnm(m,s),mgr:M.info[s].mgr,tier:M.info[s].tier,kit:M.info[s].kit,form:sd.form,ment:sd.ment,tac:sd.tac,subs:sd.subs,
       on:sd.on.filter(e=>!e.off).map(e=>pl(e.id,{pos:e.pos,x:e.x,y:e.y,cond:Math.round(e.cond),yel:e.yel,red:!!e.red,g:e.g,inj:e.inj})),
@@ -3881,7 +3895,7 @@ function mpOpen(){if(!document.getElementById('mpx')){const el=document.createEl
 function mpClose(){if(MPU.N&&!MPU.N.closed)MPU.N.leave();MPU.N=null;clearInterval(MPU.timer);mpWake(false);const el=document.getElementById('mpx');if(el)el.remove();MPU.html='';MPU.code=''}
 function mpQuit(){const N=MPU.N;if(!N||N.closed){mpClose();return}if(!MPU.ask){MPU.ask=true;mpUI();setTimeout(()=>{MPU.ask=false;mpUI()},4000);return}mpClose()}
 async function mpWake(on){try{if(on&&!MPU.wake&&navigator.wakeLock&&document.visibilityState==='visible'){MPU.wake=await navigator.wakeLock.request('screen');MPU.wake.addEventListener('release',()=>{MPU.wake=null})}else if(!on&&MPU.wake){const w=MPU.wake;MPU.wake=null;await w.release()}}catch(e){}}
-function mpStarted(N){if(!document.getElementById('mpx')){N.leave();return}MPU.N=N;MPU.busy=false;if(N.draft)mpDraftPrep(N.draft);MPU.tab='xi';MPU.slot=null;N.on=()=>{if(MPU.N===N)mpUI()};mpUI()}
+function mpStarted(N){if(!document.getElementById('mpx')){N.leave();return}MPU.N=N;MPU.busy=false;mpMatchReset();if(N.draft)mpDraftPrep(N.draft);MPU.tab='xi';MPU.slot=null;N.on=()=>{if(MPU.N===N)mpUI()};mpUI()}
 async function mpGoHost(){if(MPU.busy)return;MPU.busy=true;mpUI();const p=mpPack(S.user);mpDraftPrep(p);mpStarted(await mpHost(Object.assign({pack:p},MPU.test||{})))}
 async function mpGoJoin(resume){if(MPU.busy)return;const el=document.getElementById('mpcode');if(el)MPU.code=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   if(!resume&&MPU.code.length!==6){showToast('Kod bilik ada 6 aksara.');return}MPU.busy=true;mpUI();let o=resume?{resume:true}:{code:MPU.code};
@@ -3892,7 +3906,7 @@ async function mpShare(){const c=MPU.N&&MPU.N.code;if(!c)return;const text=`Jom 
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
   window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')}
 // ---- kira detik dan gelongsor (tanpa lukis semula seluruh skrin)
-function mpTick(){const N=MPU.N;if(!N)return;const el=document.getElementById('mpx');if(!el)return;
+function mpTick(inner){const N=MPU.N;if(!N)return;if(inner!==true&&document.getElementById('mpm-sb')){mpMatchUpdate();return}const el=document.getElementById('mpx');if(!el)return;
   const to=N.status==='wait'?N.joinBy:N.deadline;const s=Math.max(0,Math.ceil((mpN(to)-Date.now())/1000));
   el.querySelectorAll('[data-mpclock]').forEach(x=>{x.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`});
   const tr=el.querySelector('.mp-track');if(tr)tr.classList.toggle('two',mpN(N.deadline)-Date.now()<N.T.revealMs/2)}
@@ -3949,14 +3963,82 @@ function mpCardSafe(c){if(!c||typeof c!=='object')return null;const s=(x,n)=>Str
   return{name:s(c.name,40),kit:mpKit(c.kit),mgr:s(c.mgr,30),season:s(c.season,12),tag:s(c.tag,4),lg:s(c.lg,30),crest:{shape:['bulat','perisai','segi'].includes(c.crest&&c.crest.shape)?c.crest.shape:'bulat',txt:s(c.crest&&c.crest.txt,3)},
     ovr:mpN(c.ovr),att:mpN(c.att),def:mpN(c.def),mid:mpN(c.mid),gk:mpN(c.gk),stars:clamp(mpN(c.stars),0,5),form:s(c.form,12),seasons:mpN(c.seasons),tro:mpN(c.tro),up:mpN(c.up),val:mpN(c.val)}}
 function mpDrawCards(N){const v=N.view;if(!v.cards)return;for(const s of [0,1]){const cv=document.getElementById('mpcard'+s),d=mpCardSafe(v.cards[s]);if(cv&&d&&!cv.dataset.done){cv.dataset.done='1';drawCardD(cv,d,v.mode==='asal'?'':'SEIMBANG').catch(e=>logErr((e&&e.message)||e,'mp'))}}}
-// sementara: skrin perlawanan penuh dibina pada peringkat seterusnya
-function mpLive(N){const v=N.view;const sd=v.sides||[{},{}];return mpHead(v.done?'Tamat':N.status==='ht'?'Separuh masa':'Sedang bermain',mpE(v.clock))+
-  `<section class="panel" style="text-align:center"><div class="row sp"><b>${mpE(sd[0].name)}</b><span class="mp-clock">${mpN(v.sc&&v.sc[0])} – ${mpN(v.sc&&v.sc[1])}</span><b>${mpE(sd[1].name)}</b></div></section>
-   <section class="panel mp-log">${(v.log||[]).slice(-8).reverse().map(l=>`<div><b class="num">${mpE(l[0])}</b> ${mpE(l[3])}</div>`).join('')}</section>`+
-  (v.done?'<div class="mpx-f"><button class="btn primary" data-act="mpclose">Tutup</button></div>':mpFoot(N.status==='ht'?'<button class="btn primary" data-act="mpready">Sedia</button>':''))}
+// ---- skrin perlawanan: rangka tetap, isi tiap bahagian dikemas kini bila berubah sahaja
+const MP_WHY={had:'Semua 5 pertukaran sudah digunakan.',keluar:'Pemain itu sudah tiada di padang.',masuk:'Pemain itu tidak boleh masuk.',formasi:'Formasi itu tidak boleh digunakan sekarang.',belum:'Belum boleh sekarang.',awal:'Tunggu sepak mula.',tamat:'Perlawanan sudah tamat.'};
+function mpMatchReset(){Object.assign(MPU,{mtab:'ulasan',out:null,inn:null,sent:[],seen:null,notice:null,htDone:false,vzSig:null,hold:0});cancelAnimationFrame(MPU.raf||0);MPU.raf=0}
+function mpSend(c){const N=MPU.N;if(!N)return;const r=N.cmd(c);if(!r.ok)showToast(MP_WHY[r.why]||'Tidak dapat dibuat.');else if(r.n)MPU.sent.push({n:r.n,c});mpUI()}
+function mpMatch(){return `<div class="mpm-sb" id="mpm-sb"></div><div id="mpm-ban"></div><canvas id="mpm-cv" role="img" aria-label="Kedudukan pemain dari pandangan atas"></canvas><div class="mpm-last" id="mpm-last" aria-live="polite"></div><div id="mpm-tabs"></div><div id="mpm-body"></div><div class="mpx-f" id="mpm-foot"></div>`}
+function mpSet(id,html){const el=document.getElementById(id);if(el&&el.mpHTML!==html){el.mpHTML=html;el.innerHTML=html}}
+const mpSide=(v,s)=>{const d=(v.sides&&v.sides[s])||{};return{name:d.name,mgr:d.mgr,kit:mpKit(d.kit),form:String(d.form||''),ment:d.ment,tac:d.tac||{},subs:mpN(d.subs),on:Array.isArray(d.on)?d.on:[],bench:Array.isArray(d.bench)?d.bench:[]}};
+function mpVzM(v){return{phase:String(v.phase),done:!!v.done,half:mpN(v.half,1),clock:String(v.clock||''),
+  ti:v.ti?{pH:mpN(v.ti.pH,.5),chs:(v.ti.chs||[]).map(c=>({s:c.s?1:0,k:String(c.k),p:c.p,pen:!!c.pen}))}:null,
+  sides:[0,1].map(s=>({on:mpSide(v,s).on.map(e=>({id:String(e.id),no:mpN(e.no),pos:e.pos==='GK'?'GK':'CM',x:mpN(e.x,50),y:mpN(e.y,50),red:!!e.red}))}))}}
+function mpPitchSync(v){const cv=document.getElementById('mpm-cv');if(!cv)return;const sig=v.clock+'|'+(v.log||[]).length+'|'+v.phase+'|'+mpSide(v,0).on.length+mpSide(v,0).form+mpSide(v,1).form;
+  if(MPU.vzSig!==sig){const first=MPU.vzSig===null;MPU.vzSig=sig;MPU.vzm=mpVzM(v);
+    const h=mpSide(v,0).kit,a=mpSide(v,1).kit;let ac=a;if(colDist(h[0],a[0])<130)ac=colDist(h[0],a[1])>=130?[a[1],a[0]]:['#f4f4f4','#111111'];
+    VZ.col=[{f:h[0],t:colDist(h[0],'#ffffff')<200?'#111':'#fff'},{f:ac[0],t:colDist(ac[0],'#ffffff')<200?'#111':'#fff'}];
+    if(first){VZ.pos={};VZ.tg={};VZ.pend=null;VZ.ball={x:50,y:50};VZ.bt={x:50,y:50}}
+    vzTargets(MPU.vzm);if(first)vzSnap()}
+  if(!MPU.raf){let last=0;const loop=ts=>{const c=document.getElementById('mpm-cv');if(!c){MPU.raf=0;return}
+      if(VZ.pend&&performance.now()>=VZ.pend.at){VZ.bt=VZ.pend.bt;VZ.pend=null}const dt=Math.min(.1,(ts-(last||ts))/1000);last=ts;vzStep(dt,.6);vzDraw(MPU.vzm,c);MPU.raf=requestAnimationFrame(loop)};MPU.raf=requestAnimationFrame(loop)}}
+function mpNotes(N,v){const notes=Array.isArray(v.notes)?v.notes:[];if(MPU.seen===null){MPU.seen=notes.length;return}
+  for(;MPU.seen<notes.length;MPU.seen++){const n=notes[MPU.seen],mine=n.s===N.side;
+    if(!mine){MPU.notice=n;showToast(`Pertukaran lawan: ${n.in} masuk, ${n.out} keluar.`)}else showToast(`Pertukaran dibuat: ${n.in} masuk, ${n.out} keluar.`)}}
+function mpAcks(v){if(!MPU.sent.length)return;const res=Array.isArray(v.res)?v.res:[];
+  MPU.sent=MPU.sent.filter(x=>{if(!(x.n<=mpN(v.ack)))return true;const r=res.find(y=>y.n===x.n);if(r&&!r.ok)showToast(MP_WHY[r.why]||'Arahan tidak diterima.');return false})}
+const mpPending=(k,key)=>{for(let i=MPU.sent.length-1;i>=0;i--){const c=MPU.sent[i].c;if(c.k===k){if(!key)return c.v;if(c.v[key]!==undefined)return c.v[key]}}return undefined};
+function mpTabUlasan(v){const log=(v.log||[]).slice().reverse();return `<div class="mpm-feed">${log.map(l=>`<div class="ln ${/^[a-z]{1,8}$/.test(l[2])?l[2]:''}"><span class="t">${mpE(l[0])}</span><span class="x">${mpE(l[3])}</span></div>`).join('')}</div>`}
+function mpTabStat(v){const st=v.st||{},g=(k,s)=>mpN(st[k]&&st[k][s]);const tp=g('po',0)+g('po',1)||1,ph=Math.round(g('po',0)/tp*100);
+  const row=(l,a,b)=>`<div class="statrow"><span class="v">${a}</span><span class="lb">${l}</span><span class="v r">${b}</span></div>`;
+  const kad=s=>(v.ev||[]).filter(e=>e[1]===s&&e[2]==='yc').length;
+  const mom=liveMomSVG({mom:(v.mom||[]).map(x=>mpN(x)),add:mpN(v.add),phase:String(v.phase),done:!!v.done,log:(v.ev||[]).filter(e=>e[2]==='goal').map(e=>({k:'goal',s:e[1]?1:0,t:e[0],nm:String(e[3]),mi:mpN(e[5])}))});
+  return `<section class="panel">${row('Penguasaan',ph+'%',(100-ph)+'%')}${row('Percubaan',g('sh',0),g('sh',1))}${row('Tepat',g('ot',0),g('ot',1))}${row('xG',g('xg',0).toFixed(2),g('xg',1).toFixed(2))}${row('Sudut',g('co',0),g('co',1))}${row('Faul',g('fo',0),g('fo',1))}${row('Kad kuning',kad(0),kad(1))}</section><section class="panel"><h3>Momentum</h3>${mom}</section>`}
+function mpTabTaktik(N,v){const sd=mpSide(v,N.side),n=sd.on.filter(e=>!e.red).length,F=formsFor(n);
+  const ment=mpPending('ment')||sd.ment,form=mpPending('form')||sd.form;
+  return `<section class="panel"><div><span class="lbl">Mentaliti</span><div class="tabs seg">${Object.entries(MENT).map(([k,l])=>`<button class="${ment===k?'on':''}" data-act="mplment" data-arg="${k}">${l}</button>`).join('')}</div></div>
+   <label class="mp-sel"><span>Formasi (${n} pemain)</span><select data-chg="mplform">${Object.keys(F).map(f=>`<option ${f===form?'selected':''}>${f}</option>`).join('')}</select></label>
+   ${Object.entries(TAC_OPT).map(([k,[label,opts]])=>{const cur=mpPending('tac',k)||sd.tac[k]||'M';return `<div><span class="lbl">${label}</span><div class="tabs seg">${Object.entries(opts).map(([x,l])=>`<button class="${cur===x?'on':''}" data-act="mpltac" data-arg="${k}|${x}">${l}</button>`).join('')}</div></div>`}).join('')}</section>
+   <p class="mute" style="font-size:.82rem">Perlawanan tidak berhenti. Perubahan ditulis dalam ulasan.</p>`}
+function mpTabTukar(N,v){const sd=mpSide(v,N.side);const wait=MPU.sent.some(x=>x.c.k==='sub');
+  const on=sd.on.filter(e=>!e.red).slice().sort((a,b)=>POSL.indexOf(a.pos)-POSL.indexOf(b.pos));const bench=sd.bench;
+  if(!on.some(e=>e.id===MPU.out))MPU.out=null;if(!bench.some(e=>e.id===MPU.inn))MPU.inn=null;
+  const o=on.find(e=>e.id===MPU.out),i=bench.find(e=>e.id===MPU.inn);
+  const head=`<div class="row sp"><span class="lbl">Pertukaran · baki ${sd.subs}/5</span>${wait?'<span class="chip">Menghantar…</span>':''}</div>`;
+  if(sd.subs<=0)return head+'<p class="mute">Semua 5 pertukaran sudah digunakan.</p>';
+  const confirm=o&&i?`<div class="banner"><div><b>▲ ${mpE(i.name)}</b> masuk · ▼ ${mpE(o.name)} keluar</div><div class="row" style="margin-top:8px"><button class="btn good" data-act="mpsubok" ${wait?'disabled':''}>Sahkan pertukaran</button></div></div>`:'<p class="mute" style="font-size:.82rem">Ketik pemain keluar dan pemain masuk. Perlawanan tidak berhenti dan lawan dimaklumkan.</p>';
+  const row=(e,act,sel,extra)=>`<button class="mpm-pl ${sel?'on':''}" data-act="${act}" data-arg="${mpE(e.id)}"><span class="mono mute">${mpE(e.pos||e.p)}</span><span>${mpN(e.no)}. ${mpE(e.name)}</span><span class="num">${extra}</span></button>`;
+  return head+confirm+`<span class="lbl">Di padang (kondisi)</span><div class="splist">${on.map(e=>row(e,'mpout',e.id===MPU.out,`${e.yel?'<span style="color:var(--hot)">▮</span> ':''}${e.inj?'<span style="color:var(--loss)">✚</span> ':''}${mpN(e.cond)}%`)).join('')}</div>
+   <span class="lbl">Simpanan (rating)</span><div class="splist">${bench.map(e=>row(e,'mpin',e.id===MPU.inn,mpN(e.ovr).toFixed(1))).join('')||'<p class="mute">Tiada.</p>'}</div>`}
+function mpMatchUpdate(){const N=MPU.N;if(!N||!N.view||!document.getElementById('mpm-sb'))return;const v=N.view,me=N.side,done=!!v.done;
+  if(N.status!=='ht')MPU.htDone=false;mpNotes(N,v);mpAcks(v);
+  const nm=s=>`<div class="tm">${mpE(mpSide(v,s).name)}<small>${mpE(mpSide(v,s).mgr)}${s===me?' (anda)':''}</small></div>`;
+  const gol=s=>(v.ev||[]).filter(e=>e[1]===s&&e[2]==='goal').map(e=>`${mpE(e[3])} ${mpE(e[0])}${e[4]?' (pen)':''}`).join('<br>');
+  mpSet('mpm-sb',`<div class="mpm-line">${nm(0)}<div><div class="mpm-score">${mpN(v.sc&&v.sc[0])} – ${mpN(v.sc&&v.sc[1])}</div><div class="mono" style="font-size:.8rem;color:var(--hot)">${done?'Tamat':v.phase==='HT'?'Separuh masa':mpE(v.clock)}</div></div>${nm(1)}</div><div class="mpm-gol"><div>${gol(0)}</div><div>${gol(1)}</div></div>`);
+  const ban=[];
+  if(!done&&(N.status==='lost'||N.offline>6000))ban.push('<div class="banner warn">Talian terputus. Cuba menyambung semula…</div>');
+  if(!done&&N.side===0&&N.peerGone)ban.push('<div class="banner warn">Lawan terputus. Perlawanan diteruskan dengan taktik terakhirnya.</div>');
+  if(!done&&v.status==='ht')ban.push(`<div class="banner">Separuh masa. Babak kedua dalam <b data-mpclock></b>${MPU.htDone?'. Menunggu lawan…':', atau sebaik dua-dua tekan Sedia.'}</div>`);
+  if(!done&&MPU.notice){const n=MPU.notice;ban.push(`<div class="banner off">Lawan (${mpE(n.t)}): <b>${mpE(n.in)}</b> masuk, ${mpE(n.out)} keluar.</div>`)}
+  if(done){const mine=mpN(v.sc&&v.sc[me]),theirs=mpN(v.sc&&v.sc[1-me]);ban.push(`<div class="banner ${mine<theirs?'warn':''}"><b>${mine>theirs?'Anda menang!':mine<theirs?'Anda kalah.':'Seri.'}</b> Perlawanan persahabatan: simpanan kerjaya anda tidak berubah.</div>`)}
+  mpSet('mpm-ban',ban.join(''));
+  const last=(v.log||[])[(v.log||[]).length-1];const lb=document.getElementById('mpm-last');if(lb)lb.className='mpm-last'+(last&&last[2]==='goal'?' goal':'');
+  mpSet('mpm-last',last?`<b class="num">${mpE(last[0])}</b> ${mpE(last[3])}`:'');
+  mpPitchSync(v);
+  const tabs=done?[['ulasan','Ulasan'],['stat','Statistik']]:[['ulasan','Ulasan'],['stat','Statistik'],['taktik','Taktik'],['tukar','Tukar']];
+  if(!tabs.some(x=>x[0]===MPU.mtab))MPU.mtab='stat';
+  mpSet('mpm-tabs',`<div class="tabs seg">${tabs.map(([k,l])=>`<button class="${MPU.mtab===k?'on':''}" data-act="mpmtab" data-arg="${k}">${l}</button>`).join('')}</div>`);
+  // jangan ganti butang di bawah jari pemain
+  const body=document.getElementById('mpm-body');const typing=body.contains(document.activeElement)&&document.activeElement.tagName==='SELECT';
+  if(!(MPU.hold>Date.now())&&!typing)mpSet('mpm-body',MPU.mtab==='stat'?mpTabStat(v):MPU.mtab==='taktik'?mpTabTaktik(N,v):MPU.mtab==='tukar'?mpTabTukar(N,v):mpTabUlasan(v));
+  mpSet('mpm-foot',done?'<button class="btn primary" data-act="mpclose">Tutup</button>':
+    `<button class="btn sm bad" data-act="mpquit">${MPU.ask?'Sahkan keluar':'Keluar'}</button>`+(MPU.ask?`<span class="mute" style="font-size:.8rem">${me===0?'Perlawanan akan dibatalkan.':'Perlawanan diteruskan tanpa anda.'}</span>`:v.status==='ht'&&!MPU.htDone?'<button class="btn primary" data-act="mpready">Sedia babak kedua</button>':''));
+  mpTick(true)}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mpm-body'))MPU.hold=Date.now()+700},true);
+
 function mpScreen(){const N=MPU.N;if(!N)return mpMenu();
   const done=N.view&&N.view.done;
-  if(!done&&(N.status==='error'||N.status==='cancelled'||N.status==='lost'))return mpHead('Main dengan kawan','Tidak diteruskan')+`<section class="panel"><p>${mpE(N.status==='lost'?'Sambungan terputus. Semak internet anda.':mpErrText(N.error))}</p><button class="btn primary" data-act="mpclose">Tutup</button></section>`;
+  const inMatch=!!(N.view&&(N.view.status==='play'||N.view.status==='ht'));
+  if(!done&&(N.status==='error'||N.status==='cancelled'||(N.status==='lost'&&!inMatch)))return mpHead('Main dengan kawan','Tidak diteruskan')+`<section class="panel"><p>${mpE(N.status==='lost'?'Sambungan terputus. Semak internet anda.':mpErrText(N.error))}</p><button class="btn primary" data-act="mpclose">Tutup</button></section>`;
   if(N.status==='closed'&&!done)return mpMenu();
   const s=done?'done':N.status;
   const wait=()=>mpHead('Bilik','Menunggu host…')+'<section class="panel"><p>Anda sudah masuk. Bilik dibuka sebaik sahaja host kembali ke game.</p></section>'+mpNet+mpFoot();
@@ -3964,11 +4046,12 @@ function mpScreen(){const N=MPU.N;if(!N)return mpMenu();
   if(!N.view)return wait();
   if(s==='lobby')return mpLobby(N);
   if(s==='reveal')return mpReveal(N);
-  return mpLive(N)}
+  return mpMatch()}
 function mpUI(){const el=document.getElementById('mpx');if(!el)return;const N=MPU.N;const html=`<div class="mpx-w">${mpScreen()}</div>`;
   mpWake(!!N&&!N.closed);
   if(html!==MPU.html){MPU.html=html;const y=el.scrollTop;el.innerHTML=html;el.scrollTop=y;mpTick()}
-  if(N&&N.view&&N.status==='reveal')mpDrawCards(N)}
+  if(N&&N.view&&N.status==='reveal')mpDrawCards(N);
+  mpMatchUpdate()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&MPU.N&&!MPU.N.closed)mpWake(true)});
 
 let LIVE=null;
@@ -5396,8 +5479,9 @@ function vzColors(m){const h=S.clubs[m.sides[0].cid].kit,a=S.clubs[m.sides[1].ci
   const txt=c=>{const[r,g,b]=hexRgb(c);return r*.3+g*.59+b*.11>150?'#111111':'#ffffff'};return[{f:h[0],t:txt(h[0])},{f:ac[0],t:txt(ac[0])}]}
 const PEN_SPOT=100-11/105*100;
 function vzFlip(m){return m.half===2||m.half===4}
+function vzNo(e){return e.no!=null?e.no:S.players[e.id].no}
 function vzPenScene(m,s,tkId,res,shoot){const gkD=activeOn(m,1-s).find(e=>e.pos==='GK');const tg={};const cnt=[0,0];let k=0;
-  [0,1].forEach(side=>activeOn(m,side).forEach(e=>{const o={s:side,no:S.players[e.id].no,gk:e.pos==='GK'};let x,y;
+  [0,1].forEach(side=>activeOn(m,side).forEach(e=>{const o={s:side,no:vzNo(e),gk:e.pos==='GK'};let x,y;
     if(e.id===tkId){x=PEN_SPOT-2.4;y=51}
     else if(gkD&&e.id===gkD.id){x=98.8;y=50}
     else if(e.pos==='GK'){x=shoot?81:(side===s?6:94);y=shoot?(side===0?12:88):50}
@@ -5406,7 +5490,7 @@ function vzPenScene(m,s,tkId,res,shoot){const gkD=activeOn(m,1-s).find(e=>e.pos=
     o.x=clamp(x,1.5,98.5);o.y=clamp(y,3,97);tg[e.id]=o}));
   VZ.tg=tg;const spot={x:PEN_SPOT,y:50};VZ.ball=Object.assign({},spot);VZ.bt=Object.assign({},spot);VZ.pend=null;
   if(res){const out=res==='goal'?{x:100.8,y:50+(R()<.5?-1:1)*(1.2+R()*3)}:res==='save'?{x:98.1,y:50+(R()-.5)*4}:{x:101.8,y:R()<.5?41-R()*4:59+R()*4};VZ.pend={at:performance.now()+600,bt:out}}}
-function vzTargets(){if(!LIVE)return;const m=LIVE.m;
+function vzTargets(mm){if(!mm&&!LIVE)return;const m=mm||LIVE.m;
   if(m.pk&&(m.phase==='PEN'||m.done)){const P=m.pk,k=P.last;if(k)vzPenScene(m,k.s,k.id,k.ok?'goal':k.sv?'save':'miss',1);else vzPenScene(m,P.s,P.tk[P.s][0],null,1);vzSnap();return}
   VZ.pend=null;const ti=m.ti||{pH:.5,chs:[]};const c=ti.chs[ti.chs.length-1];let snap=false;
   if(c&&c.pen){vzPenScene(m,c.s,c.p,c.k,0);snap=true;if(c.s===1){const f=o=>{o.x=100-o.x;o.y=100-o.y};f(VZ.bt);f(VZ.ball);if(VZ.pend)f(VZ.pend.bt);Object.values(VZ.tg).forEach(f)}}
@@ -5417,7 +5501,7 @@ function vzTargets(){if(!LIVE)return;const m=LIVE.m;
   [0,1].forEach(s=>{const dir=s===0?1:-1;const shift=clamp((bx-50)*.42+(poss===s?7*dir:-4*dir),-30,30);
     activeOn(m,s).forEach(e=>{keep.add(e.id);const baseX=s===0?3+e.y*.94:97-e.y*.94;const baseY=s===0?e.x:100-e.x;let X,Y;
       if(e.pos==='GK'){X=baseX+shift*.07;Y=50+(by-50)*.18}else{X=baseX+shift*(e.y<30?.8:1);Y=baseY+(by-baseY)*.18+(R()-.5)*7}
-      VZ.tg[e.id]={x:clamp(X,1.5,98.5),y:clamp(Y,3,97),s,no:S.players[e.id].no,gk:e.pos==='GK'}})});
+      VZ.tg[e.id]={x:clamp(X,1.5,98.5),y:clamp(Y,3,97),s,no:vzNo(e),gk:e.pos==='GK'}})});
   Object.keys(VZ.tg).forEach(id=>{if(!keep.has(id))delete VZ.tg[id]});
   if(c&&VZ.tg[c.p]){const t=VZ.tg[c.p];t.x=c.s===0?clamp(bx-9-R()*8,55,90):clamp(bx+9+R()*8,10,45);t.y=clamp(by+(R()-.5)*14,15,85)}
   else{let near=null,nd=1e9;activeOn(m,poss).forEach(e=>{if(e.pos==='GK')return;const t=VZ.tg[e.id];const d=(t.x-bx)**2+(t.y-by)**2;if(d<nd){nd=d;near=t}});if(near){near.x=clamp(bx-(poss===0?1.6:-1.6),1.5,98.5);near.y=by}}}
@@ -5441,7 +5525,7 @@ function drawBall(x,cx,cy,R,rot){x.save();x.beginPath();x.arc(cx,cy,R,0,Math.PI*
   for(let k=0;k<5;k++){const a=rot+k*Math.PI*2/5;x.beginPath();x.moveTo(ox+R*.34*Math.cos(a),oy+R*.34*Math.sin(a));x.lineTo(ox+R*.72*Math.cos(a),oy+R*.72*Math.sin(a));x.stroke();pent(ox+R*.98*Math.cos(a),oy+R*.98*Math.sin(a),R*.3,a+Math.PI/5)}
   const gr=x.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R*1.05);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.6,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=gr;x.fillRect(cx-R,cy-R,R*2,R*2);
   x.restore();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.lineWidth=1;x.strokeStyle='#222';x.stroke()}
-function vzDraw(){const cv=document.getElementById('pitch2d');if(!cv||!LIVE)return;const dpr=window.devicePixelRatio||1;const W=Math.max(200,cv.clientWidth),H=Math.max(120,cv.clientHeight||Math.round(W*68/105));
+function vzDraw(mm,el){const cv=el||document.getElementById('pitch2d');if(!cv||(!mm&&!LIVE))return;const dpr=window.devicePixelRatio||1;const W=Math.max(200,cv.clientWidth),H=Math.max(120,cv.clientHeight||Math.round(W*68/105));
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
   const mg=W*.03,pw=W-2*mg,ph=H-2*mg,X=v=>mg+v/100*pw,Y=v=>mg+v/100*ph;
   for(let i=0;i<14;i++){x.fillStyle=i%2?'#2c7a31':'#33873a';x.fillRect(i*W/14,0,W/14+1,H)}
@@ -5455,18 +5539,20 @@ function vzDraw(){const cv=document.getElementById('pitch2d');if(!cv||!LIVE)retu
     x.beginPath();x.arc(X(p.x),Y(p.y),r,0,Math.PI*2);x.fillStyle=fill;x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(0,0,0,.55)';x.stroke();
     x.fillStyle=txt;x.font=`700 ${Math.round(r*1.05)}px 'IBM Plex Mono',monospace`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(p.no||''),X(p.x),Y(p.y)+.5)});
   const br=Math.max(6,r*.72);x.beginPath();x.arc(X(VZ.ball.x)+1.5,Y(VZ.ball.y)+2,br,0,Math.PI*2);x.fillStyle='rgba(0,0,0,.35)';x.fill();drawBall(x,X(VZ.ball.x),Y(VZ.ball.y),br,VZ.rot||0);
-  const m=LIVE.m;x.fillStyle='rgba(6,16,42,.85)';x.fillRect(8,8,64,24);x.fillStyle='#ffc947';x.font=`600 14px 'IBM Plex Mono',monospace`;x.textAlign='left';x.textBaseline='middle';x.fillText(m.done?'TAMAT':m.phase==='PEN'?'PEN':clockLabel(m),14,20);vzHud(x,W,m,col)}
-function vzLoop(ts){if(!LIVE){VZ.raf=0;return}if(VZ.pend&&performance.now()>=VZ.pend.at){VZ.bt=VZ.pend.bt;VZ.pend=null}const dt=Math.min(.1,(ts-(VZ.last||ts))/1000);VZ.last=ts;const sp=LIVE.paused?0:clamp(160/LIVE.speed,.5,4);
+  const m=mm||LIVE.m;x.fillStyle='rgba(6,16,42,.85)';x.fillRect(8,8,64,24);x.fillStyle='#ffc947';x.font=`600 14px 'IBM Plex Mono',monospace`;x.textAlign='left';x.textBaseline='middle';x.fillText(m.done?'TAMAT':m.phase==='PEN'?'PEN':m.clock||clockLabel(m),14,20);vzHud(x,W,m,col)}
+function vzStep(dt,sp){
   const k=1-Math.exp(-dt*3.2*sp),kb=1-Math.exp(-dt*6*sp);
   Object.entries(VZ.tg).forEach(([id,t])=>{const p=VZ.pos[id]||(VZ.pos[id]=Object.assign({},t));p.x+=(t.x-p.x)*k;p.y+=(t.y-p.y)*k;p.s=t.s;p.no=t.no;p.gk=t.gk});
-  Object.keys(VZ.pos).forEach(id=>{if(!VZ.tg[id])delete VZ.pos[id]});const bx0=VZ.ball.x,by0=VZ.ball.y;VZ.ball.x+=(VZ.bt.x-VZ.ball.x)*kb;VZ.ball.y+=(VZ.bt.y-VZ.ball.y)*kb;VZ.rot=(VZ.rot||0)+Math.hypot(VZ.ball.x-bx0,VZ.ball.y-by0)*.3;
+  Object.keys(VZ.pos).forEach(id=>{if(!VZ.tg[id])delete VZ.pos[id]});const bx0=VZ.ball.x,by0=VZ.ball.y;VZ.ball.x+=(VZ.bt.x-VZ.ball.x)*kb;VZ.ball.y+=(VZ.bt.y-VZ.ball.y)*kb;VZ.rot=(VZ.rot||0)+Math.hypot(VZ.ball.x-bx0,VZ.ball.y-by0)*.3;}
+function vzLoop(ts){if(!LIVE){VZ.raf=0;return}if(VZ.pend&&performance.now()>=VZ.pend.at){VZ.bt=VZ.pend.bt;VZ.pend=null}const dt=Math.min(.1,(ts-(VZ.last||ts))/1000);VZ.last=ts;const sp=LIVE.paused?0:clamp(160/LIVE.speed,.5,4);
+  vzStep(dt,sp);
   vzDraw();VZ.raf=requestAnimationFrame(vzLoop)}
 function tickDelay(m){if(m.phase==='PEN')return Math.max(LIVE.speed,1400);if(m.ti&&m.ti.chs.some(c=>c.pen))return Math.max(LIVE.speed,1800);return LIVE.speed}
 function liveMomSVG(m){const mm=m.mom||[];const B=5;const et=m.et||m.phase==='ETW'||m.phase==='ET'||m.phase==='PEN';const total=Math.max(mm.length,(et?120:90)+(m.add||0));const nb=Math.ceil(total/B);const v=[];
   for(let i=0;i<nb;i++){let t=0,n=0;for(let j=i*B;j<Math.min(mm.length,i*B+B);j++){t+=mm[j];n++}v.push(n?t:null)}
   const mx=Math.max(1,...v.filter(x=>x!=null).map(Math.abs));const W=300,H=110,c=H/2,bw=W/nb;
   const bars=v.map((x,i)=>{if(x==null)return '';const h=Math.abs(x)/mx*(c-12);return h<.5?'':`<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${(x>0?c-h:c).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${h.toFixed(1)}" class="${x>0?'mh':'ma'}" rx="1.5"/>`}).join('');
-  const goals=m.log.filter(l=>l.k==='goal').map(l=>{const b=Math.min(nb-1,Math.floor((l.mi||0)/B));return `<circle cx="${(b*bw+bw/2).toFixed(1)}" cy="${l.s===0?6:H-6}" r="4" class="mg ${l.s?'a':'h'}"><title>${esc(l.t)} ${esc(pname(l.p))}</title></circle>`}).join('');
+  const goals=m.log.filter(l=>l.k==='goal').map(l=>{const b=Math.min(nb-1,Math.floor((l.mi||0)/B));return `<circle cx="${(b*bw+bw/2).toFixed(1)}" cy="${l.s===0?6:H-6}" r="4" class="mg ${l.s?'a':'h'}"><title>${esc(l.t)} ${esc(l.nm||pname(l.p))}</title></circle>`}).join('');
   const ht=45/B*bw,ft=(90+(m.add||0))/B*bw,now=Math.min(W,mm.length/B*bw);
   return `<svg class="smom" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Momentum perlawanan setakat ini"><line x1="0" x2="${W}" y1="${c}" y2="${c}" class="ml"/><line x1="${ht}" x2="${ht}" y1="0" y2="${H}" class="md"/>${et?`<line x1="${ft.toFixed(1)}" x2="${ft.toFixed(1)}" y1="0" y2="${H}" class="md"/>`:''}${bars}${goals}${m.done?'':`<line x1="${now.toFixed(1)}" x2="${now.toFixed(1)}" y1="0" y2="${H}" class="mnow"/>`}</svg>`}
 function liveMoments(m){const sl=new Map((m.subsLog||[]).map(x=>[x.i+'|'+x.t,x]));
@@ -5666,9 +5752,11 @@ function go(){const slow=UI.viaBtn;UI.viaBtn=0;if(LIVE||S.over)return;if(!S.user
 function val(id){const el=document.getElementById(id);return el?el.value:''}
 function rerenderModalPlayer(pid,r){save();render();mPlayer(pid,r)}
 const ACT={
-  mpopen:()=>mpOpen(),mpclose:()=>mpClose(),mpcreate:()=>mpGoHost(),mpjoin:()=>mpGoJoin(),mpresume:()=>mpGoJoin(true),mpquit:()=>mpQuit(),mpcopy:()=>mpCopy(),mpshare:()=>mpShare(),mpready:()=>{if(MPU.N){MPU.N.ready();mpUI()}},
+  mpopen:()=>mpOpen(),mpclose:()=>mpClose(),mpcreate:()=>mpGoHost(),mpjoin:()=>mpGoJoin(),mpresume:()=>mpGoJoin(true),mpquit:()=>mpQuit(),mpcopy:()=>mpCopy(),mpshare:()=>mpShare(),mpready:()=>{if(MPU.N){if(MPU.N.status==='ht')MPU.htDone=true;MPU.N.ready();mpUI()}},
   mpmode:a=>{if(MPU.N&&MPU.N.setMode){MPU.N.setMode(a);mpUI()}},mptab:a=>{MPU.tab=a;mpUI()},mpslot:a=>{MPU.slot=MPU.slot===+a?null:+a;mpUI()},mppick:a=>{mpPick(MPU.N.draft,MPU.slot,a);MPU.slot=null;mpUI()},
-  mpbench:a=>{mpBench(MPU.N.draft,a);mpUI()},mpment:a=>{MPU.N.draft.lu.ment=a;mpUI()},mptac:a=>{const[k,v]=a.split('|');MPU.N.draft.tac[k]=v;mpUI()},
+  mpbench:a=>{mpBench(MPU.N.draft,a);mpUI()},
+  mpmtab:a=>{MPU.mtab=a;mpUI()},mplment:a=>mpSend({k:'ment',v:a}),mpltac:a=>{const[k,v]=a.split('|');mpSend({k:'tac',v:{[k]:v}})},
+  mpout:a=>{MPU.out=MPU.out===a?null:a;mpUI()},mpin:a=>{MPU.inn=MPU.inn===a?null:a;mpUI()},mpsubok:()=>{if(MPU.out&&MPU.inn){mpSend({k:'sub',out:MPU.out,in:MPU.inn});MPU.out=MPU.inn=null;mpUI()}},mpment:a=>{MPU.N.draft.lu.ment=a;mpUI()},mptac:a=>{const[k,v]=a.split('|');MPU.N.draft.tac[k]=v;mpUI()},
   sonren:a=>{const p=S.players[a];if(!p||!p.son)return;const v=(val('sonnm2')||'').trim().replace(/\s+/g,' ').slice(0,40);if(!v){mPlayer(a,{ok:false,msg:'Nama tidak boleh kosong.'});return}p.name=v;S.names=S.names||{};S.names[v]=1;save();render();mPlayer(a,{ok:true,msg:'Nama ditukar.'})},
   pkpick:a=>{pkApply(a);save();render()},
   chalsel:a=>{const v=document.getElementById('mgr');if(v)S.manager=v.value.trim();UI.nAge=+val('mgr_age')||35;UI.nForm=val('mgr_form')||'4-4-2';UI.chal=a==='asia'?'asia':a==='escape'?'escape':a==='local'?'local':'';if((UI.chal==='asia'||UI.chal==='local')&&UI.selClub&&S.clubs[UI.selClub].tier!==3)UI.selClub=null;if(UI.chal==='local'&&UI.selClub&&!locSelOK(UI.selClub))UI.selClub=null;renderStart()},chalcard:()=>mChalCard(),
@@ -5812,7 +5900,7 @@ function importText(t){const r=parseSave(t);
   UI.saveMsg={ok:true,msg:'Simpanan diimport.'};
   try{loadState(r.s)}catch(e){logErr((e&&e.message)||e,'import');UI.saveMsg={ok:false,msg:'Simpanan gagal dimuatkan kerana data tidak serasi. Permainan semasa tidak diubah.'};render();return}
   save()}
-const CHG={mpform:(a,el)=>{const d=MPU.N&&MPU.N.draft;if(!d)return;mpSetForm(d,el.value);MPU.slot=null;mpUI()},mpsp:(a,el)=>{const d=MPU.N&&MPU.N.draft;if(!d)return;const id=el.value||null;if(a==='cap')d.cap=id?[id,...(d.cap||[]).filter(x=>x!==id)].slice(0,3):[];else d.sp[a]=id},csst:(a,t)=>{UI.csState=t.value;const l=document.getElementById('cslist');if(l)l.innerHTML=csListHTML()},modsort:(a,el)=>{UI.modSort=el.value;render()},hubseason:(a,el)=>{UI.hubS=+el.value;render()},kitc:(a,el)=>{const v=String(el.value||'').toLowerCase();if(!/^#[0-9a-f]{6}$/.test(v)||!UI.crestDraft)return;UI.crestDraft.kit[+a]=v;const t=document.getElementById('cresttxt');if(t)UI.crestDraft.txt=t.value.toUpperCase();renderCrestModal()},sqf:(a,el)=>{UI.sqf=UI.sqf||{};UI.sqf[a]=el.value;render()},jersey:(a,el)=>{setJersey(a,+el.value);save();render();mPlayer(a)},sqrole:(a,el)=>{setSqRole(a,el.value);save();render();if(el.id==='sqr')mPlayer(a)},shortadd:(a,el)=>{shortAdd(a,el.value);save();render();mPlayer(a)},tacname:(a,el)=>{const t=S.tac.list[+a];t.name=el.value.trim().slice(0,28)||t.name;save();render()},cresttxt:(a,el)=>{UI.crestDraft.txt=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);const pv=document.getElementById('crestprev');if(pv)pv.innerHTML=crestSVG(S.user,120,UI.crestDraft)},mission:(a,el)=>{let d=getMis();const i=+a;d=el.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);try{localStorage.setItem('pk3-missions',JSON.stringify(d))}catch(e){}render()},
+const CHG={mplform:(a,el)=>mpSend({k:'form',v:el.value}),mpform:(a,el)=>{const d=MPU.N&&MPU.N.draft;if(!d)return;mpSetForm(d,el.value);MPU.slot=null;mpUI()},mpsp:(a,el)=>{const d=MPU.N&&MPU.N.draft;if(!d)return;const id=el.value||null;if(a==='cap')d.cap=id?[id,...(d.cap||[]).filter(x=>x!==id)].slice(0,3):[];else d.sp[a]=id},csst:(a,t)=>{UI.csState=t.value;const l=document.getElementById('cslist');if(l)l.innerHTML=csListHTML()},modsort:(a,el)=>{UI.modSort=el.value;render()},hubseason:(a,el)=>{UI.hubS=+el.value;render()},kitc:(a,el)=>{const v=String(el.value||'').toLowerCase();if(!/^#[0-9a-f]{6}$/.test(v)||!UI.crestDraft)return;UI.crestDraft.kit[+a]=v;const t=document.getElementById('cresttxt');if(t)UI.crestDraft.txt=t.value.toUpperCase();renderCrestModal()},sqf:(a,el)=>{UI.sqf=UI.sqf||{};UI.sqf[a]=el.value;render()},jersey:(a,el)=>{setJersey(a,+el.value);save();render();mPlayer(a)},sqrole:(a,el)=>{setSqRole(a,el.value);save();render();if(el.id==='sqr')mPlayer(a)},shortadd:(a,el)=>{shortAdd(a,el.value);save();render();mPlayer(a)},tacname:(a,el)=>{const t=S.tac.list[+a];t.name=el.value.trim().slice(0,28)||t.name;save();render()},cresttxt:(a,el)=>{UI.crestDraft.txt=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);const pv=document.getElementById('crestprev');if(pv)pv.innerHTML=crestSVG(S.user,120,UI.crestDraft)},mission:(a,el)=>{let d=getMis();const i=+a;d=el.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);try{localStorage.setItem('pk3-missions',JSON.stringify(d))}catch(e){}render()},
   impfile:(a,el)=>{const f=el.files&&el.files[0];if(!f)return;const bad=checkFile(f);if(bad){el.value='';UI.saveMsg={ok:false,msg:bad};render();return}
     const r=new FileReader();r.onload=()=>{el.value='';importText(r.result)};r.onerror=()=>{UI.saveMsg={ok:false,msg:'Fail tidak dapat dibaca.'};render()};r.readAsText(f)},
   place:(a,el)=>{const err=setPlace(a,el.value);save();render();if(err)alertMsg(err)},form:(a,el)=>{remapXI(el.value);curTac().form=el.value;curTac().rl=[];save();render()},role:(a,el)=>{setRole(+a,el.value);save();render()},
