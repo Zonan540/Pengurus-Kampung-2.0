@@ -1,15 +1,15 @@
 # LIVE.md: apa yang sedang live (kemas kini setiap kali deploy)
 
-Kemas kini terakhir: 2 Dis 2026, 20:05 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
+Kemas kini terakhir: 3 Dis 2026, 08:42 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
 Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di bawah dalam komit yang sama atau sebaik selepasnya.
 
 ## Game (PWA + fungsi lesen, bayaran, admin API)
 - Tapak Netlify: `pengurus-kampung-full-game`, id `55686e93-4cdc-449c-962e-c200abf1c4aa`
-- Deploy semasa: `6b0fa51f292eb864c791dac8` (2 Dis 2026, ~12:58 MYT)
+- Deploy semasa: `6b10babd311682093f315441` (3 Dis 2026, 08:41 MYT)
 - Versi: Versi 2.13.1, build b2B05, cap PWA `6b4c34b16b36` (semak `/version.json`)
-- Sumber: cawangan `main` repo ini (diimport dari `hotfix-2.13.1` lama, komit `d14d6a1`, kemudian disusun; bina semula memberi cap PWA sama, disahkan 2 Dis).
-- Yang berubah pada 2 Dis: `/readme/` sahaja (README mesra pemula, tiada itch.io). Cap PWA kekal sama dengan sebelum itu.
-- Rollback sebelum README baharu: deploy sebelumnya ada cap PWA sama; ambil dari Netlify, Deploys.
+- Sumber: cawangan `main` repo ini (2.13.1 + kod Inbox admin). Cap PWA kekal sama, disahkan pada permalink `/version.json`.
+- Yang berubah pada 3 Dis: fungsi server sahaja. Tab Inbox admin dipulihkan (deploy README 2 Dis telah menimpanya) dan tempoh tertimpa diisi semula sekali. Rollback: `6b0fa51f292eb864c791dac8`.
+- **Sebelum deploy game, pastikan sumber masih ada `netlify/lib/inbox.mts`.** Cap PWA tak mengesan perubahan fungsi server, jadi bandingkan juga `netlify/` dengan `main`.
 
 ## Cara deploy game (disahkan 2 Dis)
 1. `git worktree add /tmp/hf origin/main`
@@ -34,7 +34,7 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 ## Admin (PK Admin)
 - Tapak Netlify: `pk-admin-zonan`, id `e760f8c9-07a8-47dc-8ec8-ff45d542c711`
 - Deploy semasa (disemak 2 Dis): `6b0bf521756246da887e8ed6`, 29 Nov 17:49 MYT. Satu halaman berubah: `index.html`.
-- Sumber: `pwa-full-game/game/tools/admin.html` dibina oleh `tools/build_admin.py`. Repo lama ada cawangan `admin-inbox` dengan kerja admin yang belum diimport ke sini; semak sebelum ubah admin.
+- Sumber: `pwa-full-game/game/tools/admin.html` dibina oleh `tools/build_admin.py`. Kerja `admin-inbox` (tab Inbox, live sejak 29 Nov) sudah digabung ke `main` pada 3 Dis.
 
 ## Tapak Netlify lain (bukan Pengurus Kampung utama)
 - `pk-sales-1qzpv9wg` (id `14b2af1a-8d5b-42a0-acc7-ae0db29f8b00`): tapak jualan lama, deploy `6b0642af…`. Tak disentuh.
