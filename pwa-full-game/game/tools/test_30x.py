@@ -28,6 +28,11 @@ async def main():
         ok(r['o'][:4] == [True, True, True, 'G'] and r['o'][5:] == [True, '4-3-3', True, 'H'], f"arahan dua pihak bila-bila masa {r['o']}")
         ok(r['notes'] == [0, 1] and r['subs'] == [4, 4], f"notis pertukaran untuk lawan {r['notes']}")
         ok(r['ids'], "kelab sama dua pihak: id tak bertembung")
+        r = await pg.evaluate("""()=>{const M=mpNew(A,B);mpStep(M);const n=M.m.log.length;mpCmd(M,0,{k:'form',v:'4-3-3'});mpCmd(M,1,{k:'ment',v:'S'});mpCmd(M,1,{k:'ment',v:'G'});mpCmd(M,0,{k:'tac',v:{press:'H',tempo:'L'}});mpCmd(M,0,{k:'tac',v:{press:'H'}});
+          return{x:M.m.log.slice(n).map(l=>l.x),v:M.m.venue,mgr:[A.mgr,B.mgr]}}""")
+        j = " | ".join(r['x'])
+        ok(all(k in j for k in ['formasi kepada 4-3-3', 'bertukar kepada mod menyerang', 'tekanan kepada tinggi', 'tempo kepada perlahan']) and j.count('tekanan') == 1, f"ulasan perubahan taktik: {j}")
+        ok(r['v'] == 'Stadium Nasional Bukit Jalil' and all(r['mgr']), f"Bukit Jalil, nama pengurus dibawa {r['mgr']}")
         r = await pg.evaluate("""()=>{const M=mpNew(A,B);mpStep(M);const bad=[null,{k:'x'},{k:'sub',out:'h:zzz',in:'zzz'},{k:'sub',out:M.m.sides[0].on[3].id,in:M.m.sides[1].bench[0]},
           {k:'ment',v:'constructor'},{k:'form',v:'__proto__'},{k:'tac',v:{press:'<img>'}}].map(c=>mpCmd(M,0,c).ok);
           let n=0;for(let i=0;i<9;i++){const on=M.m.sides[1].on.filter(e=>!e.off&&!e.red&&e.pos!=='GK');if(M.m.sides[1].bench.length&&mpCmd(M,1,{k:'sub',out:on[0].id,in:M.m.sides[1].bench[0]}).ok)n++}

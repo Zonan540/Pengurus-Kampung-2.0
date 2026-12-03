@@ -3737,13 +3737,14 @@ const UI={screen:'game',view:'home',squadMode:'ringkas',lgView:null,lgRound:null
 // Semua kerja enjin berjalan dalam "dunia" sementara (W) yang menggantikan S secara segerak, kemudian S dipulangkan.
 // Jadi simpanan kerjaya tak boleh terusik. Pihak 0 = host, pihak 1 = kawan. Padang neutral, tiada bonus kerjaya.
 const MP_MOR=70;
+const MP_MENT={B:'mod bertahan',S:'mod seimbang',G:'mod menyerang'};
 function mpRun(W,fn){const keep=S;S=W;try{return fn()}finally{S=keep}}
 // Pakej pasukan daripada dunia semasa (S). Kelab sendiri guna kesebelasan dan taktik pemain; kelab lain guna susunan automatik.
 function mpPack(cid){const c=S.clubs[cid];const mine=cid===S.user;
   const players=c.players.map(id=>S.players[id]).filter(p=>!p.res).map(p=>{trOf(p);const q=JSON.parse(JSON.stringify(p));delete q.ah;return q});
   let lu,tac=null,sp={pen:null,fk:null,crn:null},cap=[];
   if(mine){ensureTac();lu={form:S.lu.form,xi:S.lu.xi.slice(),bench:S.lu.bench.slice(),ment:S.lu.ment||'S'};tac=JSON.parse(JSON.stringify(curTac()));const u=userSP();sp={pen:u.pen,fk:u.fk,crn:u.crn};cap=u.cap.filter(Boolean)}
-  return JSON.parse(JSON.stringify({v:VERSION,cid,name:c.name,tier:c.tier,kit:c.kit,stadium:c.stadium,state:c.state||'',form:c.form,lu,tac,sp,cap,players}))}
+  return JSON.parse(JSON.stringify({v:VERSION,cid,mgr:(mine?S.manager:c.mgr)||'',name:c.name,tier:c.tier,kit:c.kit,stadium:c.stadium,state:c.state||'',form:c.form,lu,tac,sp,cap,players}))}
 function mpFit(p){p.cond=100;p.mor=MP_MOR;p.inj=0;p.ban=0;p.rest=0;return p}
 // Dunia sementara: id diberi awalan h:/g: supaya dua kerjaya dengan id sama tak bertembung.
 function mpWorld(packs){const W={season:0,user:null,clubs:{},players:{},fixtures:{}};
@@ -3773,11 +3774,11 @@ function mpCmd(M,s,c){if(s!==0&&s!==1)return{ok:false,why:'pihak'};if(M.m.done)r
   return mpRun(M.W,()=>{const m=M.m,sd=m.sides[s];const no=why=>({ok:false,why});const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
     if(c.k==='sub'){if(sd.subs<=0)return no('had');const out=activeOn(m,s).find(e=>e.id===c.out);if(!out)return no('keluar');if(!sd.bench.includes(c.in))return no('masuk');
       doSub(m,s,out,c.in);assignRoles(m,s);updateCaptain(m,s,true);M.notes.push({seq:M.seq,s,t:clockLabel(m),in:S.players[c.in].name,out:S.players[out.id].name});return{ok:true}}
-    if(c.k==='ment'){if(typeof c.v!=='string'||!has(MENT,c.v))return no('mentaliti');if(sd.ment!==c.v){sd.ment=c.v;lg(m,s,'info',`${cnm(m,s)} menukar mentaliti kepada ${MENT[c.v]}.`)}return{ok:true}}
+    if(c.k==='ment'){if(typeof c.v!=='string'||!has(MENT,c.v))return no('mentaliti');if(sd.ment!==c.v){sd.ment=c.v;lg(m,s,'info',`${cnm(m,s)} bertukar kepada ${MP_MENT[c.v]}.`)}return{ok:true}}
     if(c.k==='form'){if(typeof c.v!=='string'||!has(formsFor(activeOn(m,s).length),c.v))return no('formasi');return changeFormation(m,s,c.v)?{ok:true}:no('formasi')}
-    if(c.k==='tac'){const v=c.v;if(!v||typeof v!=='object')return no('taktik');const t=Object.assign({},sd.tac||{form:sd.form});
-      for(const k of ['line','press','tempo','width','pass'])if(v[k]!==undefined){if(!['L','M','H'].includes(v[k]))return no('taktik');t[k]=v[k]}
-      sd.tac=t;assignRoles(m,s);lg(m,s,'info',`${cnm(m,s)} mengubah arahan taktikal.`);return{ok:true}}
+    if(c.k==='tac'){const v=c.v;if(!v||typeof v!=='object')return no('taktik');const t=Object.assign({},sd.tac||{form:sd.form}),ubah=[];
+      for(const k of ['line','press','tempo','width','pass'])if(v[k]!==undefined){if(!['L','M','H'].includes(v[k]))return no('taktik');if((t[k]||'M')!==v[k])ubah.push(`${TAC_OPT[k][0].toLowerCase()} kepada ${TAC_OPT[k][1][v[k]].toLowerCase()}`);t[k]=v[k]}
+      sd.tac=t;assignRoles(m,s);ubah.forEach(x=>lg(m,s,'info',`${cnm(m,s)} menukar ${x}.`));return{ok:true}}
     return no('arahan')})}
 
 let LIVE=null;
@@ -5739,7 +5740,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 </script>
 <script>
 (function(){
-  var BUILD="84a622f313a3",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
+  var BUILD="3346ee9d00af",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
   var act=null,deferred=null,dismissedInstall=false;
   function show(m,label,fn){msg.textContent=m;go.textContent=label;act=fn;bar.className='on'}
   function hide(){bar.className=''}
