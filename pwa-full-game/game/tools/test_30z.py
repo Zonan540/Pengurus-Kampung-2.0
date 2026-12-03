@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parent.parent
 PORT = 18791; URL = f"http://127.0.0.1:{PORT}/?seed=%d"
-KEY = "PK-ABCD-EFGH-JKLM-NPQR"
+KEY = "PK-ABCD-EFGH-JKLM-NPQR"; KEY2 = "PK-BBBB-EFGH-JKLM-NPQR"
 fails = []
 def ok(c, m):
     print(("LULUS " if c else "GAGAL ") + m)
@@ -26,7 +26,7 @@ async def main():
                 await pg.add_init_script("window.PK_GATE_PWA=function(go){go()}")
                 await pg.goto(URL % seed); await pg.wait_for_timeout(1200)
                 await pg.evaluate("()=>{window.PK_GATE=function(go){go()}}")
-                assert await pg.evaluate(START, {"i": i, "mgr": mgr, "key": KEY, "dev": "device-%012d" % i})
+                assert await pg.evaluate(START, {"i": i, "mgr": mgr, "key": KEY2 if i else KEY, "dev": "device-%012d" % i})
                 return pg
             h = await page(0, 11, "Zonan"); g = await page(1, 12, "Kawan")
             async def host(): 
@@ -78,6 +78,11 @@ async def main():
             # 4. kawan hilang sebelum sepak mula
             code = await host(); await join(code); await until(h, "N.status==='pre'"); await g.evaluate("()=>N.leave()")
             ok(await until(h, "N.status==='cancelled'", 10), "putus sebelum sepak mula: batal")
+            # kunci sama ditolak
+            code = await host()
+            await h.evaluate("async c=>{window.N2=await mpJoin({code:c,lic:LIC,timing:%s})}" % FAST, code)
+            ok(await h.evaluate("()=>N2.status==='error'&&N2.error==='same_key'"), "kunci sama jadi host dan kawan: ditolak")
+            await h.evaluate("()=>N.leave()")
             # 5. kod salah
             await join("ZZZZZZ"); ok(await g.evaluate("()=>N.status==='error'&&N.error==='no_room'"), "kod salah ditolak")
             ok(not errs, f"tiada pageerror {errs[:2]}")

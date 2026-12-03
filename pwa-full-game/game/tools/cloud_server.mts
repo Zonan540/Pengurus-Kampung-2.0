@@ -30,6 +30,8 @@ const mpst: any = {
 export const KEY = "PK-ABCD-EFGH-JKLM-NPQR"
 const { createHash } = await import("node:crypto")
 await st.setJSON("r/" + createHash("sha256").update(KEY).digest("hex"), { src: "pk", status: "active", created: Date.now(), devices: [] })
+export const KEY2 = "PK-BBBB-EFGH-JKLM-NPQR"
+await st.setJSON("r/" + createHash("sha256").update(KEY2).digest("hex"), { src: "pk", status: "active", created: Date.now(), devices: [] })
 let skew = 0, fail = false
 const root = join(import.meta.dirname, "..", "public")
 const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/manifest+json" }

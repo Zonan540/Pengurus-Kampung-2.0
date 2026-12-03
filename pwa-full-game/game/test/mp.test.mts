@@ -50,6 +50,15 @@ test("sertai: sekali guna, tamat 10 minit, versi mesti sama", async () => {
   assert.equal((await call({ ...auth[1], action: "join", code: c.code.toLowerCase() })).status, 200)
   assert.equal((await call({ ...auth[1], action: "join", code: c.code })).body.error, "full")
 })
+test("kunci sama tak boleh jadi host dan kawan, walau peranti lain", async () => {
+  const { lic, st, auth, call } = await setup()
+  const c = (await call({ ...auth[0], action: "create" })).body
+  const t2 = ((await activate(lic, async () => "invalid", KEY, D(3))) as any).token
+  assert.equal((await call({ ...auth[0], deviceId: D(3), token: t2, action: "join", code: c.code })).body.error, "same_key")
+  assert.equal((await call({ ...auth[0], key: KEY.toLowerCase(), action: "join", code: c.code })).body.error, "same_key")
+  assert.ok(!JSON.stringify([...st.m.values()]).includes(KEY))
+  assert.equal((await call({ ...auth[1], action: "join", code: c.code })).status, 200)   // percubaan gagal tak habiskan kod
+})
 test("hantar-terima: keadaan host sampai ke kawan, arahan dan Sedia sampai ke host", async () => {
   const { auth, call } = await setup()
   const c = (await call({ ...auth[0], action: "create" })).body

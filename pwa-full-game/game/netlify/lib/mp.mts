@@ -3,7 +3,7 @@
 //   <kod>/r  bilik (dibuat host sekali)          <kod>/g  slot kawan (sekali sahaja, onlyIfNew)
 //   <kod>/h  keadaan perlawanan (host tulis)     <kod>/i  arahan dan "Sedia" kawan (kawan tulis)
 import { createHash, randomBytes, randomInt } from "node:crypto"
-import { check, type Store } from "./lic.mts"
+import { check, parseKey, type Store } from "./lic.mts"
 
 export interface MpStore extends Store {
   list(o?: { prefix: string }): Promise<{ blobs: { key: string }[] }>
@@ -90,13 +90,14 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
     const pack = cleanPack(b.pack)
     if (!pack) return bad(400, "pack")
     const rt = randomBytes(24).toString("hex")
+    const kh = sha(parseKey(b.key)!.key)   // hanya hash kunci disimpan
 
     if (b.action === "create") {
       for (let i = 0; i < 5; i++) {
         const code = newCode()
         const old = await read(st, code + "/r")
         if (old) { if (now - old.at < ROOM_MS) continue; await drop(st, code) }
-        const w = await st.setJSON(code + "/r", { at: now, v, h: sha(rt), pack }, { onlyIfNew: true })
+        const w = await st.setJSON(code + "/r", { at: now, v, h: sha(rt), kh, pack }, { onlyIfNew: true })
         if (w.modified) return ok({ code, rt, joinBy: now + CODE_MS })
       }
       return bad(503, "busy")
@@ -109,6 +110,7 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
     if (await read(st, code + "/g")) return bad(409, "full")
     if (now - room.at > CODE_MS) return bad(410, "expired")
     if (room.v !== v) return bad(409, "version")
+    if (room.kh === kh) return bad(409, "same_key")   // host dan kawan mesti kunci berbeza (Zonan, 3 Dis)
     const w = await st.setJSON(code + "/g", { at: now, h: sha(rt), pack }, { onlyIfNew: true })   // sekali guna
     return w.modified ? ok({ code, rt }) : bad(409, "full")
   }
