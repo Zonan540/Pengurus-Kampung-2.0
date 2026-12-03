@@ -91,6 +91,18 @@ async function clDelete(){
 function clSaved(){if(!clOn()||!S||!S.user)return;clSet({dirty:true});
   if(S.over&&clGet().mark!==S.cloudId+':'+S.seasonNo+':1')setTimeout(()=>clUpload(false),0)}
 try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveFlush();clUpload(false)}})}catch(e){}
+// Notis sahaja: server ada save yang peranti ini belum samakan. Tiada muat turun tanpa pemain tekan.
+let CL_PEEK=0;
+function clStale(m){const st=clGet();return !!(m&&m.exists)&&(m.rev!==(st.rev||0)||m.careerId!==st.careerId)}
+async function clPeek(){
+  if(!clOn()||CL.busy||LIVE||Date.now()-CL_PEEK<60000)return;CL_PEEK=Date.now();
+  const r=await clCall('meta');if(!r.ok)return;CL.info=r.body;
+  if(!clStale(r.body))return;
+  if(UI.screen==='title')renderTitle();else if(!LIVE&&S&&S.user&&(UI.view==='home'||UI.view==='saves'))render();
+  if(CL.seen!==r.body.rev)showToast('Ada save game lebih baharu di server. Buka Save / Load.')}
+function clNewCard(){const m=CL.info;if(!clOn()||!clStale(m)||CL.seen===m.rev)return '';
+  return `<section class="panel onboard" id="clnewcard"><h3>Ada save game lebih baharu di server</h3><p style="font-size:.92rem">${clLine(m.current)}</p><p class="mute" style="font-size:.86rem">Tiada apa dimuat turun sehingga anda pilih.</p><div class="row"><button class="btn primary" data-act="nav" data-arg="saves">Lihat di Save / Load</button><button class="btn" data-act="clseen">Nanti</button></div></section>`}
+try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')clPeek()});setTimeout(clPeek,4000)}catch(e){}
 function clLine(v){return `<b>${esc(v.club)}</b> · Musim ${v.season} · <span class="mute">${new Date(v.at).toLocaleString('ms-MY')}</span>`}
 function cloudPanel(inGame){
   if(!clAvail())return '';
@@ -111,6 +123,7 @@ function cloudPanel(inGame){
 sub1("function loadSlot(slot){", JS + "function loadSlot(slot){")
 sub1("if(err)saveWarn(err);else saveWarnClear()}", "if(err)saveWarn(err);else{saveWarnClear();clSaved()}}")
 # panel: Save / Load dan skrin tajuk
+sub1("function vHome(){let out=ulasanCard()+", "function vHome(){let out=clNewCard()+ulasanCard()+")
 # peranti baharu tanpa simpanan terus ke skrin pilih kelab, bukan skrin tajuk: panel mesti ada di situ juga
 sub1("${csPicker()}\n", "${csPicker()}\n   ${cloudPanel(false)}\n")
 sub1("${modSwitch()}<section class=\"panel\"><h3>Slot save</h3>", "${modSwitch()}${cloudPanel(true)}<section class=\"panel\"><h3>Slot save</h3>")
@@ -121,6 +134,7 @@ sub1("  savewarnx:()=>{", """  clon:()=>{CL.ask=null;CL.msg=null;clSet({on:true,
   cloff:()=>{clSet({on:false});CL.info=null;CL.conflict=null;CL.gone=false;CL.ask=null;CL.msg={ok:true,msg:'Simpanan awan dimatikan pada peranti ini. Data di server kekal sehingga anda padam.'};clRefresh()},
   clup:()=>{saveFlush();clUpload(true)},clforce:()=>{saveFlush();clUpload(true,true)},clcheck:()=>{CL.ask=null;clCheck()},
   clget:()=>{CL.ask=null;clDownload()},clgetold:a=>{CL.ask=null;CL.vers=false;clDownload(+a)},clrestore:()=>clRestoreLocal(),cldel:()=>clDelete(),
+  clseen:()=>{CL.seen=CL.info&&CL.info.rev;render()},
   clask:a=>{CL.ask=a;CL.msg=null;clRefresh()},claskreset:()=>{CL.ask=null;clRefresh()},clvers:()=>{CL.vers=!CL.vers;clRefresh()},
   savewarnx:()=>{""")
 P.write_text(t, encoding="utf-8"); print("patch_30t OK")

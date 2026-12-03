@@ -3835,6 +3835,18 @@ async function clDelete(){
 function clSaved(){if(!clOn()||!S||!S.user)return;clSet({dirty:true});
   if(S.over&&clGet().mark!==S.cloudId+':'+S.seasonNo+':1')setTimeout(()=>clUpload(false),0)}
 try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveFlush();clUpload(false)}})}catch(e){}
+// Notis sahaja: server ada save yang peranti ini belum samakan. Tiada muat turun tanpa pemain tekan.
+let CL_PEEK=0;
+function clStale(m){const st=clGet();return !!(m&&m.exists)&&(m.rev!==(st.rev||0)||m.careerId!==st.careerId)}
+async function clPeek(){
+  if(!clOn()||CL.busy||LIVE||Date.now()-CL_PEEK<60000)return;CL_PEEK=Date.now();
+  const r=await clCall('meta');if(!r.ok)return;CL.info=r.body;
+  if(!clStale(r.body))return;
+  if(UI.screen==='title')renderTitle();else if(!LIVE&&S&&S.user&&(UI.view==='home'||UI.view==='saves'))render();
+  if(CL.seen!==r.body.rev)showToast('Ada save game lebih baharu di server. Buka Save / Load.')}
+function clNewCard(){const m=CL.info;if(!clOn()||!clStale(m)||CL.seen===m.rev)return '';
+  return `<section class="panel onboard" id="clnewcard"><h3>Ada save game lebih baharu di server</h3><p style="font-size:.92rem">${clLine(m.current)}</p><p class="mute" style="font-size:.86rem">Tiada apa dimuat turun sehingga anda pilih.</p><div class="row"><button class="btn primary" data-act="nav" data-arg="saves">Lihat di Save / Load</button><button class="btn" data-act="clseen">Nanti</button></div></section>`}
+try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')clPeek()});setTimeout(clPeek,4000)}catch(e){}
 function clLine(v){return `<b>${esc(v.club)}</b> · Musim ${v.season} · <span class="mute">${new Date(v.at).toLocaleString('ms-MY')}</span>`}
 function cloudPanel(inGame){
   if(!clAvail())return '';
@@ -4295,7 +4307,7 @@ function onboardCard(){if(helpHidden())return '';
   return `<section class="panel onboard"><div class="row sp"><h3>Baru di sini? Mula dengan Cara main</h3><button class="btn sm" data-act="hidehelp" aria-label="Tutup kad ini">Tutup</button></div>
    <p style="font-size:.92rem">Baca panduan ringkas di halaman Cara main. Jumpa masalah atau ada cadangan? Hantar melalui halaman Maklum balas.</p>
    <div class="row"><button class="btn primary" data-act="nav" data-arg="help">Buka Cara main</button><button class="btn" data-act="nav" data-arg="feedback">Maklum balas</button></div></section>`}
-function vHome(){let out=ulasanCard()+onboardCard()+(S.ended?'':homeClubPanel())+chalPanel();const e=curEntry();const c=S.clubs[S.user];
+function vHome(){let out=clNewCard()+ulasanCard()+onboardCard()+(S.ended?'':homeClubPanel())+chalPanel();const e=curEntry();const c=S.clubs[S.user];
   if(S.ended){const tr=S.trophies;out+=`<section class="panel"><h2>Kerjaya ${esc(S.manager)} tamat</h2><p class="mute">${MAX_SEASONS} musim bersama ${esc(c.name)}. Kini di ${LG_NAME[c.tier]}.</p>
     <div class="career"><div class="tile"><span class="lbl">Trofi & pencapaian</span><b>${tr.length}</b></div><div class="tile"><span class="lbl">Kedudukan akhir</span><b>${S.honours[0].user.pos} · ${LG_SHORT[S.honours[0].user.l]}</b></div><div class="tile"><span class="lbl">Baki akhir</span><b>${fmtRM(c.bal)}</b></div></div>
     <div class="tbl"><table><tbody>${tr.map(x=>`<tr><td class="num">${seasonLabel(x.s)}</td><td>${esc(x.t)}</td></tr>`).join('')||'<tr><td class="mute">Tiada trofi. Kampung tetap kampung.</td></tr>'}</tbody></table></div>
@@ -5390,6 +5402,7 @@ const ACT={
   cloff:()=>{clSet({on:false});CL.info=null;CL.conflict=null;CL.gone=false;CL.ask=null;CL.msg={ok:true,msg:'Simpanan awan dimatikan pada peranti ini. Data di server kekal sehingga anda padam.'};clRefresh()},
   clup:()=>{saveFlush();clUpload(true)},clforce:()=>{saveFlush();clUpload(true,true)},clcheck:()=>{CL.ask=null;clCheck()},
   clget:()=>{CL.ask=null;clDownload()},clgetold:a=>{CL.ask=null;CL.vers=false;clDownload(+a)},clrestore:()=>clRestoreLocal(),cldel:()=>clDelete(),
+  clseen:()=>{CL.seen=CL.info&&CL.info.rev;render()},
   clask:a=>{CL.ask=a;CL.msg=null;clRefresh()},claskreset:()=>{CL.ask=null;clRefresh()},clvers:()=>{CL.vers=!CL.vers;clRefresh()},
   savewarnx:()=>{const el=document.getElementById('savewarn');if(el)el.className='';SAVEWARN.mute=Date.now()+120000},
   delask:a=>{UI.delAsk=a;render()},delno:()=>{UI.delAsk=null;render()},delok:a=>{delSlot(a);UI.delAsk=null;UI.saveMsg={ok:true,msg:`${SLOT_NAME[a]} dipadam.`};render()},

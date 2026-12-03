@@ -63,6 +63,15 @@ async def main():
         ctl(add=61000); await act(A, "clup"); ok("Dua save game tak sama" in await panel(A), "konflik kedua dikesan")
         await act(A, "clforce"); ok("Berjaya" in await panel(A), "pilih peranti ini: ganti isi server")
         await act(A, "clvers"); ok("Ambil" in await panel(A), "versi lama disenaraikan")
+        # notis: server lebih baharu daripada peranti ini
+        peek = "async()=>{CL_PEEK=0;CL.seen=null;ACT.nav('home');await clPeek();return !!document.getElementById('clnewcard')}"
+        ok(not await A.evaluate(peek), "notis: tiada bila peranti sudah sama dengan server")
+        before = await mgr(B)
+        ok(await B.evaluate(peek), "notis: keluar bila server lebih baharu")
+        ok(await mgr(B) == before, "notis: tiada muat turun automatik")
+        await B.locator("#clnewcard").screenshot(path="/tmp/cloud-notis.png")
+        await B.evaluate("ACT.clseen()"); ok(await B.evaluate("!document.getElementById('clnewcard')"), "notis: butang Nanti menutup kad")
+        await A.evaluate("ACT.nav('saves')"); await B.evaluate("ACT.nav('saves')")
         # kerjaya baharu tak menimpa senyap
         ctl(add=61000); await newcareer(B, "KerjayaBaharu"); await act(B, "clup")
         ok("Dua save game tak sama" in await panel(B), "kerjaya baharu: ditanya sebelum timpa")
