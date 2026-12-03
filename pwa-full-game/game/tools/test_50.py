@@ -5,7 +5,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width':1100,'height':900})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file:///home/claude/pengurus-kampung/pwa-full-game/game/public/index.html?seed=7'+(__import__("sys").argv[1] if len(__import__("sys").argv)>1 else "")+''); await pg.wait_for_timeout(1500)
+        await pg.goto((__import__('pathlib').Path(__file__).resolve().parent.parent/'public/index.html').as_uri()+'?seed=7'+(__import__("sys").argv[1] if len(__import__("sys").argv)>1 else "")+''); await pg.wait_for_timeout(1500)
         await pg.evaluate("""()=>{ACT.newfromtitle();const id=Object.keys(S.clubs).find(k=>S.clubs[k].tier==3);ACT.selclub(id);document.getElementById('mgr').value='Zonan';ACT.startgame()}""")
         await pg.evaluate("()=>{window.sackUser=function(){}}")
         t0 = time.time(); rows = []
@@ -22,7 +22,7 @@ async def main():
             if s in (0, 4, 9, 19, 29, 39, 49): print(r, f"{time.time()-t0:.0f}s", flush=True)
         # muat semula daripada localStorage selepas 50 musim
         ok = await pg.evaluate("()=>{const raw=localStorage.getItem('pk3-slot-auto');const s=unpack(raw);return {rawKB:Math.round(raw.length/1024),loaded:!!s,season:s&&s.seasonNo}}")
-        ls = await pg.evaluate("()=>{let t=0;for(const k in localStorage)t+=(localStorage[k].length+k.length)*2;return Math.round(t/1024)}")
+        ls = await pg.evaluate("()=>{let t=0;for(const k of Object.keys(localStorage))t+=(localStorage[k].length+k.length)*2;return Math.round(t/1024)}")
         print('muat semula:', ok, '| localStorage jumlah ~KB (UTF-16):', ls, '| pageerrors', errs[:3])
         await b.close()
 asyncio.run(main())

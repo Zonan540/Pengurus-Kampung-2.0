@@ -1286,7 +1286,7 @@ function newWorld6(){
     (o?groups[o]:defs[l]).forEach((d,i)=>{const c=o?makeClub(d,levels[i],l,nicks[ni++]):makeClub([d.d,d.s],levels[i],l,nicks[ni++],d);S.lg[l].push(c.id)})});
   S.usedDist=[...groups[1],...groups[2],...groups[3]].map(d=>d[0]);
   fillFreeAgents();S.tl=buildTimeline(S.season);makeSchedule()}
-function newWorld(){return(typeof location!=='undefined'&&/[?&]world=3\b/.test(location.search))?newWorld3():newWorld6()}
+function newWorld(){uiReset();return(typeof location!=='undefined'&&/[?&]world=3\b/.test(location.search))?newWorld3():newWorld6()}
 
 // ---------- fixtures & tables
 function addFx(comp,round,h,a,extra){const id='f'+(S.nextF++);S.fixtures[id]=Object.assign({id,comp,round:String(round),t:tIndex(comp,round),h,a,played:false,hg:0,ag:0},extra||{});return id}
@@ -4462,7 +4462,8 @@ function delSlot(slot){saveFlush();try{localStorage.removeItem(skey(slot))}catch
 function migrateLegacy(){try{const t=localStorage.getItem(LEGACY_KEY);if(t&&!localStorage.getItem(skey('auto'))){const s=unpack(t);if(s){localStorage.setItem(skey('auto'),t);const c=s.clubs[s.user];const m=getMeta();m.auto={club:c.name,kit:c.kit,mgr:s.manager,lg:c.tier,season:s.season,no:s.seasonNo,d:s.tl[Math.min(s.t,s.tl.length-1)].d,ts:Date.now(),ver:'lama'};setMeta(m)}}if(t)localStorage.removeItem(LEGACY_KEY)}catch(e){}}
 function storageKB(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('pk3-'))n+=(localStorage.getItem(k)||'').length*2}}catch(e){}return Math.round(n/1024)}
 function pruneForSave(){Object.values(S.fixtures).forEach(f=>{if(f.played&&f.h!==S.user&&f.a!==S.user&&f.t<S.t-6){delete f.st;f.rt=f.rt&&f.rt.map(side=>side.filter(x=>x[1]>=7||x[3]))}});S.inbox=S.inbox.slice(0,120);S.tlog=S.tlog.slice(0,100)}
-function loadState(s){const prev=S;try{S=s;ensureState()}catch(e){S=prev;throw e}LIVE=null;UI.hist=[];UI.lastKey=null;UI.calOff=0;UI.screen='game';UI.view='home';UI.inboxSel=null;UI.clubView=null;UI.lgView=null;UI.delAsk=null;closeModal();render();window.scrollTo(0,0);celSoon()}
+function uiReset(){['frSel','awLg','awRound','statLg','lgView','lgRound','faRound','abkS','hubS','sacked','press','trRes','loanT','sqf','cardCid','cardName','celCur','dlOk','ovAsk','seqI','crestDraft','clubView','inboxSel'].forEach(k=>UI[k]=null);UI.statComp='ALL';UI.tf.tier=''}
+function loadState(s){const prev=S;try{S=s;ensureState()}catch(e){S=prev;throw e}uiReset();LIVE=null;UI.hist=[];UI.lastKey=null;UI.calOff=0;UI.screen='game';UI.view='home';UI.inboxSel=null;UI.clubView=null;UI.lgView=null;UI.delAsk=null;closeModal();render();window.scrollTo(0,0);celSoon()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function kitSt(cid){const c=S.clubs[cid];return c?`--k1:${c.kit[0]};--k2:${c.kit[1]}`:''}
 function kit(cid,lg){return cid&&S.clubs[cid]?`<span class="kit${lg?' lg':''}" style="${kitSt(cid)}"></span>`:''}
@@ -4611,14 +4612,14 @@ function frGen(slots){const me=S.user,mt=S.clubs[me].tier||3,ms=teamStr(me);
   return slots.map((t,i)=>{const cat=cats[i]||pick(['S','E','W']);let L=P[cat].filter(id=>!used.has(id));if(!L.length)L=all.filter(id=>!used.has(id));const opp=pick(L);used.add(opp);
     return{t,n:S.tl[t].fr,opp,cat,home:R()<({S:.6,E:.5,W:.4})[cat]}})}
 function frEnsure(){if(!S||!S.user||S.over||S.ended||!S.tl)return;frMark();let F=S.fr;
-  if(F&&F.season===S.season&&F.cid===S.user){if(!F.done){F.opts=F.opts.filter(o=>o.t>=S.t&&S.tl[o.t]&&S.tl[o.t].k==='P');F.min=Math.min(3,F.opts.length);if(!F.opts.length)F.done=true}return}
+  if(F&&F.season===S.season&&F.cid===S.user){if(!F.done){const n0=F.opts.length;F.opts=F.opts.filter(o=>o.t>=S.t&&S.tl[o.t]&&S.tl[o.t].k==='P');if(F.opts.length!==n0)UI.frSel=[];F.min=Math.min(3,F.opts.length);if(!F.opts.length)F.done=true}return}
   if(F&&F.season===S.season&&F.cid&&F.cid!==S.user)frUnschedule(F.cid);
   const slots=S.tl.map((e,i)=>e.fr&&e.k==='P'&&i>=S.t?i:-1).filter(i=>i>=0);
   if(!slots.length){S.fr={season:S.season,cid:S.user,opts:[],sel:[],done:true,min:0};return}
   const opts=frGen(slots);S.fr={season:S.season,cid:S.user,opts,sel:[],done:false,min:Math.min(3,opts.length)};UI.frSel=[];
   inbox('match','Tawaran perlawanan persahabatan pra-musim',`${opts.length} kelab menawarkan perlawanan persahabatan sebelum ${LG_NAME[S.clubs[S.user].tier]} bermula: ${opts.map(o=>S.clubs[o.opp].name).join(', ')}. Pilih sekurang-kurangnya ${S.fr.min}. Tarikh sudah ditetapkan dalam kalendar. Kelab lebih kuat yang datang ke laman sendiri menarik lebih ramai penonton dan menambah kutipan tiket.`,{links:[['@fropen','Pilih perlawanan persahabatan']]})}
 function frPending(){const F=S.fr;return !!(S.user&&F&&!F.done&&F.cid===S.user&&F.opts.length)}
-function mFriendly(){const F=S.fr;if(!F||F.done){closeModal();return}if(!UI.frSel)UI.frSel=[];const sel=UI.frSel;const me=S.clubs[S.user];
+function mFriendly(){const F=S.fr;if(!F||F.done){closeModal();return}UI.frSel=(UI.frSel||[]).filter(i=>F.opts[i]);const sel=UI.frSel;const me=S.clubs[S.user];
   openModal(`<header><div><span class="lbl">Pra-musim ${seasonLabel(S.season)}</span><h2>Perlawanan persahabatan</h2></div><button class="btn sm" data-act="close">Tutup</button></header>
    <p class="mute" style="font-size:.88rem">Pilih sekurang-kurangnya ${F.min} daripada ${F.opts.length} tawaran. Tarikh sudah ditetapkan, seminggu antara setiap perlawanan. Perlawanan persahabatan tidak dikira dalam statistik pemain, rekod atau kepercayaan lembaga pengarah, dan kad tidak membawa penggantungan. Pemain masih boleh cedera.</p>
    <div class="frlist">${F.opts.map((o,i)=>{const c=S.clubs[o.opp];const on=sel.includes(i);const mny=frMoney(o);const ct=FR_CAT[o.cat];
@@ -4627,7 +4628,7 @@ function mFriendly(){const F=S.fr;if(!F||F.done){closeModal();return}if(!UI.frSe
       <span class="frc"><span class="frn">${kit(o.opp)} <b>${esc(c.name)}</b></span><span class="mute">${c.foreign?esc(ccName(c.cc)):c.tier?LG_NAME[c.tier]:esc(c.dist||c.state||'Peringkat daerah')} · ${esc(o.home?me.stadium:(c.stadium||c.name))}</span></span>
       <span class="frx"><span class="chip" style="color:${ct[1]};border-color:currentColor">${ct[0]}</span><span class="num ${mny.v?'plus':'mute'}" style="font-size:.8rem">${mny.k==='gate'?'Anggaran tiket '+fmtRM(mny.v):mny.k==='fee'?'Yuran penampilan '+fmtRM(mny.v):'Tiada pendapatan'}</span></span></button>`}).join('')}</div>
    <div class="row sp"><span class="mono">Dipilih ${sel.length}/${F.opts.length} · minimum ${F.min}</span><div class="row"><button class="btn" data-act="frauto">Pilih automatik</button><button class="btn primary" data-act="frok" ${sel.length<F.min?'disabled':''}>Sahkan jadual</button></div></div>`)}
-function frConfirm(){const F=S.fr;const ids=(UI.frSel||[]).slice().sort((a,b)=>a-b);if(!F||F.done||ids.length<F.min)return;
+function frConfirm(){const F=S.fr;if(!F||F.done)return;const ids=(UI.frSel||[]).filter(i=>F.opts[i]).sort((a,b)=>a-b);if(ids.length<F.min)return;
   ids.forEach(i=>{const o=F.opts[i];const e=S.tl[o.t];e.k='M';e.c=['FR',String(o.n)];e.pre=1;
     const id=addFx('FR',String(o.n),o.home?S.user:o.opp,o.home?o.opp:S.user);const fx=S.fixtures[id];fx.t=o.t;if(!o.home&&o.cat==='W')fx.fee=FR_FEE[S.clubs[S.user].tier]||3000});
   F.sel=ids;F.done=true;UI.frSel=[];
@@ -5238,7 +5239,7 @@ function totwBoard(w,l){const xi=w.xi;const grp={g:[],d:[],m:[],a:[]};xi.slice()
   return `<div class="tboard"><div class="tbhead"><div><span class="tbk">Team of the Week</span><b>${esc(LG_NAME[l])} · Pusingan ${w.r}</b></div><span class="tbform mono">${form}</span></div>
    <div class="tbpitch">${boardSVG()}${toks}</div>
    <div class="tbfoot"><span>★ Bintang minggu ini: <b>${esc(pname(best[0]))}</b> (${esc(cname(best[3]))}) <span class="srt ${rtCls(best[1])}">${best[1].toFixed(1)}</span></span><span>Purata XI <b class="num">${avg.toFixed(2)}</b></span>${topc&&topc[1]>1?`<span>${esc(cname(topc[0]))}: ${topc[1]} pemain</span>`:''}${mine?`<span class="tbme">Kelab kau: ${mine} pemain</span>`:''}</div></div>`}
-function vAwards(){const l=UI.awLg||myTier();const tw=S.aw.totw[l];const r=UI.awRound!=null&&tw.find(x=>x.r===UI.awRound)?UI.awRound:(tw.length?tw[tw.length-1].r:null);const cur=tw.find(x=>x.r===r);
+function vAwards(){const l=S.aw.totw[UI.awLg]?UI.awLg:myTier();const tw=S.aw.totw[l];const r=UI.awRound!=null&&tw.find(x=>x.r===UI.awRound)?UI.awRound:(tw.length?tw[tw.length-1].r:null);const cur=tw.find(x=>x.r===r);
   const months=S.aw.month.filter(x=>x.l===l).slice().reverse();const seas=S.aw.season.filter(x=>x.l===l).slice().reverse();
   return `<div class="view"><div class="row sp"><h2>Anugerah</h2>${lgTabs(l,'awlg')}</div>${abkHTML()}
    <div class="grid2"><section class="panel"><div class="row sp"><h3>Team of the Week</h3>${tw.length?`<select data-chg="awround" aria-label="Pusingan">${tw.map(x=>`<option value="${x.r}" ${x.r===r?'selected':''}>Pusingan ${x.r}</option>`).join('')}</select>`:''}</div>
