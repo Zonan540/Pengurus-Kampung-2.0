@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bina PWA: src/index.src.html (2.11.1, tak diubah) -> public/. Jalankan: python3 tools/build.py"""
+"""Bina PWA: src/index.src.html -> public/. Jalankan: python3 tools/build.py"""
 import base64, hashlib, io, json, re, sys
 from pathlib import Path
 from PIL import Image
@@ -7,7 +7,7 @@ from PIL import Image
 R = Path(__file__).resolve().parent.parent
 SRC = (R / "src/index.src.html").read_text(encoding="utf-8")
 # 2.11.1 asal: d13748f2...7642. arkib/patch_2112.py (2.11.2), arkib/patch_212a/b/c (2.12), arkib/patch_213a/b/c (2.13), patch_30a (3.0, Jalan ke Asia), patch_30b (3.0, Great Escape), patch_30c (3.0, Anak Tempatan), patch_30d (pembaikan pra-perjanjian tersangkut), patch_30e (biar dia pergi) mengubah sumber. 2.13.2 (patch_2132) digabung dari main. patch_30t (3.0, simpanan awan klien). patch_30u (3.0, jaga save lama). patch_30v (3.0, panduan simpan). patch_30w (awan -> server). patch_30x (3.0, enjin multipemain dua pihak). patch_30y (ulasan perubahan taktik). patch_30z (sambungan multipemain).
-SRC_SHA = "ef3f26b331d10558a1dc7b8414fc3a5f3d01312f60e1faa47c67b81e344b5eb2"  # +30za +30zb +30zc +30zd +30ze +30zf +30zg +30zh +30zi +30zj
+SRC_SHA = "2017eaf457e613e48b18fbcb59dd553fb33f164d6d7015be6665a9e16350ac48"  # +30za +30zb +30zc +30zd +30ze +30zf +30zg +30zh +30zi +30zj +30zk. 3.0: zip itch tidak dibina lagi.
 import os
 assert os.environ.get("PK_DEV") or hashlib.sha256(SRC.encode()).hexdigest() == SRC_SHA, "index.src.html bukan versi yang diaudit"
 GAME = re.search(r"const VERSION='([^']+)';const BUILD='([^']+)'", SRC)
@@ -91,22 +91,4 @@ stamp = hashlib.sha256((html + (R / "tools/sw.tpl.js").read_text()).encode()).he
 (R / "public/readme").mkdir(exist_ok=True)
 (R / "public/readme/index.html").write_text((R / "tools/readme.html").read_text(encoding="utf-8"), encoding="utf-8")
 
-# 5. zip itch: game sama, pintu kunci mod zip, tiada GA, tiada service worker, tiada manifest
-import zipfile
-zhtml = assemble(gate("zip", GAME_URL), stats(GAME_URL, "zip"))
-# 2.13.1: notis di skrin mula (skrin title dan skrin pilih kelab), HANYA dalam zip (zip ialah versi terakhir di itch.io; kemas kini hanya di Netlify)
-zhtml = sub1(zhtml, "function renderTitle(){",
-  "function zipNote(){return UI.zipNoteOff?'':`<div class=\"banner\"><b>Zip ini versi terakhir di itch.io.</b> Semua kemas kini hanya di Netlify.<div class=\"row\" style=\"margin-top:8px\"><a class=\"btn sm primary\" href=\"https://pengurus-kampung-full-game.netlify.app/\" target=\"_blank\" rel=\"noopener\">Buka versi Netlify</a><button class=\"btn sm\" data-act=\"zipnote\">Tutup</button></div></div>`}\nfunction renderTitle(){")
-zhtml = sub1(zhtml, "Sambung kerjaya kau atau mulakan yang baharu.</p></div>", "Sambung kerjaya kau atau mulakan yang baharu.</p></div>${zipNote()}")
-zhtml = sub1(zhtml, "fmtDate(S.tl.find(e=>e.c&&e.c[0]==='L').d,'long')}.</p></div>", "fmtDate(S.tl.find(e=>e.c&&e.c[0]==='L').d,'long')}.</p></div>${zipNote()}")
-zhtml = sub1(zhtml, "  newfromtitle:()=>{", "  zipnote:()=>{UI.zipNoteOff=1;render()},newfromtitle:()=>{")
-assert "zipnote" in zhtml and "zipnote" not in html
-assert "googletagmanager" not in zhtml and "serviceWorker.register" not in zhtml and "__MODE__" not in zhtml and "__API__" not in zhtml
-D = R / "dist/itch"; D.mkdir(parents=True, exist_ok=True)
-(D / "index.html").write_text(zhtml, encoding="utf-8")
-ZIPN = "pengurus-kampung-" + GAME_V.replace("Versi ", "") + "-itch.zip"
-with zipfile.ZipFile(R / "dist" / ZIPN, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-    for name, data in [("index.html", zhtml.encode()), ("BACA-DULU.txt", (R / "../itch/BACA-DULU.txt").resolve().read_bytes())]:
-        zi = zipfile.ZipInfo(name, (2026, 11, 23, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED; zi.external_attr = 0o644 << 16
-        z.writestr(zi, data)
-print("siap", GAME_V, GAME_B, "pwa", stamp, "zip", ZIPN)
+print("siap", GAME_V, GAME_B, "pwa", stamp)

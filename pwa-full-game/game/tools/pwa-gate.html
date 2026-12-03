@@ -10,7 +10,7 @@
   function lic(){try{var l=JSON.parse(g(LS));return l&&l.key&&l.token?l:null}catch(e){return null}}
   function clean(v){v=String(v||'').trim();var m=v.match(/\/download\/([A-Za-z0-9]+)/);return (m?m[1]:v).replace(/\s+/g,'')}
   function post(u,b){b.via=MODE;return fetch(API+u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})})}
-  var MSG={invalid:'Kunci tak dikenali. Semak semula atau salin terus daripada halaman download itch.',format:'Format kunci tak betul. Tampal kunci penuh atau pautan download.',
+  var MSG={invalid:'Kunci tak dikenali. Semak semula atau salin terus daripada WhatsApp atau e-mel anda.',format:'Format kunci tak betul. Tampal kunci penuh atau pautan download.',
     revoked:'Kunci ini sudah dimatikan. Hubungi penjual.',device_limit:'Kunci ini sudah digunakan pada 3 peranti. Hubungi penjual untuk reset peranti.',
     net:'Tak dapat hubungi server. Semak internet dan cuba lagi.',rate:'Terlalu banyak cubaan. Tunggu seminit.'};
   var CSS='#pkgate{position:fixed;inset:0;z-index:2147483000;background:#0a1630;color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;font:16px/1.45 system-ui,sans-serif;overflow:auto}'+
@@ -25,7 +25,7 @@
   function prompt(done,why){
     wait(1);
     var o=overlay('<h1>Masukkan kunci untuk bermula</h1>'+(why?'<p>'+why+'</p>':'')+
-      '<p>Pembeli itch.io: tampal <b>Download Key</b> atau pautan download kau (yang ada <code>/download/…</code>). Pembeli WhatsApp: masukkan kunci <code>PK-XXXX-XXXX-XXXX-XXXX</code>.</p>'+
+      '<p>Masukkan kunci <code>PK-XXXX-XXXX-XXXX-XXXX</code> daripada WhatsApp atau e-mel anda. Pembeli lama: tampal <b>Download Key</b> atau pautan download (yang ada <code>/download/…</code>).</p>'+
       '<form id="pkgf"><label for="pkgk" style="display:block;margin-bottom:6px">Kunci</label><input id="pkgk" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tampal kunci di sini"><button type="submit" id="pkgb">Sahkan</button></form>'+
       '<div class="e" id="pkge" role="alert" aria-live="assertive"></div><small>'+(MODE==='zip'?'Perlu internet sekali untuk sahkan kunci. Lepas itu game boleh dimain tanpa internet. ':'')+'Kunci ditanya sekali sahaja pada peranti ini. Simpan kunci di tempat selamat untuk rujukan masa depan. Simpanan game kau tak terjejas.</small>');
     var f=o.querySelector('#pkgf'),i=o.querySelector('#pkgk'),b=o.querySelector('#pkgb'),e=o.querySelector('#pkge');setTimeout(function(){try{i.focus()}catch(x){}},50);
