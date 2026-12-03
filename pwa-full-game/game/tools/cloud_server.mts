@@ -1,9 +1,11 @@
+// (juga /api/mp sebenar untuk tools/test_30z.py)
 // Server ujian tempatan: public/ + /api/cloud sebenar (cloudAction) di atas stor dalam memori. Untuk tools/test_cloud.py sahaja.
 import { createServer } from "node:http"
 import { readFile } from "node:fs/promises"
 import { join, normalize, extname } from "node:path"
 import { activate, check } from "../netlify/lib/lic.mts"
 import { cloudAction } from "../netlify/lib/cloud.mts"
+import { mpAction } from "../netlify/lib/mp.mts"
 
 const m = new Map<string, { v: any; e: number }>(); let n = 0
 const st: any = {
@@ -16,6 +18,14 @@ const st: any = {
   },
   async list({ prefix }: { prefix: string }) { return { blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) } },
   async delete(k: string) { m.delete(k) },
+}
+// stor berasingan untuk bilik multipemain, bentuk sama
+const mm = new Map<string, any>(); let mn = 0
+const mpst: any = {
+  async getWithMetadata(k: string) { const x = mm.get(k); return x ? { data: structuredClone(x.v), etag: String(x.e) } : null },
+  async setJSON(k: string, v: any, o: any = {}) { const x = mm.get(k); if (o.onlyIfNew && x) return { modified: false }; mm.set(k, { v: structuredClone(v), e: ++mn }); return { modified: true } },
+  async list() { return { blobs: [...mm.keys()].map((key) => ({ key })) } },
+  async delete(k: string) { mm.delete(k) },
 }
 export const KEY = "PK-ABCD-EFGH-JKLM-NPQR"
 const { createHash } = await import("node:crypto")
@@ -33,6 +43,7 @@ createServer(async (req, res) => {
     if (u.pathname === "/api/activate") return send(200, await activate(st, async () => "invalid", b.key, b.deviceId))
     if (u.pathname === "/api/check") return send(200, await check(st, b.key, b.deviceId, b.token))
     if (u.pathname === "/api/cloud") { if (fail) return send(500, { error: "server" }); const r = await cloudAction(st, b, Date.now() + skew); return send(r.status, r.body) }
+    if (u.pathname === "/api/mp") { if (fail) return send(500, { error: "server" }); const r = await mpAction(st, mpst, b); return send(r.status, r.body) }
     return send(200, { ok: true })
   }
   const p = normalize(u.pathname === "/" ? "/index.html" : u.pathname)
