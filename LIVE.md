@@ -11,6 +11,9 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 - Yang berubah: kad ulasan selepas satu musim dan butang Tulis ulasan (`tools/patch_2132.py`). Fungsi server tidak diubah. Rollback: `6b10babd311682093f315441` (2.13.1).
 - **Sebelum deploy game, pastikan sumber masih ada `netlify/lib/inbox.mts`.** Cap PWA tak mengesan perubahan fungsi server, jadi bandingkan juga `netlify/` dengan `main`.
 
+## Dalam `main` tetapi BELUM di-deploy
+- 3 Dis: tukar harga automatik RM15 (00:00 MYT, 1 Jan 2027) dan semakan jumlah bayaran dalam `netlify/lib/pay.mts`, dipindah dari `work-3.0`. Yang live sekarang masih caj RM9 tetap. Mesti di-deploy sebelum 31 Dis 2026. Cap PWA tak berubah. 61 ujian unit lulus.
+
 ## Cara deploy game (disahkan 2 Dis)
 1. `git worktree add /tmp/hf origin/main`
 2. Dalam `/tmp/hf/pwa-full-game/game`: `python3 tools/build.py`. Semak cap PWA dalam output sama dengan jadual di atas, kecuali memang ada perubahan game.
