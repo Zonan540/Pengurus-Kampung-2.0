@@ -2,6 +2,7 @@
 // Host kira perlawanan; server hanya menyampaikan. Setiap blob ada SATU penulis sahaja supaya tak ada tulisan yang bertindih:
 //   <kod>/r  bilik (dibuat host sekali)          <kod>/g  slot kawan (sekali sahaja, onlyIfNew)
 //   <kod>/h  keadaan perlawanan (host tulis)     <kod>/i  arahan dan "Sedia" kawan (kawan tulis)
+// Chat: setiap pihak simpan mesejnya sendiri dalam blobnya; dikosongkan bila pihak itu keluar, selebihnya dibuang bersama bilik.
 import { createHash, randomBytes, randomInt } from "node:crypto"
 import { check, parseKey, type Store } from "./lic.mts"
 
@@ -18,6 +19,7 @@ export const ROOM_MS = 60 * 60 * 1000          // bilik dibuang selepas ini, dik
 export const MAX_BODY = 256 * 1024
 export const MAX_STATE = 96 * 1024
 export const MAX_CMDS = 40
+export const MAX_CHAT = 20
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  // tanpa 0 O 1 I L
 const sha = (s: string) => createHash("sha256").update(s).digest("hex")
 export const newCode = () => Array.from({ length: 6 }, () => ALPHA[randomInt(ALPHA.length)]).join("")
@@ -86,6 +88,17 @@ const cleanCmds = (v: unknown) => !Array.isArray(v) ? [] : v.slice(0, MAX_CMDS)
   .filter((x: any) => x && Number.isInteger(x.n) && x.n > 0 && x.c && typeof x.c === "object" && JSON.stringify(x.c).length < 300)
   .map((x: any) => ({ n: x.n, c: x.c }))
 
+// tambah mesej baharu (n lebih besar daripada yang terakhir diterima) pada senarai sendiri
+function addChat(prev: any, v: unknown) {
+  let chat: { n: number; x: string }[] = prev?.chat ?? [], chatN: number = prev?.chatN ?? 0
+  for (const m of Array.isArray(v) ? v.slice(0, 5) : []) {
+    if (!m || !Number.isSafeInteger(m.n) || m.n <= chatN) continue
+    const x = typeof m.x === "string" ? Array.from(str(m.x, 480)).slice(0, 120).join("") : ""
+    if (x) { chat = [...chat, { n: m.n, x }].slice(-MAX_CHAT); chatN = m.n }
+  }
+  return { chat, chatN }
+}
+
 const read = async (st: MpStore, k: string) => (await st.getWithMetadata(k, { type: "json" }))?.data as any
 // masa terakhir bilik dianggap segar: dibuat, atau sepak mula terkini (disimpan dalam blob host)
 const fresh = async (st: MpStore, code: string, room: any) => Math.max(room.at, (await read(st, code + "/h"))?.kickAt ?? 0)
@@ -143,7 +156,7 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
   const peerAge = other ? Math.max(0, now - other.at) : side && room ? Math.max(0, now - room.at) : guest ? Math.max(0, now - guest.at) : null
 
   if (b.action === "leave") {
-    await st.setJSON(mine, { ...(await read(st, mine)), at: now, left: true })
+    await st.setJSON(mine, { ...(await read(st, mine)), at: now, left: true, chat: [] })
     return ok()
   }
 
@@ -157,9 +170,11 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
     // kick = bilangan perlawanan yang sudah disepak mula; naik = had bilik dikira semula
     let kick = prev?.kick ?? 0, kickAt = prev?.kickAt
     if (Number.isInteger(b.kick) && b.kick > kick && b.kick < 1000 && guest) { kick = b.kick; kickAt = now }
-    await st.setJSON(mine, { at: now, seq, state, left: !!prev?.left, kick, kickAt })
+    const c = addChat(prev, b.chat)
+    await st.setJSON(mine, { at: now, seq, state, left: !!prev?.left, kick, kickAt, ...c })
     // "final" = kawan sudah hantar susunan bersama Sedia; selagi belum, pek semasa dia masuk
     return ok({
+      chat: other?.chat ?? [], chatN: c.chatN,
       guest: guest && b.needPack ? other?.pack ?? guest.pack : undefined, final: !!other?.pack, joined: !!guest, joinBy: room.at + CODE_MS,
       cmds: other?.cmds ?? [], ready: other?.ready ?? 0, peerAge, peerLeft: !!other?.left,
     })
@@ -167,11 +182,14 @@ export async function mpAction(lic: Store, st: MpStore, b: any, now = Date.now()
 
   if (b.action === "guest" && side === 1) {
     const ready = Number.isInteger(b.ready) && b.ready >= 0 ? b.ready : 0
-    let pack = (await read(st, mine))?.pack
+    const prev = await read(st, mine)
+    let pack = prev?.pack
     if (b.pack !== undefined) { pack = cleanPack(b.pack); if (!pack) return bad(400, "pack") }
-    await st.setJSON(mine, { at: now, cmds: cleanCmds(b.cmds), ready, left: false, pack })
+    const c = addChat(prev, b.chat)
+    await st.setJSON(mine, { at: now, cmds: cleanCmds(b.cmds), ready, left: false, pack, ...c })
     const since = Number.isInteger(b.since) ? b.since : -1
     return ok({
+      chat: other?.chat ?? [], chatN: c.chatN,
       got: !!pack, seq: other?.seq ?? 0, state: other && other.seq > since ? other.state : undefined,
       peerAge, peerLeft: !!other?.left,
     })

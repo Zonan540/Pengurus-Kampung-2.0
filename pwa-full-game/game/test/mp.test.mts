@@ -136,3 +136,25 @@ test("had 1 jam dikira semula setiap sepak mula, bukan setiap tinjauan", async (
   assert.equal(await purgeRooms(st, T0 + 164 * min), 0)
   assert.equal(await purgeRooms(st, T0 + 166 * min), 1)
 })
+test("chat: dibersihkan, had 120 aksara dan 20 mesej, tak berganda, dikosongkan bila keluar", async () => {
+  const { st, auth, call } = await setup()
+  const c = (await call({ ...auth[0], action: "create" })).body
+  const j = (await call({ ...auth[1], action: "join", code: c.code })).body
+  const H = (o: any = {}) => call({ action: "host", code: c.code, rt: c.rt, ...o })
+  const G = (o: any = {}) => call({ action: "guest", code: c.code, rt: j.rt, ...o })
+  const m = { n: 100, x: "  <img src=x>hai\u0007 " + "😀".repeat(200) }
+  assert.equal((await G({ chat: [m] })).body.chatN, 100)
+  await G({ chat: [m, { n: 99, x: "lama" }, { n: 101, x: "" }, { n: "x", x: "a" }, null] })
+  let h = (await H()).body
+  assert.equal(h.chat.length, 1)
+  assert.ok(h.chat[0].x.startsWith("img src=xhai") && Array.from(h.chat[0].x).length === 120 && !/[<>\u0007]/.test(h.chat[0].x))
+  for (let i = 1; i <= 30; i++) await H({ chat: [{ n: i, x: "m" + i }] })
+  const g = (await G()).body
+  assert.equal(g.chat.length, 20); assert.equal(g.chat[19].x, "m30")
+  assert.equal((await H({ chat: Array.from({ length: 50 }, (_, i) => ({ n: 31 + i, x: "banjir" })) })).body.chatN, 35)   // paling banyak 5 sekali hantar
+  await call({ action: "leave", code: c.code, rt: j.rt })
+  h = (await H()).body
+  assert.deepEqual(h.chat, [])
+  await call({ action: "leave", code: c.code, rt: c.rt })
+  assert.ok(!JSON.stringify([...st.m.values()]).includes("banjir"))
+})
