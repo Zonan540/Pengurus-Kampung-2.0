@@ -321,7 +321,7 @@ select.place.sub{border-color:var(--info);color:var(--info)}
 .tabs.seg.mpm-tb button{font-size:.8rem;padding-left:2px;padding-right:2px}
 .mpr-box{gap:0}.mpr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
 .mpr .n{overflow-wrap:anywhere;line-height:1.2}.mpr small{display:block;color:var(--mute);font-size:.72rem}.mpr b.hi{color:var(--win)}.mpr b.lo{color:var(--loss)}
-.mp-chat{display:flex;flex-direction:column;gap:8px}.mp-log{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.mp-msgs{align-self:stretch;display:flex;flex-direction:column;gap:6px;max-height:34vh;min-height:64px;overflow-y:auto}.mp-m{align-self:flex-start;max-width:85%;padding:7px 11px;border-radius:12px;background:var(--board);border:1px solid var(--line);overflow-wrap:anywhere}.mp-m.me{align-self:flex-end;border-color:var(--hm)}.mp-quick{display:flex;flex-wrap:wrap;gap:6px}.mp-say{display:flex;gap:8px}.mp-say input{flex:1;min-width:0;font-size:16px;padding:10px;background:var(--board);color:inherit;border:1px solid var(--line);border-radius:8px}.mp-baru{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--loss);color:#2a0905;font-size:.72rem}
+.mp-chat{display:flex;flex-direction:column;gap:6px}.panel.mp-chat{padding:8px}#mpm-body .mp-msgs{height:92px;min-height:0;max-height:none}#mpm-body:has(.mp-chat)~.mpx-f{padding-top:6px}.mp-log{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.mp-msgs{align-self:stretch;display:flex;flex-direction:column;gap:4px;max-height:34vh;min-height:48px;overflow-y:auto;font-size:.85rem}.mp-m{align-self:flex-start;max-width:85%;padding:3px 10px;border-radius:10px;background:var(--board);border:1px solid var(--line);overflow-wrap:anywhere}.mp-m.me{align-self:flex-end;border-color:var(--hm)}.mp-quick{display:flex;flex-wrap:wrap;gap:4px}.mp-quick .btn{padding:4px 8px;font-size:.78rem;min-height:30px}.mp-quick .mp-bisu{margin-left:auto}.mp-say{display:flex;gap:6px}.mp-say .btn{padding:6px 12px}.mp-say input{flex:1;min-width:0;font-size:16px;padding:7px 10px;background:var(--board);color:inherit;border:1px solid var(--line);border-radius:8px}.mp-baru{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--loss);color:#2a0905;font-size:.72rem}
 .mp-siri{margin:6px 0 0;text-align:center;font-size:.9rem}.mpr-s{color:var(--hot);font-style:normal}.mpr-best{margin:0;font-size:.88rem}
 .mp-cards canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
 .mp-day{border-radius:8px;padding:10px 12px;text-align:center;border:1px solid var(--line)}
@@ -4041,13 +4041,18 @@ function mpHead(title,sub,right){return `<div class="mpx-h"><div><div class="lbl
 function mpSeries(v){const s=v&&v.ser;if(!Array.isArray(s)||!(mpN(s[0])+mpN(s[1])+mpN(s[2])))return'';
   const nm=i=>mpE(((v.sides&&v.sides[i])||{}).mgr||((v.sides&&v.sides[i])||{}).name);return `<p class="mp-siri">Siri: <b>${nm(0)} ${mpN(s[0])}</b> · Seri ${mpN(s[1])} · <b>${nm(1)} ${mpN(s[2])}</b></p>`}
 // rangka tetap supaya kotak taip tak dilukis semula bila mesej masuk; senarai diisi oleh mpChatFill()
-function mpChatBox(){return `<section class="panel mp-chat"><div id="mpchat-log" class="mp-log" aria-live="polite"></div><div class="mp-quick">${MP_QUICK.map((q,i)=>`<button class="btn sm" data-act="mpquick" data-arg="${i}">${q}</button>`).join('')}</div><form class="mp-say" data-mpsay><input type="text" id="mpchat-in" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Taip mesej" aria-label="Mesej"><button class="btn" type="submit">Hantar</button></form></section>`}
+function mpChatBox(){return `<section class="panel mp-chat"><div id="mpchat-log" class="mp-log" aria-live="polite"></div><div class="mp-quick">${MP_QUICK.map((q,i)=>`<button class="btn sm" data-act="mpquick" data-arg="${i}">${q}</button>`).join('')}<button class="btn sm mp-bisu" data-act="mpmute">Senyapkan</button></div><form class="mp-say" data-mpsay><input type="text" id="mpchat-in" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Taip mesej" aria-label="Mesej"><button class="btn" type="submit">Hantar</button></form></section>`}
 function mpChatFill(){const N=MPU.N,el=document.getElementById('mpchat-log');if(!N||!el)return;N.unread=0;
   const rows=N.chat.filter(m=>m.me||!N.muted).map(m=>`<div class="mp-m ${m.me?'me':''}">${mpE(m.x)}${m.me&&N.chatOut.some(o=>o.n===m.n)?' <small>…</small>':''}</div>`).join('');
-  const html=`<div class="mp-msgs">${rows||'<p class="mute">Belum ada mesej.</p>'}</div><button class="btn sm" data-act="mpmute">${N.muted?'Buka semula mesej lawan':'Senyapkan lawan'}</button>`;
+  const html=`<div class="mp-msgs">${rows||'<p class="mute">Belum ada mesej.</p>'}</div>`;
+  const b=el.parentNode.querySelector('.mp-bisu');if(b){const s=N.muted?'Buka semula':'Senyapkan';if(b.textContent!==s)b.textContent=s;b.setAttribute('aria-pressed',String(!!N.muted))}
   if(el.mpHTML!==html){el.mpHTML=html;el.innerHTML=html;const l=el.firstChild;l.scrollTop=l.scrollHeight}
+  mpChatFit();
   const i=document.getElementById('mpchat-in');if(i&&i.value!==MPU.msg)i.value=MPU.msg;
   if(N.closed)el.parentNode.querySelectorAll('input,button').forEach(b=>{b.disabled=true})}
+function mpChatFit(){const x=document.getElementById('mpx'),f=document.getElementById('mpm-foot'),i=document.getElementById('mpchat-in'),m=document.querySelector('#mpm-body .mp-msgs');if(!x||!f||!i||!m)return;
+  const lebih=i.getBoundingClientRect().bottom+x.scrollTop+8-(x.getBoundingClientRect().bottom-f.offsetHeight),h=Math.round(clamp(m.offsetHeight-lebih,48,130));
+  if(Math.abs(h-m.offsetHeight)>1){m.style.height=h+'px';m.scrollTop=m.scrollHeight}}
 const mpChatLbl=N=>N.unread?`Chat <b class="mp-baru">${N.unread}</b>`:'Chat';
 function mpChatSend(x){const N=MPU.N;if(!mpSay(N,x))return false;mpChatFill();return true}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='mpchat-in')MPU.msg=e.target.value});
@@ -4289,6 +4294,7 @@ function mpMatchUpdate(){const N=MPU.N;if(!N||!N.view||!document.getElementById(
   if(MPU.mtab==='chat')mpSet('mpm-body',mpChatBox());else if(!(MPU.hold>Date.now())&&!typing)mpSet('mpm-body',MPU.mtab==='stat'?mpTabStat(v):MPU.mtab==='taktik'?mpTabTaktik(N,v):MPU.mtab==='tukar'?(done?mpTabRating(N,v):mpTabTukar(N,v)):MPU.mtab==='kad'?mpTabKad():mpTabUlasan(v));
   mpSet('mpm-foot',done?(N.closed?'<button class="btn primary" data-act="mpclose">Tutup</button>':`<button class="btn sm bad" data-act="mpquit">Keluar</button><button class="btn primary" data-act="mpagain" ${(me===1?N.sentAgain:(v.again||[])[0])?'disabled':''}>Main lagi</button>`):
     `<button class="btn sm bad" data-act="mpquit">Keluar</button>`+sndBtn()+(v.status==='ht'&&!MPU.htDone?'<button class="btn primary" data-act="mpready">Sedia babak kedua</button>':''));
+  const chat=MPU.mtab==='chat',cv=document.getElementById('mpm-cv');if(lb)lb.style.display=chat?'none':'';if(cv)cv.style.display=chat&&done?'none':'';if(cv){cv.style.width=chat?'80%':'';cv.style.marginInline=chat?'auto':''}
   mpChatFill();mpTick(true)}
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mpm-body'))MPU.hold=Date.now()+700},true);
 
@@ -6285,7 +6291,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 </script>
 <script>
 (function(){
-  var BUILD="5615423755b5",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
+  var BUILD="34eb3207e8a7",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
   var act=null,deferred=null,dismissedInstall=false;
   function show(m,label,fn){msg.textContent=m;go.textContent=label;act=fn;bar.className='on'}
   function hide(){bar.className=''}

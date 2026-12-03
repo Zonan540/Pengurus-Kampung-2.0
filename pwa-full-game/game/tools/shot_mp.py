@@ -117,6 +117,13 @@ async def main():
             await until(h, "MPU.N.unread===1", 10); await h.wait_for_timeout(400)
             ok(await h.evaluate("()=>MPU.mtab==='ulasan'&&!document.getElementById('mpchat-log')&&document.querySelector('#mpm-tabs .mp-baru').textContent==='1'"), "semasa main: penunjuk sahaja, tak muncul atas padang")
             await shot(h, "26-penunjuk")
+            # skrin pendek macam telefon dengan bar alamat: mesej terbaru dan kotak taip muat tanpa skrol
+            await g.set_viewport_size({"width": 390, "height": 660}); await g.evaluate("()=>document.getElementById('mpx').scrollTop=0"); await g.wait_for_timeout(900)
+            m = await g.evaluate("()=>{const f=document.getElementById('mpm-foot').getBoundingClientRect().top,m=[...document.querySelectorAll('.mp-m')].pop().getBoundingClientRect(),i=document.getElementById('mpchat-in').getBoundingClientRect(),b=document.querySelector('.mp-msgs').getBoundingClientRect();return[Math.round(m.bottom),Math.round(i.bottom),Math.round(f),Math.round(b.bottom),document.getElementById('mpm-last').offsetHeight]}")
+            await shot(g, "26b-chat-pendek")
+            ok(m[0] <= m[2] and m[1] <= m[2] and m[4] == 0, "chat muat bawah padang di skrin pendek (mesej %d, kotak %d, kaki %d)" % tuple(m[:3]))
+            ok(await g.evaluate("()=>{const l=document.querySelector('.mp-msgs'),c=document.getElementById('mpm-cv');return l.offsetHeight>=48&&l.scrollHeight-l.scrollTop-l.clientHeight<2&&c.offsetWidth<document.getElementById('mpx').clientWidth*.85&&c.offsetWidth>200}"), "senarai kekal di mesej terakhir; padang masih nampak")
+            await g.set_viewport_size({"width": 390, "height": 844})
             await tap(h, "mpmtab", "chat"); await h.wait_for_timeout(500)
             await h.click('#mpx [data-act="mpmute"]'); await tap(g, "mpquick", "0"); await h.wait_for_timeout(4000)
             ok(await h.evaluate("()=>MPU.N.unread===0&&![...document.querySelectorAll('.mp-m:not(.me)')].length"), "senyapkan lawan: mesej disorok, tiada penunjuk")
@@ -181,6 +188,9 @@ async def main():
             s = await g.evaluate("()=>MPU.N.view.ser")
             ok(sum(s) == 2, "siri kira dua perlawanan %s" % s)
             await shot(g, "23-siri-tamat")
+            await tap(g, "mpmtab", "chat"); await g.wait_for_timeout(600); await g.set_viewport_size({"width": 390, "height": 660}); await g.evaluate("()=>document.getElementById('mpx').scrollTop=0"); await g.wait_for_timeout(500); await shot(g, "23b-chat-tamat")
+            ok(await g.evaluate("()=>document.getElementById('mpm-cv').offsetHeight===0&&document.getElementById('mpchat-in').getBoundingClientRect().bottom<=document.getElementById('mpm-foot').getBoundingClientRect().top"), "selepas tamat: chat muat tanpa skrol")
+            await g.set_viewport_size({"width": 390, "height": 844})
             # senyap: bilik ditutup sendiri
             await until(h, "MPU.N.closed", 30); await until(g, "MPU.N.closed", 30); await g.wait_for_timeout(800)
             ok("Bilik sudah ditutup" in await g.inner_text("#mpm-ban") and await g.locator('[data-act="mpagain"]').count() == 0, "senyap selepas tamat: bilik ditutup di dua peranti")
