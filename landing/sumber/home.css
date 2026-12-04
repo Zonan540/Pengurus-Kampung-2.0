@@ -209,3 +209,13 @@ html.reg p.xr{display:block}
 .hq{display:block;text-decoration:none;color:inherit;border-top:1px solid var(--line);background:var(--card);padding:16px 0;text-align:center}
 .hq span{display:block}.hq q{font-size:18px;line-height:1.55;quotes:"\201C" "\201D"}
 .hq b{display:inline-block;margin-left:10px;color:var(--hot);white-space:nowrap}.hq b:before{content:"\2014  "}
+
+/* 3.0: apa baru, tangga enam divisyen, main dengan kawan */
+.ngrid{display:grid;gap:18px;grid-template-columns:1fr}@media(min-width:620px){.ngrid{grid-template-columns:1fr 1fr}}@media(min-width:980px){.ngrid{grid-template-columns:repeat(4,1fr)}}
+.ngrid article{padding:20px}.ngrid h3{color:var(--link);font-size:26px}.ngrid p{margin:0;color:var(--mute)}
+.new3 .mono{margin:20px 0 0}.demo-nota{margin:0 0 6px}
+.lad.l7 li{padding:10px 16px;margin-left:auto;width:calc(100% - var(--n,0) * 5%)}
+.lad.l7 li:nth-child(1){--n:6;border-style:dashed;background:transparent}.lad.l7 li:nth-child(2){--n:5}.lad.l7 li:nth-child(3){--n:4}.lad.l7 li:nth-child(4){--n:3}.lad.l7 li:nth-child(5){--n:2}.lad.l7 li:nth-child(6){--n:1}.lad.l7 li:nth-child(7){--n:0;border-left-color:var(--hot)}
+.mpg{display:grid;gap:30px;justify-items:center;align-items:center}@media(min-width:760px){.mpg{grid-template-columns:300px 1fr;gap:56px;justify-items:start}}
+.mpg figure{margin:0}.mpg img{width:min(260px,68vw);border-radius:22px;border:3px solid #16294f;box-shadow:0 18px 44px rgba(0,0,0,.5);display:block}
+.mpg p,.mpg li{color:var(--mute);font-size:18px}.mpg h4{font:800 22px 'Saira Condensed';text-transform:uppercase;margin:22px 0 0;color:var(--hot)}

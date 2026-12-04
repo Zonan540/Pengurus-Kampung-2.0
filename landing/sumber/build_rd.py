@@ -17,7 +17,7 @@ intro=sec('Tentang game ini'); about=sec('Tentang saya'); who=sec('Siapa yang se
 # bahagian skrin sedia ada
 shots=sec('>Skrin<') if '>Skrin<' in src else ''
 feat=[
-('01-pilih-kelab','Pilih kelab','Pick a club','60 kelab daerah rekaan','60 fictional district clubs','Semua pemain, pengurus dan kelab dalam game ini ialah rekaan.','All players, managers and clubs in the game are fictional.'),
+('01-pilih-kelab','Pilih kelab','Pick a club','120 kelab daerah rekaan','120 fictional district clubs','Semua pemain, pengurus dan kelab dalam game ini ialah rekaan.','All players, managers and clubs in the game are fictional.'),
 ('03-taktik','Taktik','Tactics','Taktik yang pelbagai','Varied tactics','13 formasi, 24 peranan pemain dan tahap keserasian antara pemain.','13 formations, 24 player roles and player chemistry.'),
 ('04-pasaran','Pasaran','Transfer market','Pasaran pemain dan peraturan Bosman','Transfer Market and the Bosman Ruling','Mulai 1 Januari, anda boleh berunding terus dengan pemain yang kontraknya berbaki 6 bulan. Kelab AI juga boleh mendapatkan pemain anda.','From 1 January, you can negotiate directly with players who have 6 months left on their contracts. AI-controlled clubs can also sign your players.'),
 ('02-hari-perlawanan','Hari perlawanan','Match day','Setiap kelab AI ada gaya tersendiri','Every AI club has its own style','Tekan Tinggi, Serangan Balas, Kuasai Bola dan banyak lagi. Setiap lawan bermain dengan cara berbeza.','High Press, Counter-Attack, Possession and more. Each opponent plays differently.'),
@@ -25,14 +25,14 @@ feat=[
 ('06-kad-kongsi','Kad kongsi','Share cards','Kongsi kelab dan musim anda','Share your club and season','Jana kad kelab, kad pengurus dan kad musim sebagai gambar untuk dikongsi.','Generate club, manager and season cards as images to share.'),
 ]
 rows=''.join(f'<article class="fc frm"><figure><img src="img/{f}.webp" loading="lazy" width="412" height="820" alt="{em}"></figure><div class="fb"><p class="kick">0{i+1}</p><h3>{T(tm,te)}</h3>{T(dm,de,"p")}</div></article>' for i,(f,sm,em,tm,te,dm,de) in enumerate(feat))
-allshots=''.join(f'<figure><img src="img/{f}.webp" loading="lazy" width="412" height="820" alt="{e}"><figcaption>{T(m,e)}</figcaption></figure>' for f,m,e in [('01-pilih-kelab','Pilih kelab','Pick a club'),('02-hari-perlawanan','Hari perlawanan','Match day'),('03-taktik','Taktik','Tactics'),('04-pasaran','Pasaran','Transfer market'),('05-hujung-musim','Hujung musim','End of season'),('06-kad-kongsi','Kad kongsi','Share card')])
+allshots=''.join(f'<figure><img src="img/{f}.webp" loading="lazy" width="412" height="820" alt="{e}"><figcaption>{T(m,e)}</figcaption></figure>' for f,m,e in [('01-pilih-kelab','Pilih kelab','Pick a club'),('02-hari-perlawanan','Hari perlawanan','Match day'),('03-taktik','Taktik','Tactics'),('04-pasaran','Pasaran','Transfer market'),('05-hujung-musim','Hujung musim','End of season'),('06-kad-kongsi','Kad kongsi','Share card'),('07-main-kawan','Main dengan kawan','Play with a friend')])
 ic={'cart':'<path d="M3 4h2l2.2 11h10.6L20 7H6.2M9 20a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>','card':'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>','mail':'<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>','key':'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20 12v2"/>'}
 def st(i,n,ms,en,dms,den): return f'<li class="frm"><span class="ic"><svg viewBox="0 0 24 24">{ic[i]}</svg></span><b>{n}. {T(ms,en)}</b>{T(dms,den,"p")}</li>'
 steps=''.join([st('cart',1,'Beli','Buy','Tekan Beli Sekarang di laman ini.','Tap Buy Now on this page.'),
  st('card',2,'Bayar','Pay','Bayar melalui Stripe: kad, Google Pay, GrabPay atau Link.','Pay through Stripe: card, Google Pay, GrabPay or Link.'),
  st('mail',3,'Terima key','Get your key','Resit Stripe dan e-mel berisi key, pautan game dan README tiba secara automatik.','A Stripe receipt and an email with your key, game link and README arrive automatically.'),
  st('key',4,'Aktifkan dan main','Activate and play','Buka pautan, masukkan key dan mula bermain.','Open the link, enter your key and start playing.')])
-stats=[('60','kelab daerah rekaan','fictional district clubs'),('3','lapisan liga','league tiers'),('13','formasi','formations'),('24','peranan pemain','player roles'),('50','musim kerjaya (maksimum)','career seasons (max)')]
+stats=[('120','kelab daerah rekaan','fictional district clubs'),('6','divisyen','divisions'),('13','formasi','formations'),('24','peranan pemain','player roles'),('50','musim kerjaya (maksimum)','career seasons (max)')]
 SI=["<path d='M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z'/>", "<path d='M4 18h16M6 14h12M8 10h8M10 6h4'/>", "<rect x='4' y='4' width='16' height='16' rx='2'/><path d='M12 4v16M4 12h16'/>", "<circle cx='12' cy='8' r='3.2'/><path d='M5 20c0-4 3-6 7-6s7 2 7 6'/>", "<rect x='4' y='5' width='16' height='15' rx='2'/><path d='M4 10h16M9 3v4M15 3v4'/>"]
 statshtml='<div class="sf frm">'+''.join(f'<div><svg class="si" viewBox="0 0 24 24" aria-hidden="true">{SI[k]}</svg><b>{n}</b>{T(m,e)}</div>' for k,(n,m,e) in enumerate(stats))+'</div>'
 pitch="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Cg fill='none' stroke='%23ffc947' stroke-width='2' opacity='.5'%3E%3Ccircle cx='400' cy='250' r='90'/%3E%3Cpath d='M400 0v500M0 130h110v240H0M800 130H690v240h800'/%3E%3C/g%3E%3C/svg%3E\")"
@@ -45,12 +45,18 @@ TESTI=[
 ]
 testi=''.join(f'<figure class="tq frm"><blockquote><p>“{q}”</p></blockquote><figcaption>{n}</figcaption></figure>' for n,q in TESTI)
 
+newcards=''.join(f'<article class="frm"><h3>{T(a,b)}</h3>{T(c,d,"p")}</article>' for a,b,c,d in [
+('Liga Super','Super League','Dunia 120 kelab dengan enam divisyen. Liga Super terkunci pada permulaan: naik taraf ke sana, atau tunggu tawaran kontrak.','A 120-club world with six divisions. The Super League is locked at the start: earn promotion, or wait for a contract offer.'),
+('Main dengan kawan','Play with a friend','Perlawanan persahabatan secara langsung dengan kod bilik enam aksara.','Live friendly matches with a six-character room code.'),
+('Tiga cabaran','Three challenges','Jalan ke Asia, Great Escape dan Anak Tempatan.','Jalan ke Asia (reach Asia), Great Escape and Anak Tempatan (local players only).'),
+('Simpanan Server','Server Save','Salinan kerjaya di server, mati sehingga anda aktifkan. Satu slot bagi setiap key.','A copy of your career on the server, off until you turn it on. One slot per key.'),
+])
 html=f'''<!doctype html>
 <html lang="ms"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{{if(Date.now()>=Date.parse('2027-01-01T00:00:00+08:00'))document.documentElement.className+=' reg'}}catch(e){{}}</script>
-<title>Pengurus Kampung | Game pengurusan kelab bola sepak Malaysia</title><meta name="description" content="Game pengurusan kelab bola sepak Malaysia dalam BM. 60 kelab daerah, tiga liga, boleh dimainkan offline.">
-<meta property="og:title" content="Pengurus Kampung | Game urus kelab bola Malaysia"><meta property="og:description" content="Game pengurusan kelab bola sepak Malaysia dalam BM. 60 kelab daerah, tiga liga, boleh dimainkan offline.">
+<title>Pengurus Kampung | Game pengurusan kelab bola sepak Malaysia</title><meta name="description" content="Game pengurusan kelab bola sepak Malaysia dalam BM. 120 kelab, enam divisyen, kerjaya boleh dimainkan offline.">
+<meta property="og:title" content="Pengurus Kampung | Game urus kelab bola Malaysia"><meta property="og:description" content="Game pengurusan kelab bola sepak Malaysia dalam BM. 120 kelab, enam divisyen, kerjaya boleh dimainkan offline.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://pengurus-kampung.com/">
 <meta name="theme-color" content="#06102a"><link rel="canonical" href="https://pengurus-kampung.com/">
 <link rel="icon" href="img/pk-emblem-sm.webp">
@@ -64,17 +70,22 @@ html=f'''<!doctype html>
 <div class="kr"><p class="kick">{T("GAME PENGURUSAN KELAB BOLA SEPAK","FOOTBALL MANAGEMENT GAME")}</p><a class="mkb" href="https://makakami.com.my/app/pengurus-kampung-2" target="_blank" rel="noopener"><img src="https://makakami.com.my/badge/pengurus-kampung-2.svg?theme=dark" alt="Listed on MakaKami" width="150" height="40"></a></div>
 <h1>PENGURUS <b>KAMPUNG</b></h1>
 <p class="slogan">Bina Pasukan. Cipta Legenda.</p>
-<p class="hook">{T("Mampukah anda bawa kelab kampung ke pentas Asia?","Can you take a village club to the Asian stage?")}</p>
-<p class="tag">{T("Mulakan perjalanan di Liga Kampung. Urus 60 kelab daerah dalam tiga lapisan liga. Main dalam Bahasa Melayu Malaysia, termasuk secara offline.","Start in the Village League. Manage 60 district clubs across three league tiers. Play in Malaysian Malay, including offline.")}</p>
+<p class="hook">{T("Mampukah anda bawa kelab kecil sampai ke Liga Super?","Can you take a small club all the way to the Super League?")}</p>
+<p class="tag">{T("120 kelab dalam enam divisyen. Mula dari Liga Amatur, naik ke Liga Super dan pentas Asia. Main dalam Bahasa Melayu Malaysia, termasuk secara offline.","120 clubs across six divisions. Start in the Amateur League, climb to the Super League and the Asian stage. Play in Malaysian Malay, including offline.")}</p>
 <div class="price"><s class="was xl">RM15</s><b>{PX("RM9","RM15")}</b><span>{T("Bayar sekali sahaja. Tiada yuran langganan.","Pay once. No subscription fee.")}</span></div>
 <p class="promo xl">{T("Harga pelancaran. Tamat 31 Dis 2026.","Launch price. Ends 31 Dec 2026.")}</p>
 <div class="btns">{BUY()}<a class="btn" href="{DEMO}">{T("Cuba Demo Percuma","Try the Free Demo")}</a></div>
+<p class="mono demo-nota">{T("Demo ialah versi lama dan belum ada ciri 3.0.","The demo is an older version without the 3.0 features.")}</p>
 <div class="err"></div>
 <p class="mono">{T(f'Kad (Visa atau Mastercard), Google Pay, GrabPay atau Link. Tiada kad? <a href="{WA}">WhatsApp saya</a> untuk membuat bayaran melalui DuitNow. Key dihantar melalui e-mel.',f'Card (Visa or Mastercard), Google Pay, GrabPay or Link. No card? <a href="{WA}">WhatsApp me</a> and pay by DuitNow. Your key will be emailed to you.')}</p>
 <p class="mono"><span lang="en">The game is in Malay only.</span></p>
 </div>
 <div class="hv"><img class="mc" src="img/pengurus.webp" width="760" height="695" alt="Pengurus kelab kampung dengan wisel dan jaket latihan"><img class="s1" src="img/02-hari-perlawanan.webp" width="412" height="820" alt="Match day screen"><img class="s2" src="img/03-taktik.webp" width="412" height="820" alt="Tactics screen"></div>
 </div></section>
+
+<section class="sec new3" id="baharu"><div class="wrap"><h2>{T("Apa baru dalam 3.0","What’s new in 3.0")}</h2>
+<div class="ngrid">{newcards}</div>
+<p class="mono c">{T("Percuma untuk pembeli sedia ada, guna key yang sama. Dunia 120 kelab hanya untuk kerjaya baharu.","Free for existing buyers with the same key. The 120-club world is for new careers only.")}</p></div></section>
 
 <a class="hq" href="#testimoni"><span class="wrap"><q>{TESTI[1][1]}</q><b>{TESTI[1][0]}</b></span></a>
 
@@ -86,13 +97,17 @@ html=f'''<!doctype html>
 <figure class="vc vph"><div class="vf" data-yt="{YT_PH}" data-kind="telefon" role="button" tabindex="0" aria-label="Main video cara main di telefon"><img src="img/cara-main-phone.webp" width="540" height="720" loading="lazy" alt="Cara main di telefon"><span class="xl" aria-hidden="true"></span></div><figcaption><b>{T("Di telefon","On phone")}</b><span>1:56</span></figcaption></figure>
 <figure class="vc vpc"><div class="vf" data-yt="{YT_PC}" data-kind="pc" role="button" tabindex="0" aria-label="Main video cara main di komputer"><img src="img/cara-main-pc.webp" width="960" height="540" loading="lazy" alt="Cara main di komputer"><span class="xl" aria-hidden="true"></span></div><figcaption><b>{T("Di komputer","On computer")}</b><span>1:56</span></figcaption></figure>
 </div>
+<p class="mono vnote">{T("Video dirakam pada versi 2. Versi 3.0 ada menu dan pilihan tambahan.","The videos were recorded on version 2. Version 3.0 has extra menus and options.")}</p>
 <p class="mono vnote">{T("Video dimainkan oleh YouTube hanya selepas anda menekan butang main.","The video is served by YouTube only after you press play.")}</p>
 </div></section>
 
 <section class="sec intro" id="game">{intro}</section>
 
-<section class="sec ladder"><div class="wrap lg"><div class="lt"><h2>{T("Naik dari bawah","Climb from the bottom")}</h2>{T("Liga Kampung, Liga Negeri dan Liga Kebangsaan, sehingga ke pentas Asia. Tiga pasukan teratas naik setiap musim. Tiga pasukan terbawah turun.","Village League, State League and National League, up to the Asian stage. The top three teams are promoted each season. The bottom three are relegated.","p")}</div>
-<ol class="lad"><li class="l4"><b>{T("Pentas Asia","Asian stage")}</b></li><li class="l3"><b>{T("Liga Kebangsaan","National League")}</b></li><li class="l2"><b>{T("Liga Negeri","State League")}</b></li><li class="l1"><b>{T("Liga Kampung","Village League")}</b><i>{T("mula di sini","start here")}</i></li></ol></div></section>
+<section class="sec ladder"><div class="wrap lg"><div class="lt"><h2>{T("Naik dari bawah","Climb from the bottom")}</h2>{T("Enam divisyen, 20 kelab setiap satu. Tiga teratas naik dan tiga terbawah turun. Antara Liga Kebangsaan dan Liga Super, hanya dua yang bertukar tempat.","Six divisions of 20 clubs. Three go up and three go down. Between the National League and the Super League, only two swap places.","p")}{T("Semua kelab dan pemain adalah rekaan. Sebahagian kelab diinspirasikan daripada daerah sebenar, kelab liga sebenar dan kelab yang telah dibubarkan.","All clubs and players are fictional. Some clubs are inspired by real districts, real league clubs and clubs that have been disbanded.","p")}</div>
+<ol class="lad l7"><li><b>{T("Pentas Asia","Asian stage")}</b></li><li><b>{T("Liga Super","Super League")}</b></li><li><b>{T("Liga Kebangsaan","National League")}</b></li><li><b>{T("Liga Negeri","State League")}</b></li><li><b>{T("Liga Daerah","District League")}</b></li><li><b>{T("Liga Kampung","Village League")}</b></li><li><b>{T("Liga Amatur","Amateur League")}</b><i>{T("paling bawah","the bottom")}</i></li></ol></div></section>
+
+<section class="sec mp" id="kawan"><div class="wrap"><h2>{T("Main dengan kawan","Play with a friend")}</h2>
+<div class="mpg"><figure><img src="img/07-main-kawan.webp" loading="lazy" width="412" height="820" alt="Main dengan kawan"></figure><div>{T("Host buka bilik dan kongsi kod. Kedua-dua pemain susun pasukan, kemudian menonton perlawanan yang sama serentak.","The host opens a room and shares the code. Both players set up their teams, then watch the same match together.","p")}<ul class="t" lang="ms"><li>Tukar taktik dan pemain semasa perlawanan</li><li>Pilihan Seimbang supaya kelab lemah ada peluang, atau Asal</li><li>Main lagi dalam bilik yang sama, dengan kiraan siri</li><li>Chat dan kad keputusan untuk dikongsi</li></ul><ul class="t" lang="en"><li>Change tactics and players during the match</li><li>Balanced option so a weaker club has a chance, or Original strength</li><li>Rematch in the same room, with a series score</li><li>Chat and a result card to share</li></ul><h4>{T("Sebelum anda beli","Before you buy")}</h4><ul class="t" lang="ms"><li>Perlu internet yang baik, dengan game terbuka dan skrin menyala</li><li>Kedua-dua pemain perlu key sendiri</li><li>Perlawanan persahabatan sahaja. Tiada ranking, tiada ganjaran, dan kerjaya anda tidak berubah</li><li>Anda perlu ajak kawan sendiri. Game tidak mencari lawan untuk anda</li></ul><ul class="t" lang="en"><li>Needs a good internet connection, with the game open and the screen on</li><li>Each player needs their own key</li><li>Friendly matches only. No ranking, no rewards, and your career is not affected</li><li>You invite your own friend. The game does not find an opponent for you</li></ul></div></div></div></section>
 
 <section class="sec feats"><div class="wrap"><div class="fgrid">{rows}</div></div></section>
 
