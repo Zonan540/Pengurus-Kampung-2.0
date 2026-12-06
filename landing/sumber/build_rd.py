@@ -1,8 +1,8 @@
 import re, os
 HERE=os.path.dirname(os.path.abspath(__file__))
 src=open(os.path.join(HERE,'index.src.html'),encoding='utf-8').read()
-YT_PC='Qm4VGM7BSSc'   # ID video YouTube versi PC (16:9)
-YT_PH='gYA5rMOnETw'   # ID video YouTube versi telefon (9:16)
+YT_PC='jAY4elbhXQ4'   # ID video YouTube versi PC (16:9)
+YT_PH='_oVetQ7jfow'   # ID video YouTube versi telefon (9:16)
 SOC=[('YouTube','TBPMalaysia','https://www.youtube.com/@TBPMalaysia'),('TikTok','@zonan540','https://www.tiktok.com/@zonan540'),('Threads','@akmallradzi','https://www.threads.com/@akmallradzi')]
 def SOCIAL(): return '<ul class="soc">'+''.join(f'<li><a href="{u}" target="_blank" rel="noopener"><b>{n}</b><span>{h}</span></a></li>' for n,h,u in SOC)+'</ul>'
 def sec(h):
@@ -91,13 +91,13 @@ html=f'''<!doctype html>
 
 <section class="stats"><div class="wrap">{statshtml}</div><img class="notch" src="img/pk-emblem-sm.webp" width="44" height="42" alt=""></section>
 
-<section class="sec vids" id="cara-main"><div class="wrap"><h2>{T("Tonton cara main (kurang 2 minit)","Watch how to play (under 2 minutes)")}</h2>
-<p class="vlead">{T("Enam langkah, dari memilih kelab sampai membaca laporan perlawanan. Pilih skrin yang anda guna.","Six steps, from picking a club to reading the match report. Choose the screen you use.")}</p>
+<section class="sec vids" id="cara-main"><div class="wrap"><h2>{T("Tonton cara main (kurang 3 setengah minit)","Watch how to play (under 3.5 minutes)")}</h2>
+<p class="vlead">{T("Tujuh langkah, dari memilih kelab sampai bermain bersama rakan. Pilih skrin yang anda guna.","Seven steps, from picking a club to playing with a friend. Choose the screen you use.")}</p>
 <div class="vg">
-<figure class="vc vph"><div class="vf" data-yt="{YT_PH}" data-kind="telefon" role="button" tabindex="0" aria-label="Main video cara main di telefon"><img src="img/cara-main-phone.webp" width="540" height="720" loading="lazy" alt="Cara main di telefon"><span class="xl" aria-hidden="true"></span></div><figcaption><b>{T("Di telefon","On phone")}</b><span>1:56</span></figcaption></figure>
-<figure class="vc vpc"><div class="vf" data-yt="{YT_PC}" data-kind="pc" role="button" tabindex="0" aria-label="Main video cara main di komputer"><img src="img/cara-main-pc.webp" width="960" height="540" loading="lazy" alt="Cara main di komputer"><span class="xl" aria-hidden="true"></span></div><figcaption><b>{T("Di komputer","On computer")}</b><span>1:56</span></figcaption></figure>
+<figure class="vc vph"><div class="vf" data-yt="{YT_PH}" data-kind="telefon" role="button" tabindex="0" aria-label="Main video cara main di telefon"><img src="img/cara-main-phone.webp" width="540" height="720" loading="lazy" alt="Cara main di telefon"><span class="xl" aria-hidden="true"></span></div><figcaption><b>{T("Di telefon","On phone")}</b><span>3:11</span></figcaption></figure>
+<figure class="vc vpc"><div class="vf" data-yt="{YT_PC}" data-kind="pc" role="button" tabindex="0" aria-label="Main video cara main di komputer"><img src="img/cara-main-pc.webp" width="960" height="540" loading="lazy" alt="Cara main di komputer"><span class="xl" aria-hidden="true"></span></div><figcaption><b>{T("Di komputer","On computer")}</b><span>3:11</span></figcaption></figure>
 </div>
-<p class="mono vnote">{T("Video dirakam pada versi 2. Versi 3.0 ada menu dan pilihan tambahan.","The videos were recorded on version 2. Version 3.0 has extra menus and options.")}</p>
+<p class="mono vnote">{T("Video dirakam pada Versi 3.0. Main dengan kawan memerlukan key Full Game.","The videos were recorded on Version 3.0. Play with a friend needs a Full Game key.")}</p>
 <p class="mono vnote">{T("Video dimainkan oleh YouTube hanya selepas anda menekan butang main.","The video is served by YouTube only after you press play.")}</p>
 </div></section>
 
