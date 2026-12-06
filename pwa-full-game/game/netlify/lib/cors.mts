@@ -1,4 +1,4 @@
-// CORS untuk /api/activate dan /api/check. Zip dibuka dari file:// (asal "null"), jadi perlu "*".
+// CORS untuk API awam (activate, check, checkout, stat, cloud, mp). Admin tiada CORS. Zip dibuka dari file:// (asal "null"), jadi perlu "*".
 // Selamat: tiada kuki atau kelayakan dihantar, kunci dan token ada dalam badan permintaan, dan kadar dihadkan.
 export const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",

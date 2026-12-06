@@ -6,3 +6,4 @@ Rekod sejarah. Bukan sebahagian binaan dan tak perlu untuk deploy.
 - `hasil-fasa4.md`, `status-akhir.md`: nota PWA Fasa 4 (22 Nov 2026).
 
 Skrip `patch_30*.py` kekal dalam `tools/` kerana kerja 3.0 masih aktif.
+- `test_mod.py`, `test_migrasi.py`, `test_preview.py`, `build_preview.py`: ujian lapuk (2.13 / pratonton 3.0 / rujuk commit lama). Diarkib 6 Dis 2026 semasa audit 3.0; tiada yang halang pelancaran.
