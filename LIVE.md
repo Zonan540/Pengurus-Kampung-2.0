@@ -60,7 +60,7 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 - Sisa dijadualkan buang bersama 3.0: teks itch.io dalam `tools/pwa-gate.html` dan zip itch.
 
 ## Tapak ujian 3.0 (bukan live)
-- Tapak Netlify: `pk-ujian-3-0`, id `e3ce9e42-fc70-45ef-b416-61946c3b3e13`, deploy `6b11ec1483b3c1605708a917` (4 Dis 2026, 06:24 MYT; komit `ccf2f72`, cap PWA `bd94eff74791`). Dibuka kepada umum; game masih perlukan kunci.
+- Tapak Netlify: `pk-ujian-3-0`, id `e3ce9e42-fc70-45ef-b416-61946c3b3e13`, deploy `6b151f499c85b516c0be4be2` (6 Dis 2026, ~17:00 MYT; komit `635ee6d`, cap PWA `b1d3d06061ae`; deploy sebelum ini `6b11ec14…` komit `ccf2f72`). Dibuka kepada umum; game masih perlukan kunci.
 - Deploy semula (perlu izin, 15 kredit): pada `work-3.0`, `python3 tools/build.py && python3 tools/build_ujian.py`, deploy folder `dist/ujian`.
 - Had simpanan server di tapak ini ikut kod semasa (4 MB).
 
