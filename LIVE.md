@@ -1,6 +1,6 @@
 # LIVE.md: apa yang sedang live (kemas kini setiap kali deploy)
 
-Kemas kini terakhir: 6 Dis 2026, 21:15 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
+Kemas kini terakhir: 6 Dis 2026 (landing di-deploy). Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
 Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di bawah dalam komit yang sama atau sebaik selepasnya.
 
 ## Game (PWA + fungsi lesen, bayaran, admin API)
@@ -11,8 +11,8 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 - Yang berubah: kad ulasan selepas satu musim dan butang Tulis ulasan (`tools/patch_2132.py`). Fungsi server tidak diubah. Rollback: `6b10babd311682093f315441` (2.13.1).
 - **Sebelum deploy game, pastikan sumber masih ada `netlify/lib/inbox.mts`.** Cap PWA tak mengesan perubahan fungsi server, jadi bandingkan juga `netlify/` dengan `main`.
 
-## Dalam `main` tetapi BELUM di-deploy
-- 3 Dis: tukar harga automatik RM15 (00:00 MYT, 1 Jan 2027) dan semakan jumlah bayaran dalam `netlify/lib/pay.mts`, dipindah dari `work-3.0`. Yang live sekarang masih caj RM9 tetap. Mesti di-deploy sebelum 31 Dis 2026. Cap PWA tak berubah. 61 ujian unit lulus.
+## Harga RM15
+- Kod tukar harga automatik RM15 (00:00 MYT, 1 Jan 2027, `netlify/lib/pay.mts`) SUDAH di-deploy bersama game 3.0. Harga TIDAK berubah sebelum 1 Jan 2027: sekarang masih RM9. Landing masih paparkan harga lama; kemas kini landing menjelang tahun baru.
 
 ## Cara deploy game (disahkan 2 Dis)
 1. `git worktree add /tmp/hf origin/main`
@@ -28,8 +28,8 @@ Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di b
 
 ## Landing (`pengurus-kampung.com`)
 - Tapak Netlify: `pengurus-kampung-landing`, id `86f71d44-7644-488c-ab6e-45185296de61`
-- Deploy semasa: `6b111a2da95b6f71f67fe448` (3 Dis 2026, 15:28 MYT). Rollback: `6b0bffb74b35c1bfc731f928`.
-- Yang berubah: testimoni empat pembeli ("Kata pemain", semua setuju), petikan pendek MRO bawah hero, baikan video "Cara main" yang tak boleh main.
+- Deploy semasa: `6b155e2e2283f960f108949c` (6 Dis 2026, malam). Rollback: `6b111a2da95b6f71f67fe448`.
+- Yang berubah (6 Dis): dua video Cara main 3.0 (YouTube `jAY4elbhXQ4` PC, `_oVetQ7jfow` telefon), tarikh changelog 2026-12-06. Sebelum itu (3 Dis): testimoni empat pembeli ("Kata pemain", semua setuju), petikan pendek MRO bawah hero, baikan video "Cara main" yang tak boleh main.
 - **Sumber lengkap: `landing/sumber/` pada `main` (komit `b7a32a1`).** Termasuk gambar, fon dan halaman polisi. Tak perlu muat turun zip daripada Netlify lagi.
 - Ubah testimoni: senarai `TESTI` dalam `landing/sumber/build_rd.py` (petikan bawah hero = `TESTI[1]`). Ayat asal, ejaan sahaja, perlu persetujuan pemberi.
 - Cara deploy: `sh landing/sumber/bina.sh <folder kosong>`, kemudian Netlify MCP `deploy-site` dan jalankan arahan `npx` dalam folder itu. Perlu izin Zonan (15 kredit).
