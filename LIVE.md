@@ -1,13 +1,13 @@
 # LIVE.md: apa yang sedang live (kemas kini setiap kali deploy)
 
-Kemas kini terakhir: 3 Dis 2026, 15:30 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
+Kemas kini terakhir: 6 Dis 2026, 21:15 MYT. Repo rasmi: `Zonan540/Pengurus-Kampung-2.0` (mulai 2 Dis 2026). Repo lama `Zonan540/pengurus-kampung` tidak lagi digunakan untuk kerja baharu (lihat bahagian akhir).
 Peraturan: sebelum deploy, baca fail ini. Selepas deploy, kemas kini jadual di bawah dalam komit yang sama atau sebaik selepasnya.
 
 ## Game (PWA + fungsi lesen, bayaran, admin API)
 - Tapak Netlify: `pengurus-kampung-full-game`, id `55686e93-4cdc-449c-962e-c200abf1c4aa`
-- Deploy semasa: `6b10d16a96fdf9619ccfc0e4` (3 Dis 2026, 10:18 MYT)
-- Versi: Versi 2.13.2, build b2B06, cap PWA `18acddca7498` (semak `/version.json`)
-- Sumber: cawangan `main` repo ini, komit `46c455c`.
+- Deploy semasa: `6b155d98dd6e40a0416bae05` (6 Dis 2026, ~21:15 MYT). Rollback TIDAK selamat (2.13.2 tolak simpanan 3.0): baiki ke depan. Deploy lama: `6b10d16a96fdf9619ccfc0e4` (2.13.2).
+- Versi: Versi 3.0, build b3001, cap PWA `2bb6b111dde8` (disahkan pada permalink `/version.json`)
+- Sumber: cawangan `main`, komit `70ea208` (work-3.0 digabung, fast-forward). Termasuk fungsi simpanan awan, main kawan dan tukar harga RM15 automatik 1 Jan 2027.
 - Yang berubah: kad ulasan selepas satu musim dan butang Tulis ulasan (`tools/patch_2132.py`). Fungsi server tidak diubah. Rollback: `6b10babd311682093f315441` (2.13.1).
 - **Sebelum deploy game, pastikan sumber masih ada `netlify/lib/inbox.mts`.** Cap PWA tak mengesan perubahan fungsi server, jadi bandingkan juga `netlify/` dengan `main`.
 
