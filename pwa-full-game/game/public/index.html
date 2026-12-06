@@ -3861,6 +3861,9 @@ function mpView(M,extra){return mpRun(M.W,()=>{const m=M.m;const pl=(id,e)=>{con
     sides:m.sides.map((sd,s)=>({name:cnm(m,s),mgr:M.info[s].mgr,tier:M.info[s].tier,kit:M.info[s].kit,form:sd.form,ment:sd.ment,tac:sd.tac,subs:sd.subs,
       on:sd.on.filter(e=>!e.off).map(e=>pl(e.id,{pos:e.pos,x:e.x,y:e.y,cond:Math.round(e.cond),yel:e.yel,red:!!e.red,g:e.g,inj:e.inj})),
       bench:sd.bench.map(id=>pl(id,{ovr:Math.round(ability(S.players[id])*10)/10}))}))},extra||{})})}
+function mpVSafe(s){if(!s||typeof s!=='object'||Array.isArray(s))return null;const A=(x,f)=>Array.isArray(x)?(f?x.filter(f):x):[];const row=e=>Array.isArray(e),obj=e=>e&&typeof e==='object';
+  s.log=A(s.log,row);s.ev=A(s.ev,row);s.notes=A(s.notes);s.res=A(s.res);s.mom=A(s.mom);s.sides=A(s.sides,obj);s.ready=A(s.ready);s.sc=A(s.sc);s.cards=Array.isArray(s.cards)?s.cards:null;
+  if(s.ti&&!obj(s.ti))s.ti=null;if(s.ti)s.ti.chs=A(s.ti.chs,obj);if(s.st&&!obj(s.st))s.st=null;return s}
 async function mpApi(T,body){let r;try{r=await fetch(T.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)})}catch(e){return{ok:false,error:'net'}}
   let j=null;try{j=await r.json()}catch(e){}return r.ok&&j?j:{ok:false,error:(j&&j.error)||(r.status===429?'rate':'server'),http:r.status}}
 function mpBase(o){const T=Object.assign({},MP_T,o.timing||{});const N={T,status:'wait',view:null,code:null,error:null,closed:false,on:o.on||function(){}};
@@ -3966,7 +3969,7 @@ async function mpJoin(o){const N=mpBase(o);N.side=1;let rt,n=0;N.draft=o.pack?mp
     if(!r.ok){if(N.view&&N.view.done&&(MP_FATAL.includes(r.error)||Date.now()>N.deadline+N.T.graceMs)){N.stop('done','left');return}
       if(MP_FATAL.includes(r.error)||r.error==='pack')N.stop('error',r.error);else{N.offline=Date.now()-lastOk;if(N.offline>N.T.lostMs&&N.status!=='lost'){N.status='lost';N.emit()}}}
     else{lastOk=Date.now();N.offline=0;mpChatSync(N,r);if(r.got&&body.pack&&body.ready===base()+1)got=true;
-      if(r.state){since=r.seq;N.view=r.state;N.deadline=Date.now()+(r.state.left||0);queue=queue.filter(x=>!(x.n<=N.view.ack));
+      if(r.state&&mpVSafe(r.state)){since=r.seq;N.view=r.state;N.deadline=Date.now()+(r.state.left||0);queue=queue.filter(x=>!(x.n<=N.view.ack));
         const vr=N.view.rd|0||1;if(vr!==rd){rd=vr;got=false;final=null;queue=[];if(ready<=base())ready=0}   // pusingan baharu (atau sambung semula)
         if(N.view.status==='lobby'&&N.view.ready[1]&&ready<=base()){ready=base()+1;got=true}}   // sambung semula selepas sudah Sedia
       N.status=st()||'wait';N.emit();
@@ -4198,9 +4201,9 @@ function mpMatchReset(){Object.assign(MPU,{mtab:'ulasan',out:null,inn:null,sent:
 function mpSend(c){const N=MPU.N;if(!N)return;const r=N.cmd(c);if(!r.ok)showToast(MP_WHY[r.why]||'Tidak dapat dibuat.');else if(r.n)MPU.sent.push({n:r.n,c});mpUI()}
 function mpMatch(){return `<div class="mpm-sb" id="mpm-sb"></div><div id="mpm-ban"></div><canvas id="mpm-cv" role="img" aria-label="Kedudukan pemain dari pandangan atas"></canvas><div class="mpm-last" id="mpm-last" aria-live="polite"></div><div id="mpm-tabs"></div><div id="mpm-body"></div><div class="mpx-f" id="mpm-foot"></div>`}
 function mpSet(id,html){const el=document.getElementById(id);if(el&&el.mpHTML!==html){el.mpHTML=html;el.innerHTML=html}}
-const mpSide=(v,s)=>{const d=(v.sides&&v.sides[s])||{};return{name:d.name,mgr:d.mgr,kit:mpKit(d.kit),form:String(d.form||''),ment:d.ment,tac:d.tac||{},subs:mpN(d.subs),on:Array.isArray(d.on)?d.on:[],bench:Array.isArray(d.bench)?d.bench:[]}};
+const mpSide=(v,s)=>{const d=(v.sides&&v.sides[s])||{};return{name:d.name,mgr:d.mgr,kit:mpKit(d.kit),form:String(d.form||''),ment:d.ment,tac:d.tac||{},subs:mpN(d.subs),on:Array.isArray(d.on)?d.on.filter(e=>e&&typeof e==='object'):[],bench:Array.isArray(d.bench)?d.bench.filter(e=>e&&typeof e==='object'):[]}};
 function mpVzM(v){return{phase:String(v.phase),done:!!v.done,half:mpN(v.half,1),clock:String(v.clock||''),
-  ti:v.ti?{pH:mpN(v.ti.pH,.5),chs:(v.ti.chs||[]).map(c=>({s:c.s?1:0,k:String(c.k),p:c.p,pen:!!c.pen}))}:null,
+  ti:v.ti?{pH:mpN(v.ti.pH,.5),chs:(v.ti.chs||[]).filter(c=>c&&typeof c==='object').map(c=>({s:c.s?1:0,k:String(c.k),p:c.p,pen:!!c.pen}))}:null,
   sides:[0,1].map(s=>({on:mpSide(v,s).on.map(e=>({id:String(e.id),no:mpN(e.no),pos:e.pos==='GK'?'GK':'CM',x:mpN(e.x,50),y:mpN(e.y,50),red:!!e.red}))}))}}
 function mpPitchSync(v){const cv=document.getElementById('mpm-cv');if(!cv)return;const sig=v.clock+'|'+(v.log||[]).length+'|'+v.phase+'|'+mpSide(v,0).on.length+mpSide(v,0).form+mpSide(v,1).form;
   if(MPU.vzSig!==sig){const first=MPU.vzSig===null;MPU.vzSig=sig;MPU.vzm=mpVzM(v);
@@ -6292,7 +6295,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 </script>
 <script>
 (function(){
-  var BUILD="bd94eff74791",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
+  var BUILD="b1d3d06061ae",bar=document.getElementById('pkpwa'),msg=document.getElementById('pkpwa-msg'),go=document.getElementById('pkpwa-go'),x=document.getElementById('pkpwa-x');
   var act=null,deferred=null,dismissedInstall=false;
   function show(m,label,fn){msg.textContent=m;go.textContent=label;act=fn;bar.className='on'}
   function hide(){bar.className=''}
